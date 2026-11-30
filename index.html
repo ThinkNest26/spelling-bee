@@ -429,17 +429,18 @@ function T(id){return TEAMS.find(t=>t.id===id)}
 /* progress on this device only */
 const KEY='aa-sbee-practice-v1';let PR={};
 try{PR=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){PR={}}
-function prog(team){PR[team]=PR[team]||{stars:0,ok:{}};PR[team].bad=PR[team].bad||{};PR[team].last=PR[team].last||{};PR[team].run=PR[team].run||{};PR[team].sec=PR[team].sec||{};return PR[team]}
+function prog(team){PR[team]=PR[team]||{stars:0,ok:{}};PR[team].bad=PR[team].bad||{};PR[team].last=PR[team].last||{};PR[team].run=PR[team].run||{};PR[team].sec=PR[team].sec||{};PR[team].lrun=PR[team].lrun||{};return PR[team]}
 /* 🔵 a word is secure after 3 correct spellings IN A ROW (a mistake resets the count); once secure it stays secure */
 const SEC_RUN=3;
-/* 🚀 warm-up words: secured before the launch they stay blue, but count towards the 85% only after one more correct spelling from the launch day */
+/* 🚀 warm-up words: secured before the launch they stay blue, but count towards the 85% only after 3 correct spellings in a row from the launch day */
+const PRE_LAUNCH='2026-11-30';
 function secDate(t,w){const v=prog(t).sec[w];return typeof v==='string'?v:''}
 function needsCheck(t,w){return !!prog(t).sec[w]&&dubaiDay()>=LAUNCH&&secDate(t,w)<LAUNCH}
 function wordDone(t,w){return wordLevel(t,w)==='secure'&&!needsCheck(t,w)}
 function semiCount(t){return dubaiDay()<LAUNCH?0:(WORDS[t]||[]).filter(w=>prog(t).sec[w]&&secDate(t,w)>=LAUNCH).length}
 function warmCount(t){return (WORDS[t]||[]).filter(w=>needsCheck(t,w)).length}
 async function secLoad(){if(!ME||!db())return;try{const {data,error}=await db().rpc('sb_secure_mine',{p_code:ME.code});if(error||!data)return;const p=prog(ME.team),busy=readQ().length>0;
- Object.entries(data.secure||{}).forEach(([w,d])=>{const v=typeof d==='string'?d:'';if(!p.sec[w]||(typeof p.sec[w]!=='string')||v>p.sec[w])p.sec[w]=v||p.sec[w]||'0'});Object.entries(data.runs||{}).forEach(([w,n])=>{n=+n||0;p.run[w]=busy?Math.max(n,p.run[w]||0):n});savePR();if(['home','team'].includes(V.screen))render()}catch(e){}}
+ Object.entries(data.secure||{}).forEach(([w,d])=>{const v=typeof d==='string'?d:'';if(!p.sec[w]||(typeof p.sec[w]!=='string')||v>p.sec[w])p.sec[w]=v||p.sec[w]||'0'});Object.entries(data.runs||{}).forEach(([w,n])=>{n=+n||0;p.run[w]=busy?Math.max(n,p.run[w]||0):n});p.lrun=p.lrun||{};Object.entries(data.lruns||{}).forEach(([w,n])=>{n=+n||0;p.lrun[w]=busy?Math.max(n,p.lrun[w]||0):n});savePR();if(['home','team'].includes(V.screen))render()}catch(e){}}
 function mergeMax(a,b){const o=Object.assign({},a||{});for(const k in (b||{}))o[k]=Math.max(+o[k]||0,+b[k]||0);return o}
 function wordLevel(team,w){const p=prog(team),ok=+p.ok[w]||0,bad=+p.bad[w]||0;if(!ok&&!bad)return '';if(p.sec&&p.sec[w])return 'secure';if(p.last[w]===false||!ok)return 'tricky';return 'almost'}
 function savePR(){try{localStorage.setItem(KEY,JSON.stringify(PR))}catch(e){}}
@@ -532,7 +533,7 @@ setInterval(()=>{if(!ME)return;const els=document.querySelectorAll('.sbclock');i
 setInterval(tSend,60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')tSend()});setTimeout(tSend,4000);
 window.addEventListener('online',flush);
 let LASTSTAR=true;function dubaiDay(){return new Date(Date.now()+4*3600e3).toISOString().slice(0,10)}
-function award(team,w,ok){const p=prog(team);p.sday=p.sday||{};bumpStreak(p,team);p.run=p.run||{};p.sec=p.sec||{};if(ok){const sec=!!p.sec[w],td=dubaiDay();p.run[w]=(p.run[w]||0)+1;if(p.sec[w]){if(td>=LAUNCH&&secDate(team,w)<LAUNCH){p.sec[w]=td}}else if(p.run[w]>=SEC_RUN)p.sec[w]=td;if(sec&&p.sday[w]===td)LASTSTAR=false;else{p.stars++;LASTSTAR=true;if(sec)p.sday[w]=td}p.ok[w]=(p.ok[w]||0)+1}else{p.bad[w]=(p.bad[w]||0)+1;p.run[w]=0}p.last[w]=!!ok;savePR();
+function award(team,w,ok){const p=prog(team);p.sday=p.sday||{};bumpStreak(p,team);p.run=p.run||{};p.sec=p.sec||{};if(ok){const sec=!!p.sec[w],td=dubaiDay();p.run[w]=(p.run[w]||0)+1;p.lrun=p.lrun||{};if(td>=LAUNCH)p.lrun[w]=(p.lrun[w]||0)+1;const lr=p.lrun[w]||0;if(p.sec[w]){if(td>=LAUNCH&&secDate(team,w)<LAUNCH&&lr>=SEC_RUN){p.sec[w]=td}}else if(p.run[w]>=SEC_RUN)p.sec[w]=(td<LAUNCH||lr>=SEC_RUN)?td:PRE_LAUNCH;if(sec&&p.sday[w]===td)LASTSTAR=false;else{p.stars++;LASTSTAR=true;if(sec)p.sday[w]=td}p.ok[w]=(p.ok[w]||0)+1}else{p.bad[w]=(p.bad[w]||0)+1;p.run[w]=0;if(p.lrun)p.lrun[w]=0}p.last[w]=!!ok;savePR();
  if(ME){const q=readQ();q.push({id:Date.now()+'-'+Math.random().toString(36).slice(2,7),w,ok,a:V.screen});writeQ(q.slice(-500));flush()}xHook(team,w,ok)}
 function mastered(team){const p=prog(team);return WORDS[team].filter(w=>wordLevel(team,w)==='secure').length}
 function totalStars(){return Math.max(0,TEAMS.reduce((n,t)=>n+(PR[t.id]?.stars||0)-(PR[t.id]?.spent||0),0))}
@@ -945,7 +946,7 @@ function xSemi85Bar(){if(!ME||XS.semi||s85Done())return '';const t=ME.team,n=(WO
  const req=reqActs(),d=actGet(),dn=req.filter(([id])=>d.has(id)).length;
  if(have>=need&&dn===req.length){setTimeout(xSemi85,1500);return `<div class="xban semi"><div class="e">🎉</div><div style="flex:1"><b class="f" style="font-size:22px">You’ve done it, ${esc(ME.first_name)}!</b><div>All your words and activities are done. Getting your semi-final place ready…</div></div></div>`}
  return `<div class="xban semi" style="opacity:.97;align-items:flex-start"><div class="e">🏅</div><div style="flex:1"><b class="f" style="font-size:20px">Road to the semi-final</b>
-  <div style="margin-top:4px"><b>1.</b> Secure <b>${need}</b> of your ${n} words (85%). ${early?'</div><div class="small" style="margin-top:4px;background:#fff;border-radius:10px;padding:6px 10px">🚀 Your Road to the semi-final starts on <b>1 December</b>. Words you secure now stay blue 🔵. From 1 December, spell each one right <b>one more time</b> and it counts!</div><div>':` You have <b>${have}</b>${have<need?` — ${need-have} to go!`:' ✅'}`}</div>${!early&&warm?`<div class="small" style="margin-top:4px;background:#fff;border-radius:10px;padding:6px 10px">🔵 <b>${warm}</b> blue word${warm===1?'':'s'} from your warm-up: spell ${warm===1?'it':'each one'} right once more to add ${warm===1?'it':'them'} to your road!</div>`:''}<div style="height:12px;background:#fff;border-radius:8px;margin-top:6px;overflow:hidden;border:1px solid #F1D27A"><div style="height:100%;width:${pc}%;background:linear-gradient(90deg,#F5B700,#FFD54A)"></div></div>
+  <div style="margin-top:4px"><b>1.</b> Secure <b>${need}</b> of your ${n} words (85%). ${early?'</div><div class="small" style="margin-top:4px;background:#fff;border-radius:10px;padding:6px 10px">🚀 Your Road to the semi-final starts on <b>1 December</b>. Words you secure now stay blue 🔵. From 1 December, spell each one right <b>3 times in a row</b> and it counts!</div><div>':` You have <b>${have}</b>${have<need?` — ${need-have} to go!`:' ✅'}`}</div>${!early&&warm?`<div class="small" style="margin-top:4px;background:#fff;border-radius:10px;padding:6px 10px">🔵 <b>${warm}</b> blue word${warm===1?'':'s'} from your warm-up: spell ${warm===1?'it':'each one'} right <b>3 times in a row</b> to add ${warm===1?'it':'them'} to your road!</div>`:''}<div style="height:12px;background:#fff;border-radius:8px;margin-top:6px;overflow:hidden;border:1px solid #F1D27A"><div style="height:100%;width:${pc}%;background:linear-gradient(90deg,#F5B700,#FFD54A)"></div></div>
   <div style="margin-top:10px"><b>2.</b> Finish every activity once (Look, Cover, Write and Missing letters with <b>all</b> your words): <b>${dn} of ${req.length}</b> done${dn===req.length?' ✅':''}</div>
   <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${req.map(([id,e,nm])=>`<span style="font-size:14px;padding:3px 9px;border-radius:20px;border:1px solid ${d.has(id)?'#86EFAC':'#F1D27A'};background:${d.has(id)?'#DCFCE7':'#fff'};font-weight:700">${d.has(id)?'✅':e} ${esc(nm)}${!d.has(id)&&(id==='lcwca'||id==='missa')?` · ${actDoneN(id)}/${actTarget(id).length}`:''}</span>`).join('')}</div>
   <div class="muted small" style="margin-top:6px">The family challenge and Race a friend are optional.</div></div></div>`}
@@ -1385,7 +1386,7 @@ function practiseBox(){
 /* 🚀 official launch date: before it, children see a "practise early" message */
 const LAUNCH='2026-12-01';
 function launchBanner(){if(!ME||dubaiDay()>=LAUNCH)return '';const n=Math.round((Date.parse(LAUNCH+'T12:00:00Z')-Date.parse(dubaiDay()+'T12:00:00Z'))/864e5);
- return `<div class="xban semi" style="margin-bottom:16px"><div class="e">🚀</div><div style="flex:1"><b class="f" style="font-size:22px">The Spelling Bee launches on 1 December!</b><div>That’s ${n===1?'tomorrow':'in '+n+' days'} — start warming up now! 🔵 Words you secure now stay blue, and from 1 December just spell each one right <b>one more time</b> to count it for the semi-final. 🐝</div></div></div>`}
+ return `<div class="xban semi" style="margin-bottom:16px"><div class="e">🚀</div><div style="flex:1"><b class="f" style="font-size:22px">The Spelling Bee launches on 1 December!</b><div>That’s ${n===1?'tomorrow':'in '+n+' days'} — start warming up now! 🔵 Words you secure now stay blue, and from 1 December spell each one right <b>3 times in a row</b> to count it for the semi-final. 🐝</div></div></div>`}
 /* the moving message sits above #app so it keeps scrolling smoothly when the page redraws */
 function tickerSync(){const h=semiTicker(),app=document.getElementById('app');let t=document.getElementById('sbtick');
  if(!h){if(t)t.remove();return}if(!t){t=document.createElement('div');t.id='sbtick';app.parentNode.insertBefore(t,app)}if(t.dataset.h!==h){t.dataset.h=h;t.innerHTML=h}}
