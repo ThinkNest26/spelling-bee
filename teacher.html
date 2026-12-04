@@ -109,6 +109,7 @@ td svg{border-radius:50%;flex:none}
 .hnav{display:flex;gap:6px;margin-left:18px;flex-wrap:wrap}.hnav a{color:#fff;text-decoration:none;font-weight:800;font-size:14px;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.12)}.hnav a:hover{background:rgba(255,255,255,.22)}.hnav a.on{background:var(--honey);color:var(--ink)}
 .tokids{display:block;text-align:center;margin-top:14px;padding:12px;border-radius:12px;background:var(--honeyL);color:var(--ink);font-weight:800;text-decoration:none}.tokids:hover{background:#FFE9A3}
 @media(max-width:640px){.hnav{margin-left:0;width:100%;order:3}}
+.cons{font-weight:800;font-size:13px;padding:4px 6px}.cons-yes{background:#e5f7ee;color:#0b7a43}.cons-no{background:#fde8e8;color:#c0272d}.cons-w{background:#fff3d6;color:#8a5d00}
 </style>
 </head>
 <body>
@@ -192,7 +193,7 @@ async function load(){
  $('#app').innerHTML='<p class="muted">Loading…</p>';
  const [{data:k,error:e1},{data:p,error:e2}]=await Promise.all([ALL(()=>sb.from('students').select('*').order('grade').order('class_name').order('first_name').order('id')),ALL(()=>sb.from('progress').select('*').order('student_id'))]);
  if(e1||e2){$('#app').innerHTML='<div class="card"><b>Couldn’t load the data.</b> Please refresh the page.</div>';return}
- KIDS=k||[];PROG={};(p||[]).forEach(x=>PROG[x.student_id]=x);await Promise.all([loadWords(),loadSchool(),semiCheck(),loadTime()]);setHeader();render();
+ KIDS=k||[];CONSOK=!KIDS.length||('consent' in KIDS[0]);PROG={};(p||[]).forEach(x=>PROG[x.student_id]=x);await Promise.all([loadWords(),loadSchool(),semiCheck(),loadTime()]);setHeader();render();
 }
 async function loadWords(){
  try{const {data,error}=await sb.rpc('teacher_words');if(!error&&Array.isArray(data)){WROWS=data;for(const t in TEAMS)TEAMS[t][2]=WROWS.filter(w=>w.team===t).length}}catch(e){}
@@ -537,7 +538,7 @@ function setHeader(){if(!SCHOOL)return;const h=document.querySelector('header .s
  const w=$('#who');if(w&&SCHOOL.is_admin&&!w.querySelector('#adminbtn')){const a=document.createElement('a');a.id='adminbtn';a.href='admin.html';a.textContent='🛠 Admin';a.style.cssText='color:#fff;font-weight:800;margin-right:6px';w.prepend(a)}}
 
 /* ⏱ time practising (needs setup-sb-time.sql) and ❌ mistakes (wrong attempts) */
-let TIME={},TIMEOK=false,TROWS=[];
+let TIME={},TIMEOK=false,TROWS=[];let CONSOK=false;
 async function loadTime(){TIME={};const wk=new Date(Date.now()+4*3600e3-6*864e5).toISOString().slice(0,10);const {data,error}=await ALL(()=>sb.from('sb_time').select('student_id,day,secs'));TIMEOK=!error;TROWS=data||[];
  (data||[]).forEach(r=>{const t=TIME[r.student_id]=TIME[r.student_id]||{all:0,wk:0};t.all+=r.secs||0;if(String(r.day)>=wk)t.wk+=r.secs||0})}
 function fmtT(s){s=s||0;if(!s)return '—';if(s<60)return '<1 min';const m=Math.round(s/60);return m<60?m+' min':Math.floor(m/60)+' h '+(m%60?m%60+' min':'')}
@@ -545,8 +546,8 @@ function mistakes(id){const p=PROG[id];if(!p)return 0;if(typeof p.attempts==='nu
 function accuracy(id){const p=PROG[id];return p&&p.attempts?Math.round((p.correct||0)/p.attempts*100):null}
 function learnt(id){const p=PROG[id];if(!p)return 0;return Object.keys(p.secure||{}).length}
 function tricky(id){const p=PROG[id];if(!p)return [];return Object.entries(p.tricky||{}).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0])}
-function visible(){const q=F.q.toLowerCase();return KIDS.filter(c=>(!F.nosur||!c.last_name)&&(F.grade==='all'||c.grade==F.grade)&&(F.cls==='all'||c.class_name===F.cls)&&(!q||fullName(c).toLowerCase().includes(q)||c.code.toLowerCase().includes(q.replace(/-/g,''))))
- .sort((a,b)=>{const k=SORT.k,d=SORT.d;const v=c=>k==='stars'?(PROG[c.id]?.stars||0):k==='learnt'?learnt(c.id):k==='seen'?(PROG[c.id]?.last_seen||''):k==='mist'?mistakes(c.id):k==='time'?(TIME[c.id]?.all||0):k==='grade'?c.grade*1000+(c.class_name||'').charCodeAt(0):String(c[k]||'').toLowerCase();const x=v(a),y=v(b);return (x>y?1:x<y?-1:0)*d||a.first_name.localeCompare(b.first_name)})}
+function visible(){const q=F.q.toLowerCase();return KIDS.filter(c=>(!F.nosur||!c.last_name)&&(!F.nocons||!c.consent)&&(F.grade==='all'||c.grade==F.grade)&&(F.cls==='all'||c.class_name===F.cls)&&(!q||fullName(c).toLowerCase().includes(q)||c.code.toLowerCase().includes(q.replace(/-/g,''))))
+ .sort((a,b)=>{const k=SORT.k,d=SORT.d;const v=c=>k==='stars'?(PROG[c.id]?.stars||0):k==='learnt'?learnt(c.id):k==='seen'?(PROG[c.id]?.last_seen||''):k==='mist'?mistakes(c.id):k==='time'?(TIME[c.id]?.all||0):k==='grade'?c.grade*1000+(c.class_name||'').charCodeAt(0):k==='consent'?({yes:2,no:0}[c.consent]??1):String(c[k]||'').toLowerCase();const x=v(a),y=v(b);return (x>y?1:x<y?-1:0)*d||a.first_name.localeCompare(b.first_name)})}
 /* ---------- GL practice results ---------- */
 let SGR=null,SGERR=false,SGG=null,SGCLS='all';const SGCONT={};
 const SGAREA={S:'Spelling',G:'Grammar',P:'Punctuation',V:'Vocabulary',R:'Reading'};
@@ -856,16 +857,16 @@ function render(){
   <div class="card"><div class="stat">${stars}</div><div class="small muted">stars earned in total</div></div>
   <div class="card"><div class="stat">${KIDS.filter(c=>!PROG[c.id]?.last_seen).length}</div><div class="small muted">haven’t started yet</div></div></div>
  <div class="card"><div class="row"><h2 style="font-size:20px">Spellers</h2><div class="spacer"></div>
-  <button class="y" id="add">+ Add children</button><button class="y" id="upx" title="Upload your class list from Excel — fills in surnames and classes and adds new children">📤 Upload Excel sheet</button>${kidCount()}<button class="w" id="print">🖨 Print code cards${SEL.size?' ('+SEL.size+')':''}</button><button class="w" id="csv">⬇ Download list</button><button class="r" id="delsel" style="${SEL.size?'':'display:none'}">🗑 Remove ticked (${SEL.size})</button><button class="w" id="refresh">↻ Refresh</button></div>
+  <button class="y" id="add">+ Add children</button><button class="y" id="upx" title="Upload your class list from Excel — fills in surnames and classes and adds new children">📤 Upload Excel sheet</button>${kidCount()}<button class="w" id="print">🖨 Print code cards${SEL.size?' ('+SEL.size+')':''}</button><button class="w" id="csv">⬇ Download list</button><button class="w" id="consel" style="${SEL.size?'':'display:none'}">✓ Consent received for ticked (${SEL.size})</button><button class="r" id="delsel" style="${SEL.size?'':'display:none'}">🗑 Remove ticked (${SEL.size})</button><button class="w" id="refresh">↻ Refresh</button></div>
   <div class="row" style="margin-top:12px">
    <select id="fg" style="max-width:160px"><option value="all">All grades</option>${GRADES.map(g=>`<option value="${g}" ${F.grade==g?'selected':''}>${GL(g)}</option>`).join('')}</select>
    <select id="fc" style="max-width:160px"><option value="all">All classes</option>${classes.map(c=>`<option ${F.cls===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
    <input id="fq" placeholder="Search name or code…" style="max-width:240px" value="${esc(F.q)}">
-   <span class="small muted">${list.length} shown</span>${(()=>{const ns=KIDS.filter(k=>!k.last_name).length;return ns?`<label class="small" style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer"><input type="checkbox" id="fns" style="width:auto" ${F.nosur?'checked':''}> Only children without a surname (${ns})</label>`:''})()}</div>
+   <span class="small muted">${list.length} shown</span>${(()=>{if(!CONSOK)return '<span class="small muted" title="Run setup-sb-consent.sql in Supabase">Consent: not set up</span>';const y=KIDS.filter(k=>k.consent==='yes').length,n=KIDS.filter(k=>k.consent==='no').length,w=KIDS.length-y-n;return `<span class="small"><b style="color:#0b7a43">${y}</b> consent received · <b style="color:#a36f00">${w}</b> waiting${n?` · <b style="color:#c0272d">${n}</b> said no`:''}</span><label class="small" style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer"><input type="checkbox" id="fcons" style="width:auto" ${F.nocons?'checked':''}> Only waiting (${w})</label>`})()}${(()=>{const ns=KIDS.filter(k=>!k.last_name).length;return ns?`<label class="small" style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer"><input type="checkbox" id="fns" style="width:auto" ${F.nosur?'checked':''}> Only children without a surname (${ns})</label>`:''})()}</div>
   ${(()=>{const n=dupPairs().length;return n?`<div class="card" style="background:#FFF7E0;border-color:#F5D58A;margin-top:10px;padding:10px 14px"><div class="row"><b>🧩 ${n} child${n===1?'':'ren'} may have been added twice by the upload (a second copy with a new code).</b><div class="spacer"></div><button class="y sm" id="dupfix">Check and fix</button></div></div>`:''})()}
   <div class="tablewrap" style="margin-top:10px"><table><thead><tr>
    <th><input type="checkbox" id="all" style="width:auto" ${list.length&&list.every(c=>SEL.has(c.id))?'checked':''}></th>
-   <th data-s="first_name">Name</th><th data-s="grade">Grade · class</th><th>Code</th><th></th><th title="The number your school uses for each child. With the Whole Nest, it links their results to Nestopia.">Student no.</th><th data-s="stars">⭐ Stars</th><th data-s="mist" title="Wrong attempts so far, with the share spelt correctly">❌ Mistakes</th><th data-s="time" title="Time actively practising on the website: in total, and in the last 7 days">⏱ Time</th><th data-s="learnt">Words learnt</th><th>Tricky words</th><th data-s="seen">Last practised</th></tr></thead><tbody>
+   <th data-s="first_name">Name</th><th data-s="grade">Grade · class</th><th>Code</th><th></th><th title="The number your school uses for each child. With the Whole Nest, it links their results to Nestopia.">Student no.</th><th data-s="consent" title="Parent consent form returned? Children whose parents said No cannot sign in.">Consent</th><th data-s="stars">⭐ Stars</th><th data-s="mist" title="Wrong attempts so far, with the share spelt correctly">❌ Mistakes</th><th data-s="time" title="Time actively practising on the website: in total, and in the last 7 days">⏱ Time</th><th data-s="learnt">Words learnt</th><th>Tricky words</th><th data-s="seen">Last practised</th></tr></thead><tbody>
    ${list.map(c=>{const t=teamOf(c.grade),p=PROG[c.id]||{},L=learnt(c.id),tot=TEAMS[t][2];return `<tr>
     <td><input type="checkbox" data-sel="${c.id}" style="width:auto" ${SEL.has(c.id)?'checked':''}></td>
     <td><div class="row" style="gap:6px;flex-wrap:nowrap">${avt(p.avatar,28)}<input value="${esc(c.first_name)}" data-ed="${c.id}" data-f="first_name" style="min-width:100px;font-weight:800" aria-label="First name"><input value="${esc(c.last_name||'')}" data-ed="${c.id}" data-f="last_name" placeholder="Surname" style="min-width:110px" aria-label="Surname"></div></td>
@@ -873,23 +874,26 @@ function render(){
     <td><span class="code">${fmtCode(c.code)}</span></td>
     <td style="white-space:nowrap"><button class="w sm" data-recode="${c.id}" title="Give a new code">New code</button> <button class="w sm" data-del="${c.id}" title="Remove ${esc(c.first_name)}" aria-label="Remove ${esc(c.first_name)}">🗑</button></td>
     <td><input value="${esc(c.ext_ref||'')}" data-ed="${c.id}" data-f="ext_ref" placeholder="–" maxlength="30" style="width:76px" aria-label="Student number for ${esc(c.first_name)}"></td>
+    <td><select data-cons="${c.id}" class="cons cons-${c.consent||'w'}" style="width:112px" aria-label="Parent consent for ${esc(c.first_name)}"><option value="" ${!c.consent?'selected':''}>Waiting</option><option value="yes" ${c.consent==='yes'?'selected':''}>✓ Received</option><option value="no" ${c.consent==='no'?'selected':''}>✗ Said no</option></select></td>
     <td><b>${p.stars||0}</b></td>
     <td style="white-space:nowrap;line-height:1.2"><b>${mistakes(c.id)}</b>${accuracy(c.id)!==null?`<div class="small muted">${accuracy(c.id)}% right</div>`:''}</td>
     <td style="white-space:nowrap;line-height:1.2">${TIMEOK?`<b>${fmtT(TIME[c.id]?.all)}</b>${TIME[c.id]?.wk?`<div class="small muted">${fmtT(TIME[c.id].wk)} this week</div>`:''}`:'<span class="small muted" title="Run setup-sb-time.sql in Supabase">not set up</span>'}</td>
     <td><div class="row" style="gap:6px;flex-wrap:nowrap"><div class="bar"><i style="width:${Math.min(100,Math.round(L/tot*100))}%"></i></div><span class="small">${L}/${tot}</span></div></td>
     <td class="tricky">${tricky(c.id).map(esc).join(', ')||'<span class="muted">—</span>'}</td>
-    <td class="small">${ago(p.last_seen)}</td></tr>`}).join('')||`<tr><td colspan="12" class="muted" style="padding:22px">No spellers yet. Click <b>+ Add children</b> and paste names from your class list.</td></tr>`}
+    <td class="small">${ago(p.last_seen)}</td></tr>`}).join('')||`<tr><td colspan="13" class="muted" style="padding:22px">No spellers yet. Click <b>+ Add children</b> and paste names from your class list.</td></tr>`}
   </tbody></table></div>
   <p class="small muted" style="margin-bottom:0">A word counts as <b>learnt</b> (secure 🔵) once the child has spelt it correctly 3 times in a row. Tick children to print just their cards; with none ticked, the cards for everyone shown are printed.</p></div>`;
  bind();
 }
 function bind(){
  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{TAB=b.dataset.tab;render()});
- $('#upx').onclick=pickSheet;if($('#dupfix'))$('#dupfix').onclick=()=>{DUPS=null;dupModal()};if($('#fns'))$('#fns').onchange=e=>{F.nosur=e.target.checked;render()};$('#add').onclick=addModal;$('#print').onclick=printCards;if($('#delsel'))$('#delsel').onclick=delSelected;$('#csv').onclick=csv;$('#refresh').onclick=load;
+ $('#upx').onclick=pickSheet;if($('#dupfix'))$('#dupfix').onclick=()=>{DUPS=null;dupModal()};if($('#fns'))$('#fns').onchange=e=>{F.nosur=e.target.checked;render()};if($('#fcons'))$('#fcons').onchange=e=>{F.nocons=e.target.checked;render()};
+ document.querySelectorAll('[data-cons]').forEach(x=>x.onchange=async()=>{const id=x.dataset.cons,v=x.value||null;const {error}=await sb.from('students').update({consent:v,consent_at:v?new Date().toISOString():null}).eq('id',id);if(error){toast(/consent/.test(error.message||'')?'Consent needs a quick database update first':'Couldn’t save that change');render();return}const c=KIDS.find(k=>k.id===id);c.consent=v;toast(v==='no'?'Saved – this child can no longer sign in':'Saved ✓');render()});
+ if($('#consel'))$('#consel').onclick=async()=>{const ids=[...SEL];let ok=0;for(const id of ids){const {error}=await sb.from('students').update({consent:'yes',consent_at:new Date().toISOString()}).eq('id',id);if(!error){ok++;const c=KIDS.find(k=>k.id===id);if(c)c.consent='yes'}}toast(ok?`Consent recorded for ${ok} child${ok===1?'':'ren'} ✓`:'Consent needs a quick database update first');render()};$('#add').onclick=addModal;$('#print').onclick=printCards;if($('#delsel'))$('#delsel').onclick=delSelected;$('#csv').onclick=csv;$('#refresh').onclick=load;
  $('#fg').onchange=e=>{F.grade=e.target.value;F.cls='all';render()};$('#fc').onchange=e=>{F.cls=e.target.value;render()};
  $('#fq').oninput=e=>{F.q=e.target.value;const pos=e.target.selectionStart;render();const i=$('#fq');i.focus();i.setSelectionRange(pos,pos)};
  $('#all').onchange=e=>{visible().forEach(c=>e.target.checked?SEL.add(c.id):SEL.delete(c.id));render()};
- document.querySelectorAll('[data-sel]').forEach(x=>x.onchange=()=>{x.checked?SEL.add(x.dataset.sel):SEL.delete(x.dataset.sel);$('#print').textContent='🖨 Print code cards'+(SEL.size?' ('+SEL.size+')':'');const d=$('#delsel');d.style.display=SEL.size?'':'none';d.textContent='🗑 Remove ticked ('+SEL.size+')'});
+ document.querySelectorAll('[data-sel]').forEach(x=>x.onchange=()=>{x.checked?SEL.add(x.dataset.sel):SEL.delete(x.dataset.sel);$('#print').textContent='🖨 Print code cards'+(SEL.size?' ('+SEL.size+')':'');const d=$('#delsel');d.style.display=SEL.size?'':'none';d.textContent='🗑 Remove ticked ('+SEL.size+')';const cs=$('#consel');if(cs){cs.style.display=SEL.size?'':'none';cs.textContent='✓ Consent received for ticked ('+SEL.size+')'}});
  document.querySelectorAll('th[data-s]').forEach(x=>x.onclick=()=>{const k=x.dataset.s;SORT.d=SORT.k===k?-SORT.d:1;SORT.k=k;render()});
  document.querySelectorAll('[data-ed]').forEach(x=>x.onchange=async()=>{const id=x.dataset.ed,f=x.dataset.f;let v=x.value.trim();if(f==='grade')v=+v;if(f==='ext_ref')v=v||null;if(f==='first_name'&&!v){render();return}
   const {error}=await sb.from('students').update({[f]:v}).eq('id',id);if(error){toast(f==='ext_ref'&&/ext_ref/.test(error.message||'')?'The student number needs a quick database update first':'Couldn’t save that change');return}const c=KIDS.find(k=>k.id===id);c[f]=v;toast('Saved ✓');if(f==='grade')render()});
@@ -1053,7 +1057,7 @@ function buildCards(list,z){const per=z.cols*z.rows,pages=[];for(let i=0;i<list.
  $('#cards').innerHTML=pages.map(pg=>`<div class="cpage" style="--f:${CFIT/100};--k:${(z.k*CFIT/100).toFixed(3)};grid-template-columns:repeat(${z.cols},minmax(0,1fr));grid-template-rows:repeat(${z.rows},minmax(0,1fr))">${pg.map(card).join('')}</div>`).join('');
  setTimeout(()=>window.print(),200);
 }
-function csv(){const list=visible();const rows=[['First name','Surname','Full name','Grade','Class','Student no.','Team','Code','Stars','Words learnt','Mistakes','% spelt right','Time practising (minutes)','Time in the last 7 days (minutes)','Tricky words','Last practised']].concat(list.map(c=>[c.first_name,c.last_name||'',fullName(c),GL(c.grade),c.class_name||'',c.ext_ref||'',TEAMS[teamOf(c.grade)][0],fmtCode(c.code),PROG[c.id]?.stars||0,learnt(c.id),mistakes(c.id),accuracy(c.id)??'',Math.round((TIME[c.id]?.all||0)/60),Math.round((TIME[c.id]?.wk||0)/60),tricky(c.id).join(' '),PROG[c.id]?.last_seen?new Date(PROG[c.id].last_seen).toLocaleString('en-GB'):'']));
+function csv(){const list=visible();const rows=[['First name','Surname','Full name','Grade','Class','Student no.','Parent consent','Team','Code','Stars','Words learnt','Mistakes','% spelt right','Time practising (minutes)','Time in the last 7 days (minutes)','Tricky words','Last practised']].concat(list.map(c=>[c.first_name,c.last_name||'',fullName(c),GL(c.grade),c.class_name||'',c.ext_ref||'',c.consent==='yes'?'Received':c.consent==='no'?'Said no':'Waiting',TEAMS[teamOf(c.grade)][0],fmtCode(c.code),PROG[c.id]?.stars||0,learnt(c.id),mistakes(c.id),accuracy(c.id)??'',Math.round((TIME[c.id]?.all||0)/60),Math.round((TIME[c.id]?.wk||0)/60),tricky(c.id).join(' '),PROG[c.id]?.last_seen?new Date(PROG[c.id].last_seen).toLocaleString('en-GB'):'']));
  const txt=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+txt],{type:'text/csv'}));a.download='spelling-bee-spellers.csv';a.click()}
 window.addEventListener('beforeunload',e=>{if(DIRTY){e.preventDefault();e.returnValue=''}});
 start();
