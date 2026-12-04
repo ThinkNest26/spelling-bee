@@ -455,18 +455,15 @@ function teamOfGrade(g){g=+g;return g===0?'buz':g===1?'hon':g<=3?'bum':'cha'}
 function gradeLabel(g){return +g===0?'KG2':'Grade '+g}
 function saveMe(){try{ME?localStorage.setItem(ME_KEY,JSON.stringify(ME)):localStorage.removeItem(ME_KEY)}catch(e){}}
 function cleanCode(c){return String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
-async function consentNo(c,code){try{const {data,error}=await c.rpc('sb_consent',{p_code:code});return !error&&data==='no'}catch(e){return false}}
 async function loginCode(code){code=cleanCode(code);if(code.length<4)return {err:'Please type your whole code.'};
  const c=db();if(!c)return {err:'Practice will open very soon — please try again later.'};
  try{const {data,error}=await c.rpc('student_login',{p_code:code});if(error)throw error;if(!data)return {err:'Hmm, that code didn’t work. Check it and try again!'};
   if(data.error==='paused')return {err:`Practice for ${data.school||'your school'} is paused at the moment. Please ask your teacher.`};
-  if(await consentNo(c,code))return {err:'Please ask your teacher before you start practising. 🐝'};
   ME={code,first_name:data.first_name,grade:data.grade,team:teamOfGrade(data.grade),school:data.school||null};saveMe();
   PR={};PR[ME.team]={stars:data.stars||0,ok:data.words||{},bad:data.tricky||{},spent:data.spent||0,owned:data.owned||[],avatar:data.avatar||{},streak:data.streak||0,bestStreak:data.best_streak||0,streakDay:data.streak_day||'',dailyDay:data.daily_done?dubaiDay():'',dayCount:data.day_count||0,dayDay:data.day_count?dubaiDay():'',sDays:Array.isArray(data.streak_days)?data.streak_days:[]};savePR();setTimeout(secLoad,300);return {ok:true}}
  catch(e){return {err:'We couldn’t connect. Check the internet and try again.'}}}
 async function refreshMe(){if(!ME||!db())return;try{const {data,error}=await db().rpc('student_login',{p_code:ME.code});if(error)return;
  if(!data||data.error){if(data&&data.error==='paused'){ME=null;saveMe();render();note('Practice for your school is paused. Please ask your teacher.');return}ME=null;saveMe();render();return}
- if(await consentNo(db(),ME.code)){ME=null;saveMe();render();note('Please ask your teacher before you start practising.');return}
  ME.first_name=data.first_name;ME.grade=data.grade;setTimeout(secLoad,300);ME.team=teamOfGrade(data.grade);if(data.school)ME.school=data.school;saveMe();
  const p=prog(ME.team);p.stars=Math.max(data.stars||0,p.stars);p.ok=mergeMax(p.ok,data.words);p.bad=mergeMax(p.bad,data.tricky);if(typeof data.spent==='number')p.spent=Math.max(data.spent,p.spent||0);if(Array.isArray(data.owned))p.owned=[...new Set([...(p.owned||[]),...data.owned])];if(data.avatar&&Object.keys(data.avatar).length&&!AVS.dirty)p.avatar=data.avatar;if(typeof data.streak==='number'&&(data.streak_day||'')>=(p.streakDay||'')){if(data.streak_day!==p.streakDay||data.streak>(p.streak||0)){p.streak=data.streak;p.streakDay=data.streak_day}}p.bestStreak=Math.max(p.bestStreak||0,data.best_streak||0);if(typeof data.day_count==='number'&&data.day_count>((p.dayDay===dubaiDay()?p.dayCount:0)||0)){p.dayCount=data.day_count;p.dayDay=dubaiDay()}if(Array.isArray(data.streak_days))p.sDays=[...new Set([...(p.sDays||[]),...data.streak_days])].sort();if(data.daily_done)p.dailyDay=dubaiDay();savePR();if(V.screen==='home'||V.screen==='team')render()}catch(e){}}
 function logout(){ME=null;saveMe();PR={};savePR();try{localStorage.removeItem(Q_KEY);localStorage.removeItem(WKEY)}catch(e){};setTimeout(()=>location.reload(),50);V={screen:'home',team:null};render();setTimeout(()=>document.getElementById('practise')?.scrollIntoView(),0)}
