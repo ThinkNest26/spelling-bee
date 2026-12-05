@@ -160,10 +160,10 @@ function toast(m){const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTim
 
 /* ============ voice (UK female preferred) ============ */
 let VOICE=null;
-function pickVoice(){const vs=speechSynthesis.getVoices();const pref=['Kate (Premium)','Serena (Premium)','Stephanie (Premium)','Kate (Enhanced)','Serena (Enhanced)','Kate','Serena','Martha','Stephanie','Libby','Sonia','Google UK English Female','Microsoft Hazel','Microsoft Libby','Microsoft Sonia'];
- for(const p of pref){const v=vs.find(v=>v.name.includes(p)&&/en[-_]GB/i.test(v.lang));if(v)return v}return vs.find(v=>/en[-_]GB/i.test(v.lang))||null}
+function pickVoice(){const vs=speechSynthesis.getVoices();const pref=['Jamie (Premium)','Jamie (Enhanced)','Jamie','Daniel (Premium)','Daniel (Enhanced)','Oliver (Enhanced)','Arthur','Daniel','Oliver','Google UK English Male','Microsoft Ryan','Microsoft George','Microsoft Thomas'];
+ for(const p of pref){const v=vs.find(v=>v.name.includes(p)&&/en[-_]GB/i.test(v.lang));if(v)return v}return vs.find(v=>/en[-_]GB/i.test(v.lang)&&/male|man|guy/i.test(v.name)&&!/female/i.test(v.name))||vs.find(v=>/en[-_]GB/i.test(v.lang))||null}
 try{speechSynthesis.onvoiceschanged=()=>VOICE=pickVoice();VOICE=pickVoice()}catch(e){}
-function say(t,rate=0.88){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';if(VOICE)u.voice=VOICE;u.rate=Math.min(rate,.9);u.pitch=1;u.volume=.85;speechSynthesis.speak(u)}catch(e){}}
+function say(t,rate=0.88){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';if(VOICE)u.voice=VOICE;u.rate=Math.min(rate,.86);u.pitch=.98;u.volume=.8;speechSynthesis.speak(u)}catch(e){}}
 
 /* ============ sound (made in the browser, no files) ============ */
 const SND={ctx:null,master:null,on:true};
