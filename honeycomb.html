@@ -56,6 +56,11 @@ button{font:inherit;cursor:pointer;border:0;border-radius:16px}
 .how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
 .how div{background:rgba(255,255,255,.07);border-radius:16px;padding:12px 8px;font-size:16px;line-height:1.3}
 .how b{display:block;font-size:40px;margin-bottom:6px}
+.lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.lv button{background:rgba(255,255,255,.08);color:#fff;border:2px solid rgba(255,224,138,.4);border-radius:18px;padding:12px 8px;text-align:center;font-size:16px;line-height:1.25}
+.lv button b{display:block;font-size:40px;margin-bottom:4px}.lv button:disabled{opacity:.45;cursor:default}.lv .now{border-color:#FFE08A;box-shadow:0 0 18px rgba(255,199,44,.6)}
+.stars{color:#FFE08A;font-size:18px;letter-spacing:2px}
+.pcs{display:flex;gap:6px;justify-content:center;margin:6px 0}.pcs span{width:34px;height:34px;clip-path:polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%);background:rgba(255,255,255,.15)}.pcs span.on{background:linear-gradient(#ffe27a,#F5B700);box-shadow:0 0 12px #F5B700}
 .stat{display:flex;gap:10px;align-items:center;text-align:left;background:rgba(255,255,255,.07);border-radius:14px;padding:8px 12px;margin:6px 0;font-size:17px}
 .stat img{width:40px;height:40px;object-fit:contain}
 /* dialogue */
@@ -188,11 +193,29 @@ const sfx={
  hoot(){tone(523,.25,'sine',.08);tone(466,.35,'sine',.08,.3)}};
 
 
+/* ============ levels ============ */
+const LEVELS=[
+ {name:'Whispering Woods',e:'🌲',sky:0x1a1446,fog:0x241a58,grass:0x1f4034,road:['#3d3866','#5b5689','#6a6596','#4e4a7c'],edge:0x7d5cff,tree:'pine',tc:[0x1f5a4a,0x23634f,0x1b4d48,0x2a5e44,0x264a5c],mc:[0x58f5ff,0xff7ad9,0x9d7bff,0x7dffb2],ms:1,side:6,speed:12,sp:[19,25],dbl:.3,turbo:18,bump:4,gate:[10,13],feats:['flower'],
+  intro:'Dodge the logs and grab the honey. Spell words at the Spell Gates to zoom faster!'},
+ {name:'Mushroom Glen',e:'🍄',sky:0x2a1446,fog:0x3a1a5e,grass:0x2b3a3a,road:['#4a3a6e','#6e4f8f','#7e5aa0','#5a4680'],edge:0xff7ad9,tree:'shroom',tc:[0xff7ad9,0xb77dff,0xff9ecf,0x9d7bff,0xffb36b],mc:[0x58f5ff,0xff7ad9,0xffe27a,0x7dffb2],ms:1.8,side:6,speed:13.5,sp:[17,23],dbl:.38,turbo:17,bump:4,gate:[10,13],feats:['flower','ring','rush'],
+  intro:'Hoo! Giant glowing mushrooms! Fly through the Wind Rings to whoosh forward!'},
+ {name:'Moonlit Lake',e:'🌊',sky:0x0f1c48,fog:0x16305e,grass:0x1d4a7a,road:['#3a4a7a','#55679a','#6577aa','#4a5a8a'],edge:0x8ad8ff,tree:'pine',tc:[0x1b4d58,0x1f5a64,0x245068,0x1c4a5a,0x2a5e6a],mc:[0x8ad8ff,0xffffff,0x9d7bff,0x7dffb2],ms:1,side:10,speed:15,sp:[16,22],dbl:.42,turbo:16,bump:5,gate:[10,12.5],feats:['flower','ring','rush','shield'],
+  intro:'The road crosses the Moonlit Lake! Grab a Bubble Shield to bounce off a bump.'},
+ {name:'Crystal Caves',e:'💎',sky:0x120a26,fog:0x1e1240,grass:0x241a3c,road:['#2e2650','#4a3f78','#5a4d8c','#3c3266'],edge:0x58f5ff,tree:'crystal',tc:[0x58f5ff,0xb77dff,0x8ad8ff,0xff7ad9,0x9d7bff],mc:[0x58f5ff,0xb77dff,0x8ad8ff,0xffffff],ms:1.2,side:6,speed:16.5,sp:[15,21],dbl:.5,turbo:15,bump:5,gate:[9.5,12],feats:['flower','ring','rush','shield'],
+  intro:'Sparkly crystals everywhere! M is getting faster… so must you!'},
+ {name:'Royal Hive',e:'👑',sky:0x2a1a0a,fog:0x4a3010,grass:0x6b4a18,road:['#8a6420','#b8862a','#c9973a','#9a7224'],edge:0xffc72c,tree:'hex',tc:[0xd9a020,0xe8b030,0xc99018,0xf0c040,0xd0a028],mc:[0xffe27a,0xffc72c,0xfff3b0,0xffb36b],ms:1,side:7,speed:18,sp:[14,20],dbl:.55,turbo:14,bump:6,gate:[9,11.5],feats:['flower','ring','rush','shield'],
+  intro:'The Royal Hive! This is the final chase. Catch M and win back the last piece!'}];
+const QS=new URLSearchParams(location.search);
+const LVN=Math.max(1,Math.min(5,+QS.get('level')||1)),LV=LEVELS[LVN-1],PLAY=QS.get('play')==='1';
+const PKEY='hc-prog-'+((typeof ME!=='undefined'&&ME&&ME.code)?ME.code:'demo');
+function progGet(){let p={un:1,st:{}};try{p=Object.assign(p,JSON.parse(localStorage.getItem(PKEY)||'{}'))}catch(e){}if(PREVIEW)p.un=5;return p}
+function progPut(p){try{localStorage.setItem(PKEY,JSON.stringify(p))}catch(e){}}
+function goLevel(n){location.href=location.pathname+'?'+(QS.get('preview')?'preview='+encodeURIComponent(QS.get('preview'))+'&':'')+'level='+n+'&play=1'}
 /* ============ renderer ============ */
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;
 document.body.prepend(renderer.domElement);
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x1a1446);scene.fog=new THREE.Fog(0x241a58,18,95);
+const scene=new THREE.Scene();scene.background=new THREE.Color(LV.sky);scene.fog=new THREE.Fog(LV.fog,18,95);
 const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,300);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 scene.add(new THREE.HemisphereLight(0x9c8cff,0x1d3a2f,1.4));
@@ -207,28 +230,36 @@ const B=(c,o={})=>new THREE.MeshBasicMaterial(Object.assign({color:c},o));
 
 /* ============ the forest road ============ */
 const LANES=[-2.6,0,2.6],FAR=-120,NEAR=12;
-const grass=new THREE.Mesh(new THREE.PlaneGeometry(200,260),L(0x1f4034));grass.rotation.x=-Math.PI/2;grass.position.z=-100;scene.add(grass);
-const roadTex=(()=>{const c=document.createElement('canvas');c.width=256;c.height=256;const g=c.getContext('2d');g.fillStyle='#3d3866';g.fillRect(0,0,256,256);
- for(let i=0;i<46;i++){const x=Math.random()*256,y=Math.random()*256,r=10+Math.random()*16;g.fillStyle=['#5b5689','#6a6596','#4e4a7c'][i%3];g.beginPath();g.ellipse(x,y,r,r*.7,Math.random()*3,0,Math.PI*2);g.fill()}
+const grass=new THREE.Mesh(new THREE.PlaneGeometry(200,260),L(LV.grass,LV.tree==='hex'?{emissive:0x2a1a04}:LVN===3?{emissive:0x0a1a30}:{}));grass.rotation.x=-Math.PI/2;grass.position.z=-100;scene.add(grass);
+const roadTex=(()=>{const c=document.createElement('canvas');c.width=256;c.height=256;const g=c.getContext('2d');g.fillStyle=LV.road[0];g.fillRect(0,0,256,256);
+ for(let i=0;i<46;i++){const x=Math.random()*256,y=Math.random()*256,r=10+Math.random()*16;g.fillStyle=LV.road[1+i%3];g.beginPath();g.ellipse(x,y,r,r*.7,Math.random()*3,0,Math.PI*2);g.fill()}
  g.fillStyle='rgba(255,224,138,.22)';[85,171].forEach(x=>{for(let y=0;y<256;y+=64)g.fillRect(x-2,y,4,30)});
  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,22);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t})();
 const road=new THREE.Mesh(new THREE.PlaneGeometry(8.6,260),new THREE.MeshLambertMaterial({map:roadTex}));road.rotation.x=-Math.PI/2;road.position.set(0,.02,-100);scene.add(road);
-[-4.6,4.6].forEach(x=>{const e=new THREE.Mesh(new THREE.PlaneGeometry(.5,260),B(0x7d5cff,{transparent:true,opacity:.35}));e.rotation.x=-Math.PI/2;e.position.set(x,.03,-100);scene.add(e)});
+[-4.6,4.6].forEach(x=>{const e=new THREE.Mesh(new THREE.PlaneGeometry(.5,260),B(LV.edge,{transparent:true,opacity:.4}));e.rotation.x=-Math.PI/2;e.position.set(x,.03,-100);scene.add(e)});
 const moon=new THREE.Mesh(new THREE.SphereGeometry(7,32,16),B(0xfff6d8,{fog:false}));moon.position.set(18,40,-170);scene.add(moon);
 {const mg=glow(0xb9a8ff,60,.6);mg.material.fog=false;mg.position.copy(moon.position);scene.add(mg)}
 {const n=500,p=new Float32Array(n*3);for(let i=0;i<n;i++){const th=Math.random()*Math.PI*2,ph=rand(.08,1.3),r=150;p[i*3]=Math.cos(th)*Math.cos(ph)*r;p[i*3+1]=Math.sin(ph)*r;p[i*3+2]=Math.sin(th)*Math.cos(ph)*r-60}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:1.1,fog:false,map:GLOW,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})))}
 // scrolling scenery: trees, mushrooms
 const SCN=[];
-const trunkI=new THREE.InstancedMesh(new THREE.CylinderGeometry(.25,.38,2.4,7),L(0x4a3424),110),coneI=new THREE.InstancedMesh(new THREE.ConeGeometry(1.6,2.6,7),L(0xffffff),330);
+const TT=LV.tree,glowy=TT==='shroom'||TT==='crystal';
+const trunkG={pine:new THREE.CylinderGeometry(.25,.38,2.4,7),shroom:new THREE.CylinderGeometry(.32,.48,2.6,10),crystal:new THREE.CylinderGeometry(.01,.01,.01,3),hex:new THREE.CylinderGeometry(1,1,6,6)}[TT];
+const coneG={pine:new THREE.ConeGeometry(1.6,2.6,7),shroom:new THREE.SphereGeometry(1.9,16,8,0,Math.PI*2,0,Math.PI/2),crystal:new THREE.OctahedronGeometry(1.1,0),hex:new THREE.ConeGeometry(.01,.01,3)}[TT];
+const trunkI=new THREE.InstancedMesh(trunkG,TT==='hex'?L(0xd9a020,{emissive:0x5a3a08}):TT==='shroom'?L(0xf0e6d6):L(0x4a3424),110),coneI=new THREE.InstancedMesh(coneG,glowy?B(0xffffff):L(0xffffff),330);
 const capI=new THREE.InstancedMesh(new THREE.SphereGeometry(.28,10,6,0,Math.PI*2,0,Math.PI/2),B(0xffffff),70),stemI=new THREE.InstancedMesh(new THREE.CylinderGeometry(.07,.09,.4,6),B(0xe9e2d0),70);
 scene.add(trunkI,coneI,capI,stemI);
-{const greens=[0x1f5a4a,0x23634f,0x1b4d48,0x2a5e44,0x264a5c],col=new THREE.Color();
- for(let i=0;i<110;i++){const side=i%2?1:-1;SCN.push({k:'t',i,x:side*rand(6,26),z:rand(FAR,NEAR),s:rand(.9,1.7),r:rand(0,3)});for(let k=0;k<3;k++){col.setHex(greens[i%5]).offsetHSL(0,0,k*.03);coneI.setColorAt(i*3+k,col)}}
- const mc=[0x58f5ff,0xff7ad9,0x9d7bff,0x7dffb2];for(let i=0;i<70;i++){const side=i%2?1:-1;SCN.push({k:'m',i,x:side*rand(5,12),z:rand(FAR,NEAR),s:rand(.8,1.8)});col.setHex(mc[i%4]);capI.setColorAt(i,col)}}
+{const greens=LV.tc,col=new THREE.Color();
+ for(let i=0;i<110;i++){const side=i%2?1:-1;SCN.push({k:'t',i,x:side*rand(LV.side,26),z:rand(FAR,NEAR),s:rand(.9,1.7),r:rand(0,3)});for(let k=0;k<3;k++){col.setHex(greens[i%5]).offsetHSL(0,0,k*.03);coneI.setColorAt(i*3+k,col)}}
+ const mc=LV.mc;for(let i=0;i<70;i++){const side=i%2?1:-1;SCN.push({k:'m',i,x:side*rand(5,12),z:rand(FAR,NEAR),s:rand(.8,1.8)*LV.ms});col.setHex(mc[i%4]);capI.setColorAt(i,col)}}
 const O3=new THREE.Object3D();
-function drawScenery(){SCN.forEach(o=>{if(o.k==='t'){O3.position.set(o.x,1.2*o.s,o.z);O3.rotation.set(0,o.r,0);O3.scale.setScalar(o.s);O3.updateMatrix();trunkI.setMatrixAt(o.i,O3.matrix);
-  for(let k=0;k<3;k++){O3.position.set(o.x,(2.2+k*1.1)*o.s,o.z);const sc=o.s*(1-k*.22);O3.scale.set(sc,sc,sc);O3.updateMatrix();coneI.setMatrixAt(o.i*3+k,O3.matrix)}}
+function drawScenery(){SCN.forEach(o=>{if(o.k==='t'){const s=o.s;
+  O3.position.set(o.x,(TT==='hex'?3:TT==='shroom'?1.3:1.2)*s,o.z);O3.rotation.set(0,o.r,0);O3.scale.set(s,TT==='hex'?s*(.6+(o.i%5)*.15):s,s);O3.updateMatrix();trunkI.setMatrixAt(o.i,O3.matrix);
+  for(let k=0;k<3;k++){if(TT==='pine'){O3.position.set(o.x,(2.2+k*1.1)*s,o.z);const sc=s*(1-k*.22);O3.scale.set(sc,sc,sc)}
+   else if(TT==='shroom'){O3.position.set(o.x,2.55*s,o.z);O3.scale.setScalar(k?0:s)}
+   else if(TT==='crystal'){const ox=[0,.9,-.8][k],sc=s*[1,.6,.5][k];O3.position.set(o.x+ox,[1.7,1.0,.8][k]*s,o.z+ox*.5);O3.scale.set(sc,sc*2.3,sc)}
+   else O3.scale.setScalar(0);
+   O3.updateMatrix();coneI.setMatrixAt(o.i*3+k,O3.matrix)}}
  else{O3.position.set(o.x,.2*o.s,o.z);O3.rotation.set(0,0,0);O3.scale.setScalar(o.s);O3.updateMatrix();stemI.setMatrixAt(o.i,O3.matrix);O3.position.y=.4*o.s;O3.updateMatrix();capI.setMatrixAt(o.i,O3.matrix)}});
  trunkI.instanceMatrix.needsUpdate=coneI.instanceMatrix.needsUpdate=capI.instanceMatrix.needsUpdate=stemI.instanceMatrix.needsUpdate=true}
 drawScenery();
@@ -290,6 +321,7 @@ function makeThief(){const t=new THREE.Group();
 
 
 const bee=makeBee();bee.scale.setScalar(.85);bee.position.set(0,1.1,0);bee.rotation.y=Math.PI;scene.add(bee,bee.userData.shadow);
+const bub=new THREE.Mesh(new THREE.SphereGeometry(1.15,24,16),B(0x9ff3ff,{transparent:true,opacity:.22,depthWrite:false}));bub.visible=false;bee.add(bub);
 const thief=makeThief();thief.rotation.y=0;thief.scale.setScalar(1.5);{const tg=glow(0xb98cff,6,.5);tg.position.set(0,1.6,0);thief.add(tg)}scene.add(thief);
 
 /* ============ things on the road ============ */
@@ -306,12 +338,17 @@ function makeSpellGate(){const g=new THREE.Group();const arch=new THREE.Mesh(new
  const star=glow(0xfff3a0,3.2,1);star.position.y=5.2;g.add(star);[-1,1].forEach(s=>{const p=glow(0x8ad8ff,3,.9);p.position.set(s*4.6,.6,0);g.add(p)});
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:(()=>{const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');x.font='bold 70px Trebuchet MS, sans-serif';x.textAlign='center';x.fillStyle='#FFE08A';x.shadowColor='#F5B700';x.shadowBlur=24;x.fillText('✨ SPELL GATE ✨',256,88);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})(),transparent:true,depthWrite:false}));sp.scale.set(7,1.75,1);sp.position.y=3.4;g.add(sp);
  g.userData.film=film;return g}
-function spawn(kind,lane,z){let m;if(kind==='honey')m=makeHoney();else if(kind==='gate')m=makeSpellGate();else m=makeObstacle(kind);
- m.position.set(kind==='gate'?0:LANES[lane],kind==='honey'?1.1:0,z);scene.add(m);ITEMS.push({kind,lane,m,hit:false})}
+function makeFlower(){const g=new THREE.Group();for(let i=0;i<6;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),B(0xff8fd0));const a=i/6*Math.PI*2;p.position.set(Math.cos(a)*.3,Math.sin(a)*.3,0);p.scale.set(1,1,.4);g.add(p)}
+ const c=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),B(0xffe27a));c.position.z=.05;g.add(c,glow(0xff7ad9,2.2,.8));return g}
+function makeRing(){const g=new THREE.Group();const r=new THREE.Mesh(new THREE.TorusGeometry(1.05,.13,10,32),B(0x8ae8ff));g.add(r);const in1=new THREE.Mesh(new THREE.CircleGeometry(1,32),B(0x8ae8ff,{transparent:true,opacity:.18,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));g.add(in1,glow(0x8ae8ff,3,.6));return g}
+function makeShield(){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.SphereGeometry(.55,20,14),B(0x9ff3ff,{transparent:true,opacity:.35,depthWrite:false}));const h=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),B(0xffffff));h.position.set(-.2,.25,.4);g.add(b,h,glow(0x9ff3ff,2,.7));return g}
+const PUY={flower:.9,ring:1.4,shield:1.1};
+function spawn(kind,lane,z){let m;if(kind==='honey')m=makeHoney();else if(kind==='gate')m=makeSpellGate();else if(kind==='flower')m=makeFlower();else if(kind==='ring')m=makeRing();else if(kind==='shield')m=makeShield();else m=makeObstacle(kind);
+ m.position.set(kind==='gate'?0:LANES[lane],kind==='honey'?1.1:(PUY[kind]||0),z);scene.add(m);ITEMS.push({kind,lane,m,hit:false})}
 function clearItems(){ITEMS.forEach(o=>scene.remove(o.m));ITEMS.length=0}
 
 /* ============ input: 3 lanes ============ */
-const G={mode:'title',t:0,lane:1,x:0,speed:0,base:13,boost:0,wobble:0,gap:100,honey:0,spelled:0,tries:0,clues:[],nextSpawn:0,nextGate:9,dist:0,caught:false,pend:null};
+const G={mode:'title',t:0,lane:1,x:0,speed:0,base:LV.speed,combo:0,streak:0,shield:false,bumps:0,boost:0,wobble:0,gap:100,honey:0,spelled:0,tries:0,clues:[],nextSpawn:0,nextGate:9,dist:0,caught:false,pend:null};
 function steer(d){if(G.mode!=='run')return;const n=Math.max(0,Math.min(2,G.lane+d));if(n!==G.lane){G.lane=n;tone(660+d*80,.08,'sine',.06)}}
 addEventListener('keydown',e=>{if(G.mode!=='run'||(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)))return;const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a'){steer(-1);e.preventDefault()}if(k==='arrowright'||k==='d'){steer(1);e.preventDefault()}});
 $('#sl').addEventListener('pointerdown',e=>{e.preventDefault();steer(-1)});$('#sr').addEventListener('pointerdown',e=>{e.preventDefault();steer(1)});
@@ -337,6 +374,7 @@ $('#dlg').onclick=()=>nextLine();
 /* ============ how to play + countdown ============ */
 function howTo(){G.mode='card';$('#ovc').innerHTML=`<h2 class="f">How to play</h2>
  <div class="how"><div><b>◀ ▶</b>Move left and right to dodge logs and rocks</div><div><b>🍯</b>Grab honey drops on the way</div><div><b>✨</b>Spell the word at each Spell Gate for a TURBO boost!</div></div>
+ <div class="small" style="margin-bottom:4px">Ways to go faster in this level:</div><div class="how" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr))">${powerList()}</div>
  <p style="font-size:18px;margin:6px 0">Catch up with <b style="color:#FFE08A">M</b> to win! 🏁</p><div class="row"><button class="gold" id="ready" style="font-size:24px;padding:14px 36px">I’m ready!</button></div>`;
  $('#ov').classList.remove('hidden');say('Move left and right to dodge. Grab the honey. Spell the word at each Spell Gate for a turbo boost. Catch M to win!',.88);
  $('#ready').onclick=()=>{$('#ov').classList.add('hidden');try{speechSynthesis.cancel()}catch(e){}countdown()}}
@@ -360,28 +398,50 @@ function hearW(){if(!SP||SP.hear>=3)return;SP.hear++;if(!clipPlay(CLIPW[SP.w]))s
 function checkW(timeUp){if(!SP||SP.done)return;const v=($('#spin').value||'').replace(/[’‘`]/g,"'").replace(/\s+/g,' ').trim().toLowerCase();if(!v&&!timeUp){$('#spin').focus();return}
  SP.done=true;const ok=v===SP.w.replace(/[’‘`]/g,"'").trim().toLowerCase();
  if(ok){G.spelled++;sfx.yes();$('#fbk').innerHTML='🌟 Brilliant! ⚡ TURBO!';say('Brilliant!');setTimeout(()=>{closeOv();turbo()},900)}
- else{sfx.no();$('#fbk').innerHTML=`${timeUp?'Time’s up!':'Not quite!'} The word was <span style="color:#FFE08A;font-size:26px">${SP.w}</span>`;say((timeUp?'Time is up! ':'Not quite! ')+'The word was '+SP.w);
+ else{G.combo=0;sfx.no();$('#fbk').innerHTML=`${timeUp?'Time’s up!':'Not quite!'} The word was <span style="color:#FFE08A;font-size:26px">${SP.w}</span>`;say((timeUp?'Time is up! ':'Not quite! ')+'The word was '+SP.w);
   $('#sc').outerHTML='<button class="gold" id="kc" style="font-size:20px;padding:14px 26px">🐝 Keep chasing!</button>';$('#kc').onclick=()=>{closeOv();resume()}}}
 function closeOv(){$('#ov').classList.add('hidden');$('#ovc').innerHTML='';SP=null}
 function resume(){G.mode='run';showRun(true)}
-function turbo(){G.boost=2.6;G.gap=Math.max(0,G.gap-16);hud();bigText('⚡ TURBO!');sfx.magic();resume();
+function boostBy(sec,cut,txt){G.boost=Math.max(G.boost,sec);G.gap=Math.max(0,G.gap-cut);hud();bigText(txt);sfx.magic()}
+function turbo(){G.combo++;const c=G.combo;boostBy(2.6+.4*(c-1),LV.turbo+Math.min(12,5*(c-1)),c>1?`🔥 COMBO x${c}!`:'⚡ TURBO!');resume();
  if(G.spelled<=CLUES.length)setTimeout(()=>clueToast(G.spelled-1),900)}
 
 /* ============ catching M ============ */
 function catchM(){G.mode='end';G.caught=true;showRun(false);G.cutT=0;sfx.open()}
-function endCard(){G.mode='card';const cl=Math.min(G.spelled,5);
- $('#ovc').innerHTML=`<div class="small" style="letter-spacing:3px">CHAPTER 1 COMPLETE</div><img src="bee.png" alt="" style="width:120px;margin:6px 0"><h2 class="f">You caught M!</h2>
-  <p style="font-size:18px;margin:4px 0">M dropped <b style="color:#FFE08A">1 piece</b> of the Golden Honeycomb… and escaped to the Moonlit Lake with the rest!</p>
+function endCard(){G.mode='card';const acc=G.tries?G.spelled/G.tries:1,st=acc>=.8&&G.bumps<=2?3:acc>=.5?2:1;
+ const p=progGet();p.st[LVN]=Math.max(p.st[LVN]||0,st);p.un=Math.max(p.un,Math.min(5,LVN+1));progPut(p);const got=Object.keys(p.st).length,last=LVN===5;
+ $('#ovc').innerHTML=`<div class="small" style="letter-spacing:3px">LEVEL ${LVN} COMPLETE</div><img src="bee.png" alt="" style="width:110px;margin:6px 0"><h2 class="f">${last?'You won back the Golden Honeycomb!':'You caught M!'}</h2>
+  <div class="stars" style="font-size:40px">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>
+  <p style="font-size:18px;margin:4px 0">${last?'All 5 pieces are home in the Royal Hive. 🎉 But who is M…? The mystery continues!':`M dropped <b style="color:#FFE08A">a piece</b> of the Golden Honeycomb!`}</p>${piecesHTML(got)}
   <div class="stat"><span style="font-size:30px">✨</span><div><b>${G.spelled} word${G.spelled===1?'':'s'} spelt</b> out of ${G.tries}</div></div>
-  <div class="stat"><span style="font-size:30px">🍯</span><div><b>${G.honey} honey drops</b> collected</div></div>
-  <div class="stat"><div style="display:flex;gap:4px">${CLUES.slice(0,cl).map(c=>`<img src="${c[0]}" alt="">`).join('')}</div><div><b>${cl} clue${cl===1?'':'s'}</b> found</div></div>
-  <div style="position:relative;margin-top:10px;border-radius:16px;overflow:hidden;border:2px solid rgba(203,184,255,.45)"><img src="chapter2.jpg" alt="" style="display:block;width:100%"><div style="position:absolute;left:0;right:0;bottom:0;padding:8px;background:linear-gradient(transparent,rgba(10,6,30,.9));font-weight:800">🔒 Chapter 2 · The Moonlit Lake · coming soon…</div></div>
-  <div class="row"><button class="gold" id="again">🔁 Chase again</button></div>`;
- $('#ov').classList.remove('hidden');say('You caught M! But M escaped to the Moonlit Lake with the rest of the honeycomb. Chapter two is coming soon!',.88);$('#again').onclick=()=>location.reload()}
+  <div class="stat"><span style="font-size:30px">🍯</span><div><b>${G.honey} honey drops</b> · ${G.bumps} bump${G.bumps===1?'':'s'}</div></div>
+  ${st<3?`<div class="small">⭐ Tip: spell more words right and dodge more to get 3 stars!</div>`:''}
+  ${last?`<div style="position:relative;margin-top:10px;border-radius:16px;overflow:hidden;border:2px solid rgba(203,184,255,.45)"><img src="chapter2.jpg" alt="" style="display:block;width:100%"><div style="position:absolute;left:0;right:0;bottom:0;padding:8px;background:linear-gradient(transparent,rgba(10,6,30,.9));font-weight:800">🔒 The next adventure is coming soon…</div></div>`:''}
+  <div class="row"><button class="ghost" id="again">🔁 Play again</button><button class="ghost" id="map">🗺 Levels</button>${last?'':`<button class="gold" id="next" style="font-size:22px">▶ Level ${LVN+1}</button>`}</div>`;
+ $('#ov').classList.remove('hidden');say(last?'Amazing! You won back the Golden Honeycomb! But who is M? The mystery continues!':'Level complete! You caught M!',.88);
+ $('#again').onclick=()=>goLevel(LVN);$('#map').onclick=()=>showMap();if($('#next'))$('#next').onclick=()=>goLevel(LVN+1)}
 
+/* ============ levels: map, intro, results ============ */
+const PU={combo:['🔥','Combo','Spell words right in a row for a BIGGER turbo'],flower:['🌸','Speed Flower','Fly over it for a quick dash'],ring:['🌀','Wind Ring','Fly through it to WHOOSH forward'],rush:['🍯','Honey Rush','Grab 15 honey without a bump'],shield:['🫧','Bubble Shield','Saves you from one bump']};
+function powerList(){return ['combo',...LV.feats].map(k=>`<div><b>${PU[k][0]}</b><span style="font-weight:800;color:#FFE08A">${PU[k][1]}</span><br>${PU[k][2]}</div>`).join('')}
+function piecesHTML(n){return `<div class="pcs">${[1,2,3,4,5].map(i=>`<span class="${i<=n?'on':''}"></span>`).join('')}</div>`}
+function showMap(){const p=progGet(),got=Object.keys(p.st).length;G.mode='card';
+ $('#ovc').innerHTML=`<h2 class="f">Choose a level</h2><div class="small">Catch M in every level to win back the Golden Honeycomb!</div>${piecesHTML(got)}<div class="small">${got} of 5 honeycomb pieces</div>
+  <div class="lv">${LEVELS.map((l,i)=>{const n=i+1,st=p.st[n]||0,open=n<=p.un;return `<button data-lv="${n}" ${open?'':'disabled'} class="${open&&!st?'now':''}"><b>${open?l.e:'🔒'}</b>Level ${n}<br><span style="font-weight:800">${l.name}</span><div class="stars">${open?'★'.repeat(st)+'☆'.repeat(3-st):'&nbsp;'}</div></button>`}).join('')}</div>`;
+ $('#ov').classList.remove('hidden');document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>goLevel(+b.dataset.lv))}
+function levelIntro(){G.mode='card';$('#hud').classList.remove('hidden');hud();
+ $('#ovc').innerHTML=`<div class="small" style="letter-spacing:3px">LEVEL ${LVN} OF 5</div><div class="big" style="margin:6px 0">${LV.e}</div><h2 class="f">${LV.name}</h2><p style="font-size:18px;margin:4px 0">${LV.intro}</p>
+  ${LVN>1&&LV.feats.length>LEVELS[LVN-2].feats.length?`<div class="small" style="margin-top:8px">✨ NEW!</div><div class="how" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))">${LV.feats.filter(f=>!LEVELS[LVN-2].feats.includes(f)).map(k=>`<div><b>${PU[k][0]}</b><span style="font-weight:800;color:#FFE08A">${PU[k][1]}</span><br>${PU[k][2]}</div>`).join('')}</div>`:''}
+  <div class="row"><button class="ghost" id="lvhow">❓ How to play</button><button class="gold" id="lvgo" style="font-size:24px;padding:14px 36px">▶ Go!</button></div>`;
+ $('#ov').classList.remove('hidden');
+ const start=()=>{audioStart();try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch(e){}$('#ov').classList.add('hidden')};
+ $('#lvhow').onclick=()=>{start();howTo()};
+ $('#lvgo').onclick=()=>{start();if(LVN===1)talk([(ME&&ME.first_name&&!PREVIEW?`Hoo! Quick, Detective ${ME.first_name}!`:'Hoo! Quick, little detective!')+' The sneaky thief M has stolen the Golden Honeycomb!','Chase M through the woods. Spell words at the Spell Gates to zoom faster!',{w:'m',t:'Hee hee! You’ll never catch me!'}],howTo);
+  else talk([LV.intro,{w:'m',t:['','','Catch me if you can, little bee!','You’re getting closer… but not close enough! Hee hee!','Sparkle, sparkle! You’ll never catch me in here!','This is your last chance, little bee!'][LVN]}],countdown)}}
+const M_LINES=['','Oh no! Fine… take this piece. But I’m off to the Mushroom Glen! Hee hee!','Grr! Another piece gone! See you at the Moonlit Lake!','Splash! You’re fast… but the Crystal Caves will stop you!','Oh, my sparkly crystals! Fine! Meet me at the Royal Hive for the final chase!','Oh no… you caught me fair and square! Here is the last piece of the Golden Honeycomb.'];
 /* ============ start ============ */
-$('#go').onclick=()=>{audioStart();try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch(e){}$('#title').classList.add('hidden');$('#hud').classList.remove('hidden');hud();
- talk([(ME&&ME.first_name&&!PREVIEW?`Hoo! Quick, Detective ${ME.first_name}!`:'Hoo! Quick, little detective!')+' The sneaky thief M has stolen the Golden Honeycomb!','Chase M through the woods. Spell words at the Spell Gates to zoom faster!',{w:'m',t:'Hee hee! You’ll never catch me!'}],howTo)};
+$('#go').onclick=()=>{$('#title').classList.add('hidden');showMap()};
+if(PLAY){$('#title').classList.add('hidden');levelIntro()}
 
 /* ============ game loop ============ */
 const clock=new THREE.Clock();
@@ -391,39 +451,43 @@ function update(dt){G.t+=dt;const t=G.t,ud=bee.userData;
  G.speed=lerp(G.speed,target,Math.min(1,dt*(G.boost>0?4:2.5)));if(G.boost>0)G.boost-=dt;if(G.wobble>0)G.wobble-=dt;
  const mv=G.speed*dt;G.dist+=mv;
  // scenery scroll
- roadTex.offset.y+=mv/(260/22);SCN.forEach(o=>{o.z+=mv;if(o.z>NEAR){o.z-=NEAR-FAR;o.x=(o.x>0?1:-1)*(o.k==='t'?rand(6,26):rand(5,12))}});drawScenery();FF(t,mv);
+ roadTex.offset.y+=mv/(260/22);SCN.forEach(o=>{o.z+=mv;if(o.z>NEAR){o.z-=NEAR-FAR;o.x=(o.x>0?1:-1)*(o.k==='t'?rand(LV.side,26):rand(5,12))}});drawScenery();FF(t,mv);
  // bee
  G.x=lerp(G.x,LANES[G.lane],Math.min(1,dt*10));const lean=(LANES[G.lane]-G.x)*.25;bee.position.x=G.x;
  ud.wings.forEach((w,i)=>w.rotation.z=(i?-1:1)*(Math.sin(t*40)*.55+.25));ud.body.position.y=Math.sin(t*4)*.1+(G.wobble>0?Math.sin(t*30)*.12:0);ud.body.rotation.z=-lean+(G.wobble>0?Math.sin(t*25)*.3:0);ud.body.rotation.x=.12+G.speed*.008;
  ud.lan.rotation.z=Math.sin(t*3)*.3;ud.light.intensity=13+Math.sin(t*9);ud.shadow.position.set(bee.position.x,.03,bee.position.z);
+ bub.material.opacity=.18+Math.sin(t*5)*.06;
  // thief ahead
  const tz=-7-G.gap*.24;thief.position.z=lerp(thief.position.z||tz,tz,Math.min(1,dt*2));thief.position.x=Math.sin(t*.7)*2.2;thief.position.y=.25+Math.sin(t*3)*.15;thief.rotation.y=Math.PI+Math.sin(t*.7)*.3;thief.userData.hc.rotation.z+=dt*3;
  // spawning
  if(run){G.nextSpawn-=mv;G.nextGate-=dt;
-  if(G.nextGate<=0&&!ITEMS.some(o=>o.kind==='gate')){spawn('gate',1,-78);G.nextGate=rand(10,13)}
+  if(G.nextGate<=0&&!ITEMS.some(o=>o.kind==='gate')){spawn('gate',1,-78);G.nextGate=rand(LV.gate[0],LV.gate[1])}
   if(G.nextSpawn<=0){const gateNear=ITEMS.some(o=>o.kind==='gate'&&o.m.position.z<-30);if(!gateNear){const free=Math.floor(Math.random()*3),kinds=['log','rock','bush'];
-    const n=G.dist<120?1:(Math.random()<.4?2:1);const lanes=[0,1,2].filter(l=>l!==free).sort(()=>Math.random()-.5).slice(0,n);lanes.forEach(l=>spawn(kinds[Math.floor(Math.random()*3)],l,-72));
-    if(Math.random()<.75)for(let k=0;k<5;k++)spawn('honey',free,-72-k*2.2)}G.nextSpawn=rand(17,24)}}
+    const n=G.dist<120?1:(Math.random()<LV.dbl?2:1);const lanes=[0,1,2].filter(l=>l!==free).sort(()=>Math.random()-.5).slice(0,n);lanes.forEach(l=>spawn(kinds[Math.floor(Math.random()*3)],l,-72));
+    const r=Math.random(),pu=r<.22&&LV.feats.includes('flower')?'flower':r<.36&&LV.feats.includes('ring')?'ring':r<.44&&LV.feats.includes('shield')&&!G.shield?'shield':null;
+    if(pu)spawn(pu,free,-72);else if(Math.random()<.8)for(let k=0;k<5;k++)spawn('honey',free,-72-k*2.2)}G.nextSpawn=rand(LV.sp[0],LV.sp[1])}}
  // move items & collisions
  for(let i=ITEMS.length-1;i>=0;i--){const o=ITEMS[i];o.m.position.z+=mv;const z=o.m.position.z;
-  if(o.kind==='honey'){o.m.rotation.y+=dt*3;if(!o.hit&&Math.abs(z)<.9&&Math.abs(o.m.position.x-G.x)<1.1){o.hit=true;G.honey++;sfx.honey();if(G.honey%10===0){G.gap=Math.max(0,G.gap-3)}hud()}if(o.hit){o.m.scale.multiplyScalar(.8);o.m.position.lerp(bee.position,.3)}}
+  if(o.kind==='honey'){o.m.rotation.y+=dt*3;if(!o.hit&&Math.abs(z)<.9&&Math.abs(o.m.position.x-G.x)<1.1){o.hit=true;G.honey++;G.streak++;sfx.honey();if(G.honey%10===0){G.gap=Math.max(0,G.gap-3)}if(G.streak>=15&&LV.feats.includes('rush')){G.streak=0;boostBy(2,6,'🍯 HONEY RUSH!')}hud()}if(o.hit){o.m.scale.multiplyScalar(.8);o.m.position.lerp(bee.position,.3)}}
+  else if(PUY[o.kind]){o.m.rotation.y+=o.kind==='ring'?0:dt*2;o.m.position.y=PUY[o.kind]+Math.sin(t*3+i)*.12;
+   if(!o.hit&&Math.abs(z)<.9&&o.lane===G.lane&&run){o.hit=true;o.m.visible=false;if(o.kind==='flower')boostBy(1.4,4,'🌸 SPEED FLOWER!');else if(o.kind==='ring')boostBy(1.6,6,'💨 WHOOSH!');else{G.shield=true;bub.visible=true;bigText('🫧 SHIELD!');sfx.clue()}}}
   else if(o.kind==='gate'){o.m.userData.film.material.opacity=.22+Math.sin(t*4)*.08;if(!o.hit&&z>-7&&run){o.hit=true;o.m.visible=false;openSpell()}}
   else{o.m.userData.warn.material.opacity=z>-25&&z<-3&&o.lane===G.lane?.35+Math.sin(t*12)*.2:0;
-   if(!o.hit&&Math.abs(z)<.85&&o.lane===G.lane&&run){o.hit=true;if(G.boost>0){o.m.visible=false;tone(880,.1,'sine',.08)}else{G.wobble=1;G.gap=Math.min(100,G.gap+4);hud();sfx.bonk();bigText('💫 Bonk!')}}}
+   if(!o.hit&&Math.abs(z)<.85&&o.lane===G.lane&&run){o.hit=true;if(G.boost>0){o.m.visible=false;tone(880,.1,'sine',.08)}else if(G.shield){G.shield=false;bub.visible=false;o.m.visible=false;bigText('🫧 POP! Saved!');tone(990,.15,'sine',.1)}else{G.wobble=1;G.bumps++;G.streak=0;G.gap=Math.min(100,G.gap+LV.bump);hud();sfx.bonk();bigText('💫 Bonk!')}}}
   if(z>NEAR){scene.remove(o.m);ITEMS.splice(i,1)}}
  if(run&&G.gap<=0)catchM();
  // camera
  const shake=G.wobble>.7?Math.sin(t*40)*.06:0;camera.position.set(G.x*.55+shake,3.7,7);camera.lookAt(G.x*.3,1.1,-11);camera.fov=lerp(camera.fov,G.boost>0?72:60,dt*3);camera.updateProjectionMatrix();
  // catching cutscene
  if(G.mode==='end'){G.cutT+=dt;const k=G.cutT;thief.position.z=lerp(thief.position.z,-3.2,dt*2);thief.position.x=lerp(thief.position.x,G.x,dt*2);
-  if(k>1.2&&!G.c1){G.c1=1;bigText('🎉 GOT YOU!');showRun(false);$('#dlgw').innerHTML='<img src="m.png" alt="">';$('#dlgn').textContent='???';$('#dlgt').textContent='Oh no! Fine… take this piece. But the rest of the honeycomb is hidden at the Moonlit Lake! Hee hee!';$('#dlg').classList.remove('hidden');$('#dlg').style.pointerEvents='none';say('Oh no! Fine, take this piece. But the rest of the honeycomb is hidden at the Moonlit Lake! Hee hee!',.88)}
+  if(k>1.2&&!G.c1){G.c1=1;bigText('🎉 GOT YOU!');showRun(false);$('#dlgw').innerHTML='<img src="m.png" alt="">';$('#dlgn').textContent='???';$('#dlgt').textContent=M_LINES[LVN];$('#dlg').classList.remove('hidden');$('#dlg').style.pointerEvents='none';say(M_LINES[LVN].replace(/[…]/g,','),.88)}
   if(k>2.5){thief.position.y+=dt*(2+(k-2.5)*4);thief.position.z-=dt*6}
   if(k>6&&!G.c2){G.c2=1;$('#dlg').classList.add('hidden');$('#dlg').style.pointerEvents='';thief.visible=false;endCard()}}
 }
 function loop(){const dt=Math.min(.05,clock.getDelta());update(dt);renderer.render(scene,camera);requestAnimationFrame(loop)}
 camera.position.set(0,3.1,6.6);camera.lookAt(0,1.3,-9);thief.position.set(0,.25,-38);loop();
 gate();
-window.__G={G,get SP(){return SP},openSpell,checkW,ITEMS};
+window.__G={G,get SP(){return SP},openSpell,checkW,ITEMS,spawn:(k,l,z)=>spawn(k,l,z)};
 </script>
 </body>
 </html>
