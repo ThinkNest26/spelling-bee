@@ -34,6 +34,10 @@ button{font:inherit;cursor:pointer;border:0;border-radius:16px}
 #joy{position:fixed;left:max(22px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom));width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.10),rgba(255,255,255,.04));border:3px solid rgba(255,224,138,.35);z-index:10;touch-action:none}
 #knob{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF3C4,#F5B700);box-shadow:0 0 22px rgba(255,199,44,.7)}
 #act{position:fixed;right:max(22px,env(safe-area-inset-right));bottom:max(34px,env(safe-area-inset-bottom));font-size:24px;padding:20px 26px;z-index:10;animation:pulse 1.2s ease-in-out infinite}
+#auto{position:fixed;right:max(22px,env(safe-area-inset-right));bottom:max(34px,env(safe-area-inset-bottom));font-size:21px;padding:18px 22px;z-index:10}
+#mhint{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));background:var(--glass);border:1px solid rgba(203,184,255,.4);border-radius:14px;padding:8px 14px;font-size:15px;z-index:9;pointer-events:none}
+@media (hover:hover) and (pointer:fine){#joy{display:none!important}}
+@media (hover:none),(pointer:coarse){#mhint{display:none!important}}
 @keyframes pulse{50%{box-shadow:0 5px 0 #b07f00,0 0 44px rgba(255,199,44,.95)}}
 /* panels */
 .ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;z-index:20;background:rgba(6,4,20,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
@@ -83,6 +87,8 @@ button{font:inherit;cursor:pointer;border:0;border-radius:16px}
 </div>
 <div id="joy" class="hidden"><div id="knob"></div></div>
 <button id="act" class="gold hidden">✨ Light the torch</button>
+<button id="auto" class="gold hidden">✨ Fly to the next torch</button>
+<div id="mhint" class="hidden">🖱️ Click where you want to fly · or use the arrow keys</div>
 <div id="dlg" class="hidden"><div class="who" id="dlgw"><img src="owl.png" alt=""></div><b id="dlgn">PROFESSOR HOOT</b><p id="dlgt"></p><div class="nx">tap ▶</div></div>
 <div id="ov" class="ov hidden"><div class="card" id="ovc"></div></div>
 <div id="toast"></div>
@@ -354,7 +360,7 @@ function hud(){$('#tch').textContent=`🔥 ${G.lit} / 5`;$('#hny').textContent=`
 const SPK={owl:['owl.png','PROFESSOR HOOT'],bee:['bee.png','DETECTIVE BEE'],m:['m.png','???']};
 function showSpk(w){$('#dlgw').innerHTML=`<img src="${SPK[w][0]}" alt="">`;$('#dlgn').textContent=SPK[w][1]}
 let DQ=[],DCB=null;
-function talk(lines,cb){DQ=lines.slice();DCB=cb;G.mode='talk';$('#joy').classList.add('hidden');$('#act').classList.add('hidden');nextLine()}
+function talk(lines,cb){DQ=lines.slice();DCB=cb;G.mode='talk';$('#joy').classList.add('hidden');$('#act').classList.add('hidden');$('#auto').classList.add('hidden');G.route=null;mark.visible=false;nextLine()}
 function nextLine(){clearInterval(nextLine.iv);let l=DQ.shift();if(!l){$('#dlg').classList.add('hidden');try{speechSynthesis.cancel()}catch(e){}G.mode='play';$('#joy').classList.remove('hidden');const c=DCB;DCB=null;if(c)c();return}
  const who=typeof l==='object'?(l.w||'bee'):'owl',bee=who!=='owl';const txt=typeof l==='object'?l.t:l;showSpk(who);
  $('#dlg').classList.remove('hidden');const p=$('#dlgt');p.textContent='';let i=0;l=txt;clearInterval(nextLine.iv);nextLine.iv=setInterval(()=>{p.textContent=l.slice(0,++i);if(i>=l.length)clearInterval(nextLine.iv)},22);say(l.replace(/[^\w\s',.!?—-]/g,''),bee?1:.92,bee?1.35:.92);if(!bee)sfx.hoot()}
@@ -404,6 +410,19 @@ function endCard(){G.mode='card';
   <div style="position:relative;margin-top:10px;border-radius:16px;overflow:hidden;border:2px solid rgba(203,184,255,.45)"><img src="chapter2.jpg" alt="" style="display:block;width:100%"><div style="position:absolute;left:0;right:0;bottom:0;padding:8px;background:linear-gradient(transparent,rgba(10,6,30,.9));font-weight:800">🔒 Chapter 2 · The Moonlit Lake · coming soon…</div></div><div class="row"><button class="gold" id="again">🔁 Play again</button></div>`;
  $('#ov').classList.remove('hidden');say('Chapter one complete! The thief got away, for now. The note was signed M. But who is M?');$('#again').onclick=()=>location.reload()}
 
+/* ============ easy flying: click/tap to fly, and auto-fly along the path ============ */
+const mark=new THREE.Mesh(new THREE.RingGeometry(.45,.65,32),B(0xb8ff6a,{transparent:true,opacity:.85,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));mark.rotation.x=-Math.PI/2;mark.position.y=.06;mark.visible=false;scene.add(mark);
+function flyTo(pts){if(!pts.length)return;G.route=pts;G.rt=0;G.rd=1e9;const e=pts[pts.length-1];mark.position.set(e.x,.06,e.z);mark.visible=true}
+function nearIdx(p){let b=0,bd=1e9;PATH.forEach((q,i)=>{const d=(q.x-p.x)**2+(q.z-p.z)**2;if(d<bd){bd=d;b=i}});return b}
+function routeTo(tg){const a=nearIdx(bee.position),b=nearIdx(tg),st=a<b?4:-4,pts=[];for(let i=a+st;st>0?i<b:i>b;i+=st)pts.push(PATH[i].clone());
+ const end=tg.clone();const toPath=PATH[b].clone().sub(tg).setY(0);if(toPath.length()>.1)end.add(toPath.normalize().multiplyScalar(1.9));pts.push(end);flyTo(pts)}
+$('#auto').onclick=()=>{const tg=target();if(tg&&G.mode==='play')routeTo(tg)};
+(()=>{const cv=renderer.domElement,ray=new THREE.Raycaster(),pl=new THREE.Plane(new THREE.Vector3(0,1,0),0),hit=new THREE.Vector3();let d0=null;
+ cv.addEventListener('pointerdown',e=>{d0=[e.clientX,e.clientY]});
+ cv.addEventListener('pointerup',e=>{if(!d0||G.mode!=='play')return;const mv=Math.hypot(e.clientX-d0[0],e.clientY-d0[1]);d0=null;if(mv>12)return;
+  ray.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1),camera);if(!ray.ray.intersectPlane(pl,hit))return;
+  const r=Math.hypot(hit.x,hit.z);if(r>WORLD_R)hit.multiplyScalar(WORLD_R/r);flyTo([hit.clone()])})})();
+
 /* ============ start ============ */
 $('#go').onclick=()=>{audioStart();try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch(e){}$('#title').classList.add('hidden');$('#hud').classList.remove('hidden');hud();
  G.cut={kind:'intro',t:0};G.mode='cut'};
@@ -412,6 +431,7 @@ $('#go').onclick=()=>{audioStart();try{speechSynthesis.speak(new SpeechSynthesis
 const clock=new THREE.Clock();const tmpV=new THREE.Vector3(),camT=new THREE.Vector3(),lookT=new THREE.Vector3();
 function target(){const t=TORCHES.find(t=>!t.lit);return t?t.p:(GATE.open>0?GATE_POS:null)}
 function update(dt){G.t+=dt;const t=G.t,ud=bee.userData;
+ if(G.mode!=='play'){$('#auto').classList.add('hidden');$('#mhint').classList.add('hidden');if(G.route){G.route=null;mark.visible=false}}
  FF(t);
  if(SP&&!SP.done){const left=Math.max(0,SP.dur-(performance.now()-SP.t0)),fl=$('#fl');if(fl)fl.style.width=(left/SP.dur*100)+'%';if(!left)checkW(true)}
  // bee animation
@@ -421,8 +441,12 @@ function update(dt){G.t+=dt;const t=G.t,ud=bee.userData;
  // move
  if(G.mode==='play'){let ix=JOY.x,iy=JOY.y;if(K['arrowleft']||K['a'])ix-=1;if(K['arrowright']||K['d'])ix+=1;if(K['arrowup']||K['w'])iy-=1;if(K['arrowdown']||K['s'])iy+=1;const m=Math.min(1,Math.hypot(ix,iy));
   const fwd=new THREE.Vector3(Math.sin(G.camYaw),0,Math.cos(G.camYaw)),right=new THREE.Vector3(-fwd.z,0,fwd.x);
-  const dir=fwd.clone().multiplyScalar(-iy).add(right.multiplyScalar(-ix));
-  if(m>.08){dir.normalize();G.vel.lerp(dir.multiplyScalar(6.5*m),.15);const yaw=Math.atan2(G.vel.x,G.vel.z);let d=yaw-bee.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));bee.rotation.y+=d*Math.min(1,dt*8);
+  const dir=fwd.clone().multiplyScalar(-iy).add(right.multiplyScalar(-ix));let mm=m;
+  if(m>.08){if(G.route){G.route=null;mark.visible=false}}
+  else if(G.route&&G.route.length){const wp=G.route[0];dir.set(wp.x-bee.position.x,0,wp.z-bee.position.z);const dd=dir.length();
+   if(dd<(G.route.length>1?1.1:.6)||(G.rt=(dd<G.rd-.02?0:(G.rt||0)+dt),G.rd=dd,G.rt>1.2)){G.route.shift();G.rt=0;G.rd=1e9;if(!G.route.length){G.route=null;mark.visible=false}}
+   mm=G.route?Math.min(1,.35+dd*.4):0}
+  if(mm>.08){const m=mm;dir.normalize();G.vel.lerp(dir.multiplyScalar(6.5*m),.15);const yaw=Math.atan2(G.vel.x,G.vel.z);let d=yaw-bee.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));bee.rotation.y+=d*Math.min(1,dt*8);
    let cd=bee.rotation.y-G.camYaw;cd=Math.atan2(Math.sin(cd),Math.cos(cd));if(iy<.3)G.camYaw+=cd*Math.min(1,dt*1.2*m)}
   else G.vel.multiplyScalar(.85);
   bee.position.addScaledVector(G.vel,dt);
@@ -435,10 +459,11 @@ function update(dt){G.t+=dt;const t=G.t,ud=bee.userData;
   HONEY.forEach(h=>{if(h.got)return;if(bee.position.distanceTo(h.g.position)<1.3){h.got=true;G.honey++;sfx.honey();hud()}});
   // torches nearby
   G.near=TORCHES.find(x=>!x.lit&&Math.hypot(bee.position.x-x.p.x,bee.position.z-x.p.z)<3)||null;$('#act').classList.toggle('hidden',!G.near);
+  {const tg=target();$('#auto').classList.toggle('hidden',!!G.near||!tg||!!G.route);$('#auto').textContent=G.lit>=5?'✨ Fly to the Moon Gate':'✨ Fly to the next torch';$('#mhint').classList.toggle('hidden',!!G.route||G.honey>6)}
   if(GATE.open>=1&&Math.hypot(bee.position.x-GATE_POS.x,bee.position.z-GATE_POS.z)<3.4)finale();
   if(Math.hypot(bee.position.x-owl.position.x,bee.position.z-owl.position.z)<2.2&&!G.owlTalked&&G.lit>0&&G.lit<5){G.owlTalked=true;talk(['Hoo! Keep going, detective. The firefly knows the way!'])}
  }
- bee.userData.shadow.position.set(bee.position.x,.02,bee.position.z);
+ bee.userData.shadow.position.set(bee.position.x,.02,bee.position.z);if(mark.visible){mark.rotation.z+=dt;mark.scale.setScalar(1+Math.sin(t*6)*.12)}
  HONEY.forEach(h=>{if(h.got){h.g.scale.multiplyScalar(.85);h.g.position.lerp(bee.position,.25);if(h.g.scale.x<.05)h.g.visible=false;return}h.g.rotation.y+=dt*2;h.g.position.y=h.y+Math.sin(t*2+h.ph)*.2});
  // torches
  TORCHES.forEach(tr=>{if(!tr.lit){const pu=.5+Math.sin(t*3+tr.i)*.5;tr.ring.material.opacity=.25+pu*.4;tr.q.material.opacity=.4+pu*.5;tr.rune.material.color.setHSL(.5,1,.55+pu*.15);return}
