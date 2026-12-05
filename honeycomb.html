@@ -47,7 +47,7 @@ button{font:inherit;cursor:pointer;border:0;border-radius:16px}
 .card h2{margin:4px 0 8px;font-size:28px;color:var(--gold2);text-shadow:0 0 14px rgba(255,199,44,.6)}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .row button{padding:12px 18px;font-size:18px}
-#spin{width:100%;font-size:32px;text-align:center;padding:12px;border-radius:16px;border:3px solid #FFE08A;background:#fffdf3;color:var(--ink);font-weight:800;letter-spacing:2px;outline:none;margin-top:8px}
+#spin{-webkit-user-select:text;user-select:text;touch-action:auto;width:100%;font-size:32px;text-align:center;padding:12px;border-radius:16px;border:3px solid #FFE08A;background:#fffdf3;color:var(--ink);font-weight:800;letter-spacing:2px;outline:none;margin-top:8px}
 .flame{height:14px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden;margin:10px 0 2px}
 .flame i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff6a00,#FFC72C,#fff3a0);transition:width .25s linear}
 .small{font-size:14px;color:#cbb8ff}
@@ -313,7 +313,7 @@ function clearItems(){ITEMS.forEach(o=>scene.remove(o.m));ITEMS.length=0}
 /* ============ input: 3 lanes ============ */
 const G={mode:'title',t:0,lane:1,x:0,speed:0,base:13,boost:0,wobble:0,gap:100,honey:0,spelled:0,tries:0,clues:[],nextSpawn:0,nextGate:9,dist:0,caught:false,pend:null};
 function steer(d){if(G.mode!=='run')return;const n=Math.max(0,Math.min(2,G.lane+d));if(n!==G.lane){G.lane=n;tone(660+d*80,.08,'sine',.06)}}
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a'){steer(-1);e.preventDefault()}if(k==='arrowright'||k==='d'){steer(1);e.preventDefault()}});
+addEventListener('keydown',e=>{if(G.mode!=='run'||(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)))return;const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a'){steer(-1);e.preventDefault()}if(k==='arrowright'||k==='d'){steer(1);e.preventDefault()}});
 $('#sl').addEventListener('pointerdown',e=>{e.preventDefault();steer(-1)});$('#sr').addEventListener('pointerdown',e=>{e.preventDefault();steer(1)});
 (()=>{const cv=renderer.domElement;let d0=null;cv.addEventListener('pointerdown',e=>{d0=[e.clientX,e.clientY]});
  cv.addEventListener('pointerup',e=>{if(!d0)return;const dx=e.clientX-d0[0];d0=null;if(Math.abs(dx)>35)steer(dx>0?1:-1);else steer(e.clientX<innerWidth/2?-1:1)})})();
@@ -357,8 +357,8 @@ function openSpell(){const [w,s]=QUEUE.shift();QUEUE.push([w,s]);G.tries++;
  $('#sc').onclick=()=>checkW();$('#spin').addEventListener('keydown',e=>{if(e.key==='Enter')checkW()});
  setTimeout(()=>{hearW();$('#spin').focus()},300)}
 function hearW(){if(!SP||SP.hear>=3)return;SP.hear++;if(!clipPlay(CLIPW[SP.w]))say(SP.w,.8);$('#shl').textContent=`(${3-SP.hear} left)`;if(SP.hear>=3){$('#sh').disabled=true;$('#sh').style.opacity=.5}}
-function checkW(timeUp){if(!SP||SP.done)return;const v=($('#spin').value||'').trim().toLowerCase();if(!v&&!timeUp){$('#spin').focus();return}
- SP.done=true;const ok=v===SP.w.toLowerCase();
+function checkW(timeUp){if(!SP||SP.done)return;const v=($('#spin').value||'').replace(/[’‘`]/g,"'").replace(/\s+/g,' ').trim().toLowerCase();if(!v&&!timeUp){$('#spin').focus();return}
+ SP.done=true;const ok=v===SP.w.replace(/[’‘`]/g,"'").trim().toLowerCase();
  if(ok){G.spelled++;sfx.yes();$('#fbk').innerHTML='🌟 Brilliant! ⚡ TURBO!';say('Brilliant!');setTimeout(()=>{closeOv();turbo()},900)}
  else{sfx.no();$('#fbk').innerHTML=`${timeUp?'Time’s up!':'Not quite!'} The word was <span style="color:#FFE08A;font-size:26px">${SP.w}</span>`;say((timeUp?'Time is up! ':'Not quite! ')+'The word was '+SP.w);
   $('#sc').outerHTML='<button class="gold" id="kc" style="font-size:20px;padding:14px 26px">🐝 Keep chasing!</button>';$('#kc').onclick=()=>{closeOv();resume()}}}
@@ -386,6 +386,7 @@ $('#go').onclick=()=>{audioStart();try{speechSynthesis.speak(new SpeechSynthesis
 /* ============ game loop ============ */
 const clock=new THREE.Clock();
 function update(dt){G.t+=dt;const t=G.t,ud=bee.userData;
+ if(SP&&!SP.done){const left=Math.max(0,SP.dur-(performance.now()-SP.t0)),fl=$('#fl');if(fl)fl.style.width=(left/SP.dur*100)+'%';if(!left)checkW(true)}
  const run=G.mode==='run',target=run?(G.boost>0?G.base*2:G.wobble>0?G.base*.45:G.base):(G.mode==='spell'||G.mode==='talk'||G.mode==='card'?0:G.mode==='count'?0:G.speed*.95);
  G.speed=lerp(G.speed,target,Math.min(1,dt*(G.boost>0?4:2.5)));if(G.boost>0)G.boost-=dt;if(G.wobble>0)G.wobble-=dt;
  const mv=G.speed*dt;G.dist+=mv;
