@@ -160,34 +160,38 @@ function toast(m){const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTim
 
 /* ============ voice (UK female preferred) ============ */
 let VOICE=null;
-function pickVoice(){const vs=speechSynthesis.getVoices();const pref=['Kate','Serena','Martha','Stephanie','Libby','Sonia','Google UK English Female','Microsoft Hazel','Microsoft Libby','Microsoft Sonia'];
+function pickVoice(){const vs=speechSynthesis.getVoices();const pref=['Kate (Premium)','Serena (Premium)','Stephanie (Premium)','Kate (Enhanced)','Serena (Enhanced)','Kate','Serena','Martha','Stephanie','Libby','Sonia','Google UK English Female','Microsoft Hazel','Microsoft Libby','Microsoft Sonia'];
  for(const p of pref){const v=vs.find(v=>v.name.includes(p)&&/en[-_]GB/i.test(v.lang));if(v)return v}return vs.find(v=>/en[-_]GB/i.test(v.lang))||null}
 try{speechSynthesis.onvoiceschanged=()=>VOICE=pickVoice();VOICE=pickVoice()}catch(e){}
-function say(t,rate=0.88,pitch=1.05){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';if(VOICE)u.voice=VOICE;u.rate=rate;u.pitch=pitch;speechSynthesis.speak(u)}catch(e){}}
+function say(t,rate=0.88){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';if(VOICE)u.voice=VOICE;u.rate=Math.min(rate,.9);u.pitch=1;u.volume=.85;speechSynthesis.speak(u)}catch(e){}}
 
 /* ============ sound (made in the browser, no files) ============ */
 const SND={ctx:null,master:null,on:true};
 function audioStart(){if(SND.ctx)return;try{const c=new (window.AudioContext||window.webkitAudioContext)();SND.ctx=c;SND.master=c.createGain();SND.master.gain.value=.9;SND.master.connect(c.destination);
- // mysterious ambient pad
- const pad=c.createGain();pad.gain.value=.0;pad.connect(SND.master);const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=700;lp.connect(pad);
- [[110,'sine',.16],[164.8,'triangle',.07],[220.6,'sine',.05],[246.9,'sine',.035]].forEach(([f,t,g])=>{const o=c.createOscillator(),gg=c.createGain();o.type=t;o.frequency.value=f;gg.gain.value=g;o.connect(gg);gg.connect(lp);o.start();
-  const l=c.createOscillator(),lg=c.createGain();l.frequency.value=rand(.05,.15);lg.gain.value=f*.006;l.connect(lg);lg.connect(o.frequency);l.start()});
- pad.gain.linearRampToValueAtTime(.55,c.currentTime+4);SND.pad=pad;
+ // soft music-box lullaby (gentle, never scary)
+ const dl=c.createDelay(1);dl.delayTime.value=.42;const fb=c.createGain();fb.gain.value=.32;const wet=c.createGain();wet.gain.value=.35;dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(SND.master);
+ const box=c.createGain();box.gain.value=0;box.gain.linearRampToValueAtTime(1,c.currentTime+3);box.connect(SND.master);box.connect(dl);SND.box=box;
+ const N={C5:523.3,D5:587.3,E5:659.3,G5:784,A5:880,C6:1046.5,G4:392,A4:440,E4:329.6,C4:261.6};
+ const TUNE=['E5','G5','A5','G5','E5','D5','C5','D5','E5','G5','E5','D5','C5','','A4','','C5','D5','E5','G5','A5','C6','A5','G5','E5','G5','E5','D5','C5','','',''];
+ const BASS=['C4','','G4','','A4','','E4','','C4','','G4','','A4','','G4',''];
+ let step=0;const note=(f,v,t)=>{const o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain();o.type='sine';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2;const g2=c.createGain();g2.gain.value=.18;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+1.6);o.connect(g);o2.connect(g2);g2.connect(g);g.connect(box);o.start(t);o2.start(t);o.stop(t+1.7);o2.stop(t+1.7)};
+ const tick=()=>{if(SND.on){const t=c.currentTime+.05,n=TUNE[step%TUNE.length],b=BASS[step%BASS.length];if(n)note(N[n],.05,t);if(b&&step%2===0)note(N[b],.035,t)}step++;setTimeout(tick,430)};setTimeout(tick,600);
  const chirp=()=>{if(SND.on){const t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=rand(3800,4800);g.gain.value=0;o.connect(g);g.connect(SND.master);
-  for(let i=0;i<3;i++){g.gain.setValueAtTime(0,t+i*.07);g.gain.linearRampToValueAtTime(.025,t+i*.07+.015);g.gain.linearRampToValueAtTime(0,t+i*.07+.05)}o.start(t);o.stop(t+.3)}setTimeout(chirp,rand(500,1800))};chirp();
+  for(let i=0;i<3;i++){g.gain.setValueAtTime(0,t+i*.07);g.gain.linearRampToValueAtTime(.008,t+i*.07+.015);g.gain.linearRampToValueAtTime(0,t+i*.07+.05)}o.start(t);o.stop(t+.3)}setTimeout(chirp,rand(1500,4000))};chirp();
  }catch(e){}}
 function tone(f,d,type='sine',v=.2,when=0){const c=SND.ctx;if(!c||!SND.on)return;const t=c.currentTime+when,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(SND.master);o.start(t);o.stop(t+d+.05)}
 function noise(d,f0,f1,v=.3){const c=SND.ctx;if(!c||!SND.on)return;const b=c.createBuffer(1,c.sampleRate*d,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
  const s=c.createBufferSource();s.buffer=b;const fl=c.createBiquadFilter();fl.type='bandpass';fl.Q.value=1.2;const t=c.currentTime;fl.frequency.setValueAtTime(f0,t);fl.frequency.exponentialRampToValueAtTime(f1,t+d);const g=c.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(fl);fl.connect(g);g.connect(SND.master);s.start()}
 const sfx={
  honey(){tone(880,.15,'sine',.18);tone(1318,.2,'sine',.14,.06)},
- fire(){noise(1.1,300,2400,.45);tone(196,.8,'triangle',.12)},
+ fire(){noise(.8,900,2600,.08);[392,523,659].forEach((f,i)=>tone(f,.6,'sine',.09,i*.08))},
  yes(){[523,659,784,1046].forEach((f,i)=>tone(f,.35,'triangle',.2,i*.1))},
- no(){tone(330,.25,'sine',.15);tone(262,.4,'sine',.15,.15)},
+ no(){tone(523,.25,'sine',.1);tone(440,.4,'sine',.1,.18)},
  clue(){[659,880,1175,1568].forEach((f,i)=>tone(f,.6,'sine',.13,i*.12))},
  magic(){for(let i=0;i<10;i++)tone(600+i*120,.4,'sine',.08,i*.06)},
- open(){noise(2.2,120,900,.35);[262,330,392,523,659].forEach((f,i)=>tone(f,1.2,'triangle',.12,i*.18))},
- hoot(){tone(420,.35,'sine',.2);tone(380,.5,'sine',.2,.4)}};
+ open(){noise(1.2,1200,2400,.05);[262,330,392,523,659].forEach((f,i)=>tone(f,1.2,'triangle',.12,i*.18))},
+ hoot(){tone(523,.25,'sine',.08);tone(466,.35,'sine',.08,.3)}};
 
 /* ============ renderer, scene, camera ============ */
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
@@ -363,7 +367,7 @@ let DQ=[],DCB=null;
 function talk(lines,cb){DQ=lines.slice();DCB=cb;G.mode='talk';$('#joy').classList.add('hidden');$('#act').classList.add('hidden');$('#auto').classList.add('hidden');G.route=null;mark.visible=false;nextLine()}
 function nextLine(){clearInterval(nextLine.iv);let l=DQ.shift();if(!l){$('#dlg').classList.add('hidden');try{speechSynthesis.cancel()}catch(e){}G.mode='play';$('#joy').classList.remove('hidden');const c=DCB;DCB=null;if(c)c();return}
  const who=typeof l==='object'?(l.w||'bee'):'owl',bee=who!=='owl';const txt=typeof l==='object'?l.t:l;showSpk(who);
- $('#dlg').classList.remove('hidden');const p=$('#dlgt');p.textContent='';let i=0;l=txt;clearInterval(nextLine.iv);nextLine.iv=setInterval(()=>{p.textContent=l.slice(0,++i);if(i>=l.length)clearInterval(nextLine.iv)},22);say(l.replace(/[^\w\s',.!?—-]/g,''),bee?1:.92,bee?1.35:.92);if(!bee)sfx.hoot()}
+ $('#dlg').classList.remove('hidden');const p=$('#dlgt');p.textContent='';let i=0;l=txt;clearInterval(nextLine.iv);nextLine.iv=setInterval(()=>{p.textContent=l.slice(0,++i);if(i>=l.length)clearInterval(nextLine.iv)},22);say(l.replace(/[^\w\s',.!?—-]/g,''),.88);}
 $('#dlg').onclick=()=>{const p=$('#dlgt');if(p.textContent.length<(nextLine.full||0)){} nextLine()};
 
 /* spelling */
@@ -382,7 +386,7 @@ function openSpell(){const tr=G.near;if(!tr||tr.lit||SP)return;const [w,s]=QUEUE
 function hearW(){if(!SP||SP.hear>=3)return;SP.hear++;if(!clipPlay(CLIPW[SP.w]))say(SP.w,.8);$('#shl').textContent=`(${3-SP.hear} left)`;if(SP.hear>=3){$('#sh').disabled=true;$('#sh').style.opacity=.5}}
 function checkW(timeUp){if(!SP||SP.done)return;const v=($('#spin').value||'').trim().toLowerCase();if(!v&&!timeUp){$('#spin').focus();return}
  SP.done=true;const ok=v===SP.w;
- if(ok){sfx.yes();$('#fbk').innerHTML='🌟 Brilliant! The torch bursts into flame!';const tr=SP.tr;setTimeout(()=>{closeOv();SP=null;lightTorch(tr)},1100);say('Brilliant!',1,1.2)}
+ if(ok){sfx.yes();$('#fbk').innerHTML='🌟 Brilliant! The torch bursts into flame!';const tr=SP.tr;setTimeout(()=>{closeOv();SP=null;lightTorch(tr)},1100);say('Brilliant!')}
  else{sfx.no();$('#fbk').innerHTML=`${timeUp?'Your lantern flickered!':'Not quite!'} The word was <span style="color:#FFE08A;font-size:26px">${SP.w}</span>`;say((timeUp?'Your lantern flickered! ':'Not quite! ')+'The word was '+SP.w);
   $('#sc').outerHTML='<button class="gold" id="tryn" style="font-size:20px;padding:14px 26px">🔁 Try another magic word</button>';$('#tryn').onclick=()=>{closeOv();SP=null;G.mode='play';openSpell()}}}
 function closeOv(){$('#ov').classList.add('hidden');$('#ovc').innerHTML='';G.mode='play';$('#joy').classList.remove('hidden')}
@@ -485,8 +489,8 @@ function update(dt){G.t+=dt;const t=G.t,ud=bee.userData;
    if(c.t>3.4){G.cut=null;G.mode='play';$('#joy').classList.remove('hidden');talk(['Hoo! The Moon Gate is open! Fly through it, quickly, before the thief escapes!',{t:'Five clues… and a note from “M”. I’m getting close!'}])}}
   else if(c.kind==='thief'){camT.set(GATE_POS.x+3.2,2.4,GATE_POS.z+7.5);camera.position.lerp(camT,.06);camera.lookAt(0,2.1,-28);bee.position.lerp(new THREE.Vector3(-2.3,1.2,GATE_POS.z+4.5),.06);bee.rotation.y=Math.PI+.35;
    const tk=c.t;if(tk<=3.2){const k=Math.min(1,Math.max(0,(tk-.4)/1.4)),e=k*k*(3-2*k);thief.position.z=-28.5+4.6*e;thief.position.y=.15+Math.sin(tk*3)*.1;thief.rotation.y=-.3+e*.15}else{thief.position.y+=dt*(2+(tk-3.2)*5);thief.position.z-=dt*7;thief.rotation.y+=dt*3}thief.userData.hc.rotation.z+=dt*3;
-   if(tk>.4&&!c.s1){c.s1=1;sfx.magic();toast('😮 Who’s that?!')}if(tk>1.9&&!c.s2){c.s2=1;clearInterval(nextLine.iv);showSpk('m');$('#dlgt').textContent='Too slow, little bee! The Golden Honeycomb is MINE! Hee hee!';$('#dlg').classList.remove('hidden');$('#dlg').style.pointerEvents='none';say('Too slow, little bee! The Golden Honeycomb is mine! Hee hee!',1.05,1.5)}
-   if(tk>3.2&&!c.s4){c.s4=1;noise(1.4,2000,200,.3)}
+   if(tk>.4&&!c.s1){c.s1=1;sfx.magic();toast('😮 Who’s that?!')}if(tk>1.9&&!c.s2){c.s2=1;clearInterval(nextLine.iv);showSpk('m');$('#dlgt').textContent='Too slow, little bee! The Golden Honeycomb is MINE! Hee hee!';$('#dlg').classList.remove('hidden');$('#dlg').style.pointerEvents='none';say('Too slow, little bee! The Golden Honeycomb is mine! Hee hee!',.88)}
+   if(tk>3.2&&!c.s4){c.s4=1;[880,784,659,523].forEach((f,i)=>tone(f,.4,'sine',.07,i*.09))}
    if(tk>5.6&&!c.s3){c.s3=1;$('#dlg').classList.add('hidden');$('#dlg').style.pointerEvents='';$('#fade').style.opacity=.85;setTimeout(()=>{$('#fade').style.opacity=0;thief.visible=false;endCard()},900)}}
  }else{camT.set(bee.position.x-Math.sin(G.camYaw)*7.2,bee.position.y+3.8,bee.position.z-Math.cos(G.camYaw)*7.2);camera.position.lerp(camT,G.mode==='title'?1:.1);lookT.set(bee.position.x,bee.position.y+.6,bee.position.z);camera.lookAt(lookT)}
 }
