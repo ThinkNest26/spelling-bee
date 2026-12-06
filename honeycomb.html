@@ -116,7 +116,7 @@ const CLUES=[['clue1.png','Sticky golden drips'],['clue2.png','A shiny purple fe
 
 /* ============ who is playing (Spelling Bee site) ============ */
 // 🔒 OPEN=false keeps the game hidden from children: only the preview link works. Set to true to open it for semi-finalists.
-const OPEN=false;
+const OPEN=true;
 const SUPABASE_URL='https://xpbkdnkfufkahaszfycd.supabase.co',SUPABASE_KEY='sb_publishable_QIAV_9tLUBbDCu7FHqaTEw_zYQ0teEG';
 const ON_SITE=/school-spellingbee\.com$/i.test(location.hostname);
 const PREVIEW=new URLSearchParams(location.search).get('preview')==='hoot'||!ON_SITE;

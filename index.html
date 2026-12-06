@@ -978,9 +978,12 @@ function kbS(){if(!T(V.team).kb)return '';const up=!!XS.caps;const rows=['qwerty
  return `<div class="kb">${rows.map((r,i)=>`<div class="r">${i===2?`<button class="wide ${up?'on':''}" data-xcaps="1">⇧</button>`:''}${[...r].map(x=>`<button data-k="${c(x)}">${c(x)}</button>`).join('')}${i===2?'<button class="wide" data-k="back">⌫</button>':''}</div>`).join('')}<div class="r"><button class="wide" data-k=",">,</button><button class="wide sxspace" data-k=" ">space</button><button class="wide" data-k=".">.</button><button class="wide" data-k="!">!</button><button class="wide" data-k="?">?</button></div></div>`}
 function xHead(t){return `<div class="row" style="justify-content:space-between;margin-bottom:12px"><button class="back" data-go="team">← Back</button><div class="f" style="font-size:22px">${t}</div></div>`}
 
+/* 🎮 bonus game, only for children who reached the semi-final */
+function xGameBanner(){if(!ME||!(s85Done()||XS.semi))return '';
+ return `<div class="xban" style="background:linear-gradient(135deg,#2a1d5e,#4b2a80);border-color:#F5B700;color:#fff;box-shadow:0 0 24px rgba(245,183,0,.45)"><img src="bee.png" alt="" style="width:74px;height:auto;flex:none"><div style="flex:1"><div style="font-size:13px;font-weight:800;letter-spacing:2px;color:#FFE08A">🏅 SEMI-FINALISTS ONLY · BONUS</div><b class="f" style="font-size:22px;color:#FFE08A">The Secret of the Lost Honeycomb</b><div style="color:#e9e0ff">A secret mission game! Chase the sneaky thief M and spell your way to victory.</div></div><button class="y" onclick="location.href='honeycomb.html'">🎮 Play →</button></div>`}
 /* ---------- team page: review banner, weekly banner and new activities ---------- */
 function xTeamPanel(t){if(!ME||t.id!==ME.team)return '';if(XS.code!==ME.code)setTimeout(()=>xLoad(),0);
- const due=xDue(),lr=xLearning(),ms=xMastered();let h=xSemiBanner()+xSemi85Bar();
+ const due=xDue(),lr=xLearning(),ms=xMastered();let h=xGameBanner()+xSemiBanner()+xSemi85Bar();
  if(due.length)h+=`<div class="xban rev"><div class="e">🧠</div><div style="flex:1"><b class="f" style="font-size:22px">My tricky words</b><div>${due.length} word${due.length>1?'s':''} to review today. Spell a word right on 3 different days to master it!</div></div><button class="y" data-x="review">Review now →</button></div>`;
  else if(lr.length){const nx=lr.map(w=>xRev()[w].due).sort()[0];h+=`<div class="xban rev quiet"><div class="e">🧠</div><div style="flex:1"><b class="f" style="font-size:20px">My tricky words: all done for today ✅</b><div class="muted">${lr.length} word${lr.length>1?'s':''} learning${ms.length?` · ${ms.length} mastered 🎓`:''}. Next review: ${xDay(nx)}.</div></div></div>`}
  const hm=XS.home;if(hm&&hm.state==='locked')h+=`<div class="xban wk"><div class="e">🔒</div><div style="flex:1"><b class="f" style="font-size:20px">Test me at home</b><div>Your 5 words are locked. Ask a grown-up to test you!</div></div><button class="y" data-x="family">Open →</button></div>`;
@@ -1373,7 +1376,7 @@ function productHome(){const plans=PLANLIST||[{id:'trial',name:'Free trial',pric
 
 function practiseBox(){
  if(ME){const t=T(ME.team);return `<div class="codecard ${t.id}"><div class="e" style="font-size:64px">${t.e}</div><h3 class="f" style="font-size:32px">Hi ${esc(ME.first_name)}! 👋</h3><div class="gr" style="font-size:18px">You’re a <b>${t.name.replace(/s$/,'')}</b> · ${gradeLabel(ME.grade)}</div>
-  <div class="muted" style="margin:8px 0 16px;font-size:17px">⭐ ${totalStars()} stars · ${mastered(t.id)}/${WORDS[t.id].length} words learnt</div>${launchBanner()}
+  <div class="muted" style="margin:8px 0 16px;font-size:17px">⭐ ${totalStars()} stars · ${mastered(t.id)}/${WORDS[t.id].length} words learnt</div>${launchBanner()}${xGameBanner()}
   <button class="y" style="font-size:22px;padding:16px 30px" data-go="team" data-t="${t.id}">Let’s practise! →</button>
   <div style="margin-top:14px"><button class="back" data-logout="1">Not ${esc(ME.first_name)}? Use another code</button></div></div>`}
  return `<div class="codecard"><div class="e" style="font-size:64px">🔑</div><h3 class="f" style="font-size:30px">${savedGet().length?'Welcome back! 🐝':'Type your bee code'}</h3><p class="muted" style="margin:6px 0 14px">Your teacher gives every speller in the Spelling Bee their own secret code.</p>
