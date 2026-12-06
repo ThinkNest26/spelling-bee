@@ -139,9 +139,17 @@ async function loadWords(){const team=teamOf(ME.grade);
  try{const [a,b]=await Promise.all([fetch('audio/manifest.json').then(r=>r.ok?r.json():[]),fetch('audio-jamie/manifest.json').then(r=>r.ok?r.json():[])]);HAVE=new Set(a);HAVE_J=new Set(b)}catch(e){}
  const mine=(Array.isArray(rows)?rows:[]).filter(r=>r.team===team&&r.word);if(mine.length<5)return;
  mine.forEach(r=>{CLIPW[r.word]=r.w_clip;if(r.sentence)CLIPS[r.word]=r.s_clip});
- const S=(sec&&sec.secure)||{},sh=a=>a.sort(()=>Math.random()-.5);
- // tricky (not yet secure) words come first: the best semi-final practice
- QUEUE=sh(mine.filter(r=>!S[r.word])).concat(sh(mine.filter(r=>S[r.word]))).map(r=>[r.word,r.sentence||'']);}
+ const S=(sec&&sec.secure)||{};setQueue(mine,S)}
+// variety: unseen tricky words first, then unseen secure words, then words used recently in the game
+function seenGet(){try{return JSON.parse(localStorage.getItem('hc-seen-'+(ME&&ME.code||'demo'))||'[]')}catch(e){return []}}
+function seenAdd(w){try{const a=seenGet().filter(x=>x!==w);a.push(w);localStorage.setItem('hc-seen-'+(ME&&ME.code||'demo'),JSON.stringify(a.slice(-60)))}catch(e){}}
+function setQueue(rows,S){S=S||{};const seen=seenGet(),sh=a=>a.sort(()=>Math.random()-.5),fresh=rows.filter(r=>!seen.includes(r.word)),old=seen.map(w=>rows.find(r=>r.word===w)).filter(Boolean);
+ QUEUE=sh(fresh.filter(r=>!S[r.word])).concat(sh(fresh.filter(r=>S[r.word])),old).map(r=>[r.word,r.sentence||''])}
+// teacher preview: the teacher page sends the chosen grade's word list
+addEventListener('message',async e=>{const d=e.data;if(!PREVIEW||!d||d.type!=='hc-words'||!Array.isArray(d.rows)||d.rows.length<5)return;
+ try{const [a,b]=await Promise.all([fetch('audio/manifest.json').then(r=>r.ok?r.json():[]),fetch('audio-jamie/manifest.json').then(r=>r.ok?r.json():[])]);HAVE=new Set(a);HAVE_J=new Set(b)}catch(x){}
+ d.rows.forEach(r=>{CLIPW[r.word]=r.w_clip;if(r.sentence)CLIPS[r.word]=r.s_clip});setQueue(d.rows,{});try{sessionStorage.setItem('hc-prev-rows',JSON.stringify(d.rows))}catch(x){}});
+if(PREVIEW){try{const r=JSON.parse(sessionStorage.getItem('hc-prev-rows')||'null');if(r&&r.length>=5){r.forEach(x=>{CLIPW[x.word]=x.w_clip;if(x.sentence)CLIPS[x.word]=x.s_clip});setTimeout(()=>{setQueue(r,{});Promise.all([fetch('audio/manifest.json').then(r=>r.ok?r.json():[]),fetch('audio-jamie/manifest.json').then(r=>r.ok?r.json():[])]).then(([a,b])=>{HAVE=new Set(a);HAVE_J=new Set(b)}).catch(()=>{})},0)}}catch(e){}}
 function clipPlay(n){if(!n)return false;let jam=false;try{jam=localStorage.getItem('sb-voice')==='jamie'}catch(e){}
  const src=jam&&HAVE_J.has(n)?'audio-jamie/'+n+'.m4a':HAVE.has(n)?'audio/'+n+'.m4a':null;if(!src)return false;
  try{speechSynthesis.cancel()}catch(e){}try{const a=new Audio(src);a.play().catch(()=>{});return true}catch(e){return false}}
@@ -193,6 +201,15 @@ const sfx={
  hoot(){tone(523,.25,'sine',.08);tone(466,.35,'sine',.08,.3)}};
 
 
+/* ============ recorded voice lines ============ */
+// Put recordings next to this page named hc-<id>.m4a (or .mp3). Any line not recorded yet uses the computer voice.
+let VCUR=null;
+function vStop(){try{if(VCUR){VCUR.onended=null;VCUR.pause()}}catch(e){}VCUR=null;try{speechSynthesis.cancel()}catch(e){}}
+function voice(id,text,then){vStop();if(!SND.on){if(then)setTimeout(then,300);return}
+ const exts=['m4a','mp3'];let i=0;const tts=()=>{say(text,.88);if(then)setTimeout(then,Math.min(4000,400+text.length*55))};
+ const next=()=>{if(i>=exts.length)return tts();const a=new Audio('hc-'+id+'.'+exts[i++]);VCUR=a;let ok=false;
+  a.oncanplaythrough=()=>{if(ok)return;ok=true;a.play().catch(()=>{VCUR=null;tts()})};a.onerror=()=>{if(VCUR===a&&!ok)next()};a.onended=()=>{if(VCUR===a){VCUR=null;if(then)then()}};a.load()};
+ next()}
 /* ============ levels ============ */
 const LEVELS=[
  {name:'Whispering Woods',e:'🌲',sky:0x1a1446,fog:0x241a58,grass:0x1f4034,road:['#3d3866','#5b5689','#6a6596','#4e4a7c'],edge:0x7d5cff,tree:'pine',tc:[0x1f5a4a,0x23634f,0x1b4d48,0x2a5e44,0x264a5c],mc:[0x58f5ff,0xff7ad9,0x9d7bff,0x7dffb2],ms:1,side:6,speed:12,sp:[19,25],dbl:.3,turbo:18,bump:4,gate:[10,13],feats:['flower'],
@@ -367,22 +384,22 @@ const SPK={owl:['owl.png','PROFESSOR HOOT'],bee:['bee.png','DETECTIVE BEE'],m:['
 let DQ=[],DCB=null,TYP=null;
 function talk(lines,cb){DQ=lines.slice();DCB=cb;G.mode='talk';showRun(false);nextLine()}
 function nextLine(){clearInterval(TYP);const l=DQ.shift();if(!l){$('#dlg').classList.add('hidden');try{speechSynthesis.cancel()}catch(e){}const c=DCB;DCB=null;if(c)c();return}
- const who=typeof l==='object'?l.w:'owl',txt=typeof l==='object'?l.t:l;$('#dlgw').innerHTML=`<img src="${SPK[who][0]}" alt="">`;$('#dlgn').textContent=SPK[who][1];
- $('#dlg').classList.remove('hidden');const p=$('#dlgt');p.textContent='';let i=0;TYP=setInterval(()=>{p.textContent=txt.slice(0,++i);if(i>=txt.length)clearInterval(TYP)},20);say(txt.replace(/[^\w\s',.!?—-]/g,''),.88)}
-$('#dlg').onclick=()=>nextLine();
+ const who=typeof l==='object'?(l.w||'owl'):'owl',txt=typeof l==='object'?l.t:l,vid=typeof l==='object'?l.v:null;$('#dlgw').innerHTML=`<img src="${SPK[who][0]}" alt="">`;$('#dlgn').textContent=SPK[who][1];
+ $('#dlg').classList.remove('hidden');const p=$('#dlgt');p.textContent='';let i=0;TYP=setInterval(()=>{p.textContent=txt.slice(0,++i);if(i>=txt.length)clearInterval(TYP)},20);const spoken=(typeof l==='object'&&l.say)||txt;if(vid)voice(vid,spoken.replace(/[^\w\s',.!?—-]/g,''));else say(spoken.replace(/[^\w\s',.!?—-]/g,''),.88)}
+$('#dlg').onclick=()=>{vStop();nextLine()};
 
 /* ============ how to play + countdown ============ */
 function howTo(){G.mode='card';$('#ovc').innerHTML=`<h2 class="f">How to play</h2>
  <div class="how"><div><b>◀ ▶</b>Move left and right to dodge logs and rocks</div><div><b>🍯</b>Grab honey drops on the way</div><div><b>✨</b>Spell the word at each Spell Gate for a TURBO boost!</div></div>
  <div class="small" style="margin-bottom:4px">Ways to go faster in this level:</div><div class="how" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr))">${powerList()}</div>
  <p style="font-size:18px;margin:6px 0">Catch up with <b style="color:#FFE08A">M</b> to win! 🏁</p><div class="row"><button class="gold" id="ready" style="font-size:24px;padding:14px 36px">I’m ready!</button></div>`;
- $('#ov').classList.remove('hidden');say('Move left and right to dodge. Grab the honey. Spell the word at each Spell Gate for a turbo boost. Catch M to win!',.88);
- $('#ready').onclick=()=>{$('#ov').classList.add('hidden');try{speechSynthesis.cancel()}catch(e){}countdown()}}
+ $('#ov').classList.remove('hidden');voice('howto','Move left and right to dodge. Grab the honey. Spell the word at each Spell Gate for a turbo boost. Catch M to win!');
+ $('#ready').onclick=()=>{$('#ov').classList.add('hidden');vStop();countdown()}}
 function countdown(){G.mode='count';let n=3;const step=()=>{if(n>0){bigText(n);tone(523,.15,'sine',.12);n--;setTimeout(step,800)}else{bigText('GO!');[523,659,784].forEach((f,i)=>tone(f,.25,'triangle',.14,i*.08));G.mode='run';showRun(true)}};step()}
 
 /* ============ spelling at the Spell Gate ============ */
 let SP=null;
-function openSpell(){const [w,s]=QUEUE.shift();QUEUE.push([w,s]);G.tries++;
+function openSpell(){const [w,s]=QUEUE.shift();QUEUE.push([w,s]);G.tries++;seenAdd(w);
  SP={w,s,hear:0,sent:false,t0:performance.now(),dur:60000,done:false};G.mode='spell';showRun(false);
  $('#ovc').innerHTML=`<div class="big">✨</div><h2 class="f">Spell Gate!</h2><div class="small">Spell the word to get a ⚡ TURBO boost</div>
   <div class="row"><button class="gold" id="sh">🔊 Hear the word <span id="shl">(3 left)</span></button><button class="ghost" id="ss">💬 Sentence</button></div>
@@ -394,11 +411,11 @@ function openSpell(){const [w,s]=QUEUE.shift();QUEUE.push([w,s]);G.tries++;
  $('#ss').onclick=()=>{if(SP.sent||!SP.s)return;SP.sent=true;$('#ss').disabled=true;$('#ss').style.opacity=.4;if(!clipPlay(CLIPS[SP.w]))say(SP.s)};
  $('#sc').onclick=()=>checkW();$('#spin').addEventListener('keydown',e=>{if(e.key==='Enter')checkW()});
  setTimeout(()=>{hearW();$('#spin').focus()},300)}
-function hearW(){if(!SP||SP.hear>=3)return;SP.hear++;if(!clipPlay(CLIPW[SP.w]))say(SP.w,.8);$('#shl').textContent=`(${3-SP.hear} left)`;if(SP.hear>=3){$('#sh').disabled=true;$('#sh').style.opacity=.5}}
+function hearW(){if(!SP||SP.hear>=3)return;SP.hear++;vStop();if(!clipPlay(CLIPW[SP.w]))say(SP.w,.8);$('#shl').textContent=`(${3-SP.hear} left)`;if(SP.hear>=3){$('#sh').disabled=true;$('#sh').style.opacity=.5}}
 function checkW(timeUp){if(!SP||SP.done)return;const v=($('#spin').value||'').replace(/[’‘`]/g,"'").replace(/\s+/g,' ').trim().toLowerCase();if(!v&&!timeUp){$('#spin').focus();return}
  SP.done=true;const ok=v===SP.w.replace(/[’‘`]/g,"'").trim().toLowerCase();
- if(ok){G.spelled++;sfx.yes();$('#fbk').innerHTML='🌟 Brilliant! ⚡ TURBO!';say('Brilliant!');setTimeout(()=>{closeOv();turbo()},900)}
- else{G.combo=0;sfx.no();$('#fbk').innerHTML=`${timeUp?'Time’s up!':'Not quite!'} The word was <span style="color:#FFE08A;font-size:26px">${SP.w}</span>`;say((timeUp?'Time is up! ':'Not quite! ')+'The word was '+SP.w);
+ if(ok){G.spelled++;sfx.yes();$('#fbk').innerHTML='🌟 Brilliant! ⚡ TURBO!';voice('brilliant','Brilliant!');setTimeout(()=>{closeOv();turbo()},900)}
+ else{G.combo=0;sfx.no();$('#fbk').innerHTML=`${timeUp?'Time’s up!':'Not quite!'} The word was <span style="color:#FFE08A;font-size:26px">${SP.w}</span>`;{const w=SP.w;voice(timeUp?'timeup':'notquite',(timeUp?'Time is up! ':'Not quite! ')+'The word was',()=>{if(!clipPlay(CLIPW[w]))say(w,.8)})};
   $('#sc').outerHTML='<button class="gold" id="kc" style="font-size:20px;padding:14px 26px">🐝 Keep chasing!</button>';$('#kc').onclick=()=>{closeOv();resume()}}}
 function closeOv(){$('#ov').classList.add('hidden');$('#ovc').innerHTML='';SP=null}
 function resume(){G.mode='run';showRun(true)}
@@ -418,7 +435,7 @@ function endCard(){G.mode='card';const acc=G.tries?G.spelled/G.tries:1,st=acc>=.
   ${st<3?`<div class="small">⭐ Tip: spell more words right and dodge more to get 3 stars!</div>`:''}
   ${last?`<div style="position:relative;margin-top:10px;border-radius:16px;overflow:hidden;border:2px solid rgba(203,184,255,.45)"><img src="chapter2.jpg" alt="" style="display:block;width:100%"><div style="position:absolute;left:0;right:0;bottom:0;padding:8px;background:linear-gradient(transparent,rgba(10,6,30,.9));font-weight:800">🔒 The next adventure is coming soon…</div></div>`:''}
   <div class="row"><button class="ghost" id="again">🔁 Play again</button><button class="ghost" id="map">🗺 Levels</button>${last?'':`<button class="gold" id="next" style="font-size:22px">▶ Level ${LVN+1}</button>`}</div>`;
- $('#ov').classList.remove('hidden');say(last?'Amazing! You won back the Golden Honeycomb! But who is M? The mystery continues!':'Level complete! You caught M!',.88);
+ $('#ov').classList.remove('hidden');voice(last?'final':'win',last?'Amazing! You won back the Golden Honeycomb! But who is M? The mystery continues!':'Level complete! You caught M!');
  $('#again').onclick=()=>goLevel(LVN);$('#map').onclick=()=>showMap();if($('#next'))$('#next').onclick=()=>goLevel(LVN+1)}
 
 /* ============ levels: map, intro, results ============ */
@@ -436,8 +453,8 @@ function levelIntro(){G.mode='card';$('#hud').classList.remove('hidden');hud();
  $('#ov').classList.remove('hidden');
  const start=()=>{audioStart();try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch(e){}$('#ov').classList.add('hidden')};
  $('#lvhow').onclick=()=>{start();howTo()};
- $('#lvgo').onclick=()=>{start();if(LVN===1)talk([(ME&&ME.first_name&&!PREVIEW?`Hoo! Quick, Detective ${ME.first_name}!`:'Hoo! Quick, little detective!')+' The sneaky thief M has stolen the Golden Honeycomb!','Chase M through the woods. Spell words at the Spell Gates to zoom faster!',{w:'m',t:'Hee hee! You’ll never catch me!'}],howTo);
-  else talk([LV.intro,{w:'m',t:['','','Catch me if you can, little bee!','You’re getting closer… but not close enough! Hee hee!','Sparkle, sparkle! You’ll never catch me in here!','This is your last chance, little bee!'][LVN]}],countdown)}}
+ $('#lvgo').onclick=()=>{start();if(LVN===1)talk([{v:'l1-1',t:(ME&&ME.first_name&&!PREVIEW?`Hoo! Quick, Detective ${ME.first_name}!`:'Hoo! Quick, little detective!')+' The sneaky thief M has stolen the Golden Honeycomb!',say:'Hoo! Quick, little detective! The sneaky thief M has stolen the Golden Honeycomb!'},{v:'l1-2',t:'Chase M through the woods. Spell words at the Spell Gates to zoom faster!'},{w:'m',v:'l1-3',t:'Hee hee! You’ll never catch me!'}],howTo);
+  else talk([{v:'l'+LVN+'-1',t:LV.intro},{w:'m',v:'l'+LVN+'-2',t:['','','Catch me if you can, little bee!','You’re getting closer… but not close enough! Hee hee!','Sparkle, sparkle! You’ll never catch me in here!','This is your last chance, little bee!'][LVN]}],countdown)}}
 const M_LINES=['','Oh no! Fine… take this piece. But I’m off to the Mushroom Glen! Hee hee!','Grr! Another piece gone! See you at the Moonlit Lake!','Splash! You’re fast… but the Crystal Caves will stop you!','Oh, my sparkly crystals! Fine! Meet me at the Royal Hive for the final chase!','Oh no… you caught me fair and square! Here is the last piece of the Golden Honeycomb.'];
 /* ============ start ============ */
 $('#go').onclick=()=>{$('#title').classList.add('hidden');showMap()};
@@ -480,7 +497,7 @@ function update(dt){G.t+=dt;const t=G.t,ud=bee.userData;
  const shake=G.wobble>.7?Math.sin(t*40)*.06:0;camera.position.set(G.x*.55+shake,3.7,7);camera.lookAt(G.x*.3,1.1,-11);camera.fov=lerp(camera.fov,G.boost>0?72:60,dt*3);camera.updateProjectionMatrix();
  // catching cutscene
  if(G.mode==='end'){G.cutT+=dt;const k=G.cutT;thief.position.z=lerp(thief.position.z,-3.2,dt*2);thief.position.x=lerp(thief.position.x,G.x,dt*2);
-  if(k>1.2&&!G.c1){G.c1=1;bigText('🎉 GOT YOU!');showRun(false);$('#dlgw').innerHTML='<img src="m.png" alt="">';$('#dlgn').textContent='???';$('#dlgt').textContent=M_LINES[LVN];$('#dlg').classList.remove('hidden');$('#dlg').style.pointerEvents='none';say(M_LINES[LVN].replace(/[…]/g,','),.88)}
+  if(k>1.2&&!G.c1){G.c1=1;bigText('🎉 GOT YOU!');showRun(false);$('#dlgw').innerHTML='<img src="m.png" alt="">';$('#dlgn').textContent='???';$('#dlgt').textContent=M_LINES[LVN];$('#dlg').classList.remove('hidden');$('#dlg').style.pointerEvents='none';voice('catch'+LVN,M_LINES[LVN].replace(/[…]/g,','))}
   if(k>2.5){thief.position.y+=dt*(2+(k-2.5)*4);thief.position.z-=dt*6}
   if(k>6&&!G.c2){G.c2=1;$('#dlg').classList.add('hidden');$('#dlg').style.pointerEvents='';thief.visible=false;endCard()}}
 }
