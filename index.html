@@ -374,6 +374,36 @@ body.easyread .panel,body.easyread .act,body.easyread .sxfam{background:#FFFDF6}
 @media (prefers-reduced-motion:reduce){.ticker{white-space:normal;text-align:center}.ticker .tk{animation:none}.ticker span+span{display:none}.ticker span{padding:0 14px}}
 .xban.semi{background:linear-gradient(135deg,#FFE08A,#FFF3C4 60%,#FDE68A);border-color:#F5B700;box-shadow:0 6px 0 #F1D27A}
 .semip{background:linear-gradient(180deg,#FFFBEB,#fff 40%)}
+/* new games: Spelling Detective + Honeycomb Builder */
+.gnew{position:absolute;top:10px;right:10px;background:var(--aa2);color:#fff;font-family:Fredoka;font-size:13px;padding:3px 10px;border-radius:99px;transform:rotate(6deg)}
+.act.game{position:relative}
+.dbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--aa);color:#fff;border-radius:18px;padding:10px 16px;margin:8px 0 12px;font-family:Fredoka;font-size:18px}
+.gtime{height:12px;background:#F1E7C8;border-radius:99px;overflow:hidden;margin:6px 0 12px}.gtime i{display:block;height:100%;border-radius:99px;transition:background .3s}
+.dcase{background:linear-gradient(180deg,#FFFDF5,#FFF6D8);border-color:#E8D49A;position:relative}
+.dcase:before{content:'CASE FILE';position:absolute;top:-13px;left:22px;background:#8A5A00;color:#FFF3C4;font-family:Fredoka;font-size:13px;letter-spacing:2px;padding:3px 12px;border-radius:8px}
+.dask{font-family:Fredoka;font-size:21px;margin:4px 0 10px}
+.dsent{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:6px 0;line-height:1}
+.dtok{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 rgba(0,0,0,.08);font-family:Nunito;font-weight:800;font-size:clamp(19px,3.4vw,26px);padding:9px 13px;border-radius:14px}
+.dtok:hover:not(:disabled){border-color:var(--honey);background:var(--honeyL)}
+.dtok:disabled{opacity:1}
+.dtok.bad{background:#FDE8E8;border-color:#E5484D;color:#B42318;text-decoration:line-through wavy #E5484D}
+.dtok.miss{background:#F1F1F1;color:#999;border-style:dashed}
+.drank{display:inline-block;background:var(--aa);color:var(--honey2);font-family:Fredoka;font-size:24px;padding:6px 18px;border-radius:99px}
+.shake{animation:shk .4s}@keyframes shk{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.hex{clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%)}
+.hbpanel{background:radial-gradient(circle at 50% 0,#FFF3C4,#fff 70%)}
+.hbslots{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;margin:10px 0 6px}
+.hbslot{width:clamp(86px,17vw,120px);height:clamp(74px,14.6vw,104px);background:#F1E7C8;display:flex;align-items:center;justify-content:center;font-family:Fredoka;font-size:clamp(22px,4.4vw,32px);color:var(--ink)}
+.hbslot.in{background:linear-gradient(160deg,#FFD54A,#F5B700);animation:hbpop .35s}
+.hbslot.miss{background:#FDE8E8;color:#B42318}
+.hbslot.pop{animation:hbpop .35s}@keyframes hbpop{0%{transform:scale(.6)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+.hbtiles{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 2px;margin:8px auto 0;max-width:640px}
+.hbtile{width:clamp(88px,18vw,122px);height:clamp(76px,15.5vw,106px);padding:0;border-radius:0;box-shadow:none;background:linear-gradient(160deg,#FFE9A8,#FFD54A);color:var(--ink);font-family:Fredoka;font-size:clamp(22px,4.4vw,32px);display:flex;align-items:center;justify-content:center;transition:transform .12s}
+.hbtile:nth-child(even){margin-top:34px}
+.hbtile:hover:not(:disabled){transform:scale(1.07)}
+.hbtile.used{visibility:hidden}
+.hbtile.bad{background:#F3D4D4;color:#B42318;opacity:.6;text-decoration:line-through}
+.hbscore{display:inline-block;background:var(--honeyL);border:3px solid var(--honey);font-family:Fredoka;font-size:30px;padding:6px 22px;border-radius:99px;margin:6px 0}
 </style>
 </head>
 <body>
@@ -1252,7 +1282,7 @@ function render(){
  const a=$('#app');
  if(V.screen==='home')a.innerHTML=home();
  else if(!ME){V={screen:'home',team:null};a.innerHTML=home()}
- else a.innerHTML=top()+`<main>${({team:teamView,learn:learnView,lcwc:lcwcView,test:testView,miss:missView,done:doneView,gap:gapView,games:gamesView,avatar:avatarView,realbee:rbView,wod:wodView,gballoon:balloonView,gfriend:friendView,ghive:hiveView,gcatch:catchView,ggarden:gardenView,grace:raceView,gl:glView,xdrill:xDrillView,xrules:xRulesView,xsent:xSentView,xweekly:xWeeklyView,xfamily:xFamilyView,xhtest:xHomeTestView,xsemi:xSemiView,lboard:lbGradeView})[V.screen]()}</main>`;
+ else a.innerHTML=top()+`<main>${({team:teamView,learn:learnView,lcwc:lcwcView,test:testView,miss:missView,done:doneView,gap:gapView,games:gamesView,avatar:avatarView,realbee:rbView,wod:wodView,gballoon:balloonView,gdetect:detView,gbuild:buildView,gfriend:friendView,ghive:hiveView,gcatch:catchView,ggarden:gardenView,grace:raceView,gl:glView,xdrill:xDrillView,xrules:xRulesView,xsent:xSentView,xweekly:xWeeklyView,xfamily:xFamilyView,xhtest:xHomeTestView,xsemi:xSemiView,lboard:lbGradeView})[V.screen]()}</main>`;
  after();if(V.screen==='ghive')hiveAfter();if(V.screen==='grace')raceAfter();
  try{actAfterRender()}catch(e){}
  try{tickerSync()}catch(e){}
@@ -1413,7 +1443,7 @@ function teamView(){
  <div class="acts">
   <div class="act" data-go="test"><div class="e">🎧</div><h3>Spelling test</h3><p>Listen to 10 words and spell them.</p></div>
   ${ME&&ME.school&&ME.school.premium===false?'':`<div class="act realbee" data-go="realbee"><div class="e">🏆</div><h3>Real Bee practice</h3><p>Practise like the real competition: ask for the meaning and beat the timer!</p></div>`}
-  <div class="act games" data-go="games"><div class="e">🎮</div><h3>Spelling games</h3><p>6 games: Bee to the Hive, Honey Catch, Grow a Garden, Bee Race, Balloon Rescue and Race a friend!</p></div>
+  <div class="act games" data-go="games"><div class="e">🎮</div><h3>Spelling games</h3><p>8 games, including NEW 🔍 Spelling Detective and 🧩 Honeycomb Builder!</p></div>
   <div class="act shop" data-go="avatar"><div class="avact">${avatarSVG(prog(t.id).avatar,72)}</div><h3>My avatar & Bee Shop</h3><p>Spend your stars on clothes, hats, pets and more!</p></div>
   <div class="act" data-go="learn"><div class="e">📖</div><h3>My word list</h3><p>See all my words and tap to hear them.</p></div>
   <div class="act" data-go="lcwc"><div class="e">👀</div><h3>Look, Cover, Write</h3><p>Look at the word, cover it, write it, check it!</p></div>
@@ -1541,7 +1571,9 @@ const GAMES=[
  {id:'ggarden',e:'🌻',name:'Grow a Garden',p:'Every word you spell grows a flower. Can you fill your garden?'},
  {id:'grace',e:'🏁',name:'Bee Race',p:'Race the speedy bee! Spell words to zoom to the finish line!'},
  {id:'gfriend',e:'🌐',name:'Race a friend',p:'Get a race code and race your friends on their own devices!'},
- {id:'gballoon',e:'🎈',name:'Balloon Rescue',p:'Guess the letters to keep the bee flying! Wrong letters pop a balloon.'}];
+ {id:'gballoon',e:'🎈',name:'Balloon Rescue',p:'Guess the letters to keep the bee flying! Wrong letters pop a balloon.'},
+ {id:'gdetect',e:'🔍',name:'Spelling Detective',p:'One word in each sentence is spelt wrong. Find it and fix it to solve the case!',isNew:1},
+ {id:'gbuild',e:'🧩',name:'Honeycomb Builder',p:'Build each word from honeycomb pieces, but watch out for sneaky look-alikes!',isNew:1}];
 const FLOWERS=['🌻','🌷','🌹','🌺','🌸','🌼','💐','🪻'];
 function gWins(){const p=prog(V.team);p.gw=p.gw||{};return p.gw}
 function gWin(id){const w=gWins();w[id]=(w[id]||0)+1;savePR()}
@@ -1559,7 +1591,7 @@ function gAsk(){const w=G.list[G.i];
  ${G.fb==='bad'?`<div class="fb bad">${pick(TRY)} It’s spelt <u>${esc(w)}</u></div><div class="row" style="margin-top:12px"><button class="w" data-say="${esc(w)}">🔊 Hear it</button><button class="y" data-g="next">Keep going →</button></div>`
  :G.fb==='ok'?`<div class="fb ok">${pick(PRAISE)} ⭐</div>`
  :`${kb()}<div class="row" style="margin-top:14px"><button class="y" data-g="check">Check ✔</button></div>`}`}
-function gStart(id){if(id==='gfriend'){fStopPoll();LB={team:null,rows:null,busy:false};V.screen=id;G={kind:id,stage:'menu',err:'',join:''};render();window.scrollTo(0,0);return}
+function gStart(id){if(id==='gdetect'){detStart();return}if(id==='gbuild'){hbStart();return}if(id==='gfriend'){fStopPoll();LB={team:null,rows:null,busy:false};V.screen=id;G={kind:id,stage:'menu',err:'',join:''};render();window.scrollTo(0,0);return}
  V.screen=id;G={kind:id,i:0,val:'',fb:null,score:0,wrong:0,done:false};
  if(id==='ghive'){G.list=gWords(10);G.goal=G.list.length;G.pos=0;G.shown=0;G.tries=0}
  if(id==='ggarden'){G.list=gWords(10);G.grown=null}
@@ -1573,7 +1605,7 @@ function gStart(id){if(id==='gfriend'){fStopPoll();LB={team:null,rows:null,busy:
 function gamesView(){const w=gWins();
  return `<div class="row" style="justify-content:space-between;margin-bottom:6px"><button class="back" data-go="team">← Back</button><div class="f" style="font-size:22px">🎮 Spelling games</div></div>
  <p class="muted" style="text-align:center;margin-bottom:16px">Pick a game! Every word you spell right wins a ⭐.</p>
- <div class="acts">${GAMES.map(g=>`<div class="act game" data-g="${g.id}"><div class="e">${g.e}</div><h3>${g.name}</h3><p>${g.p}</p>${w[g.id]?`<div class="gwon">🏆 Won ${w[g.id]} ${w[g.id]===1?'time':'times'}</div>`:''}</div>`).join('')}</div>`}
+ <div class="acts">${GAMES.map(g=>`<div class="act game" data-g="${g.id}">${g.isNew?'<div class="gnew">NEW</div>':''}<div class="e">${g.e}</div><h3>${g.name}</h3><p>${g.p}</p>${w[g.id]?`<div class="gwon">🏆 Won ${w[g.id]} ${w[g.id]===1?'time':'times'}</div>`:''}</div>`).join('')}</div>`}
 
 /* 1. Bee to the Hive */
 function hiveView(){const n=G.goal;
@@ -1647,7 +1679,7 @@ function catchGot(c){const w=G.list[G.i];const need=w[G.got.length].toLowerCase(
 function catchMove(dx){if(!G||G.kind!=='gcatch')return;G.lane=Math.max(0,Math.min(3,G.lane+dx));const j=$('#jar');if(j)j.style.left=(G.lane*25+12.5)+'%'}
 
 /* shared check / next */
-function gCheck(){if(G&&G.kind==='gfriend'){fCheck();return}const v=readAns();if(!v||G.fb)return;const w=G.list[G.i];const ok=same(v,w);G.val=v;award(V.team,w,ok);
+function gCheck(){if(G&&G.kind==='gfriend'){fCheck();return}if(G&&G.kind==='gdetect'){detCheck();return}if(G&&G.kind==='gbuild')return;const v=readAns();if(!v||G.fb)return;const w=G.list[G.i];const ok=same(v,w);G.val=v;award(V.team,w,ok);
  if(ok){G.score++;G.fb='ok';if(G.kind==='ghive')G.pos++;if(G.kind==='grace')G.pos++;if(G.kind==='ggarden')G.grown=w;render();gGood();
   if((G.kind==='ghive'&&G.pos>=G.goal)){gAfterTalk(()=>{G.done=true;render();window.scrollTo(0,0);gWin('ghive');gBig()});return}
   if(G.kind==='grace'&&G.pos>=G.goal){gAfterTalk(()=>raceEnd(true));return}
@@ -1698,6 +1730,118 @@ function bNext(){if(!G||G.kind!=='gballoon')return;if(G.i+1<G.list.length){G.i++
  else{G.done=true;render();window.scrollTo(0,0);if(G.saved>=Math.ceil(G.list.length*0.6)){gWin('gballoon');gBig()}else setTimeout(()=>playClip(pick(ENCOURAGE)),300)}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hl]');if(b){bGuess(b.dataset.hl);return}const n=e.target.closest('[data-g=bnext]');if(n)bNext()});
 document.addEventListener('keydown',e=>{if(G&&G.kind==='gballoon'&&V.screen==='gballoon'&&/^[a-z]$/i.test(e.key)&&!e.metaKey&&!e.ctrlKey){bGuess(e.key)}});
+
+/* ================= NEW GAMES: 🔍 Spelling Detective + 🧩 Honeycomb Builder ================= */
+function reEsc(s){return String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+/* look-alike misspellings: the kinds of mistakes children really make (never a real word when checking whole words) */
+function nearMisses(w,whole){const s=String(w).toLowerCase(),out=new Set();
+ const R=[[/ie/,'ei'],[/ei/,'ie'],[/tion/,'sion'],[/sion/,'tion'],[/ture/,'cher'],[/ous/,'us'],[/ck/,'k'],[/dge/,'ge'],[/tch/,'ch'],[/ph/,'f'],[/le$/,'el'],[/el$/,'le'],[/al$/,'le'],[/ough/,'uff'],[/augh/,'orf'],[/igh/,'ie'],[/^kn/,'n'],[/^wr/,'r'],[/mb$/,'m'],[/^wh/,'w'],[/ea/,'ee'],[/ee/,'ea'],[/ai/,'ay'],[/ay/,'ai'],[/oa/,'ow'],[/ou/,'ow'],[/ow/,'ou'],[/ur/,'er'],[/ir/,'ur'],[/c(?=[eiy])/,'s'],[/s(?=[ei])/,'c'],[/ible/,'able'],[/able/,'ible'],[/ance/,'ence'],[/ence/,'ance'],[/ful$/,'full'],[/our/,'or'],[/qu/,'kw'],[/y$/,'ey'],[/ey$/,'y'],[/ar/,'er'],[/er/,'ur'],[/or$/,'er'],[/se$/,'ce'],[/ce$/,'se'],[/oo/,'u'],[/ue$/,'oo'],[/ew/,'oo']];
+ R.forEach(([re,rep])=>{if(re.test(s))out.add(s.replace(re,rep))});const ruled=[...out];
+ s.replace(/([a-z])\1/g,(m,c,i)=>{out.add(s.slice(0,i)+c+s.slice(i+2));return m});
+ for(let i=1;i<s.length-1;i++)if(/[aeiou]/.test(s[i-1])&&/[bdfglmnprst]/.test(s[i])&&s[i+1]!==s[i]&&s[i-1]!==s[i]){out.add(s.slice(0,i+1)+s[i]+s.slice(i+1));break}
+ const SW={a:'e',e:'i',i:'e',o:'u',u:'o'};
+ for(let i=0;i<s.length;i++)if(SW[s[i]]&&!/[aeiou]/.test(s[i-1]||'')&&!/[aeiou]/.test(s[i+1]||'')){out.add(s.slice(0,i)+SW[s[i]]+s.slice(i+1));break}
+ const vs=[];for(let i=2;i<s.length-2;i++)if(/[aeiou]/.test(s[i])&&!/[aeiou]/.test(s[i-1])&&!/[aeiou]/.test(s[i+1]))vs.push(i);if(vs.length){const k=vs[vs.length-1];out.add(s.slice(0,k)+s.slice(k+1))}
+ if(/[^aeiou]e$/.test(s)&&s.length>3)out.add(s.slice(0,-1));
+ if(s.length>=2&&s.length<=4)out.add(s.slice(0,-2)+s[s.length-1]+s[s.length-2]);
+ out.delete(s);const gen=[...out].filter(x=>!ruled.includes(x));let a=shuffle(ruled).concat(shuffle(gen)).filter(x=>x&&x!==s&&/[a-z]/.test(x));
+ if(whole&&SX&&SX.known)a=a.filter(x=>!SX.known(x));
+ if(/^[A-Z]/.test(w))a=a.map(x=>x[0].toUpperCase()+x.slice(1));
+ return a}
+function gBest(id,score){const p=prog(V.team);p.gb=p.gb||{};const nb=score>(p.gb[id]||0);if(nb)p.gb[id]=score;savePR();return nb}
+function gBestGet(id){const p=prog(V.team);return (p.gb&&p.gb[id])||0}
+function gTimerBar(left,dur){const p=Math.max(0,Math.min(1,left/dur));return `<div class="gtime"><i id="gtime" style="width:${p*100}%;background:${p<.3?'#E5484D':p<.6?'#F5B700':'#1E9E5A'}"></i></div>`}
+function gLog(w,typed){LASTANS=typed;LASTANST=Date.now()}
+
+/* 6. 🔍 Spelling Detective — find the misspelt word in a sentence, then fix it */
+const DRANK=s=>s>=6?['👑','Super Sleuth']:s>=5?['🏅','Chief Inspector']:s>=3?['🔎','Detective']:['🕵️','Rookie'];
+function detStart(){V.screen='gdetect';G={kind:'gdetect',loading:true,done:false};render();window.scrollTo(0,0);let went=false;
+ const go=()=>{if(went||!G||G.kind!=='gdetect')return;went=true;detGo()};try{if(SX&&SX.loadDict){SX.loadDict().then(go,go);setTimeout(go,3000)}else go()}catch(e){go()}}
+function detGo(){const ws=gWords(60).filter(w=>SENT[w]&&new RegExp('\\b'+reEsc(w)+'\\b','i').test(SENT[w]));
+ V.screen='gdetect';G={kind:'gdetect',list:ws.slice(0,6),i:0,score:0,lives:3,phase:'find',val:'',fb:null,done:false,timed:V.team==='bum'||V.team==='cha',best0:gBestGet('gdetect')};
+ if(G.list.length<3){G.none=true;render();return}
+ detCase();render();window.scrollTo(0,0);detLoop()}
+function detCase(){const w=G.list[G.i],s=SENT[w];const m=s.match(new RegExp('\\b('+reEsc(w)+')\\b','i'));
+ let typo=nearMisses(m[1],true)[0]||nearMisses(m[1],false)[0]||(m[1]+m[1].slice(-1));
+ const mark='\u0001',s2=s.slice(0,m.index)+mark+s.slice(m.index+m[1].length);
+ G.toks=s2.split(/\s+/).filter(Boolean).map(t=>({t:t.replace(mark,typo),bad:t.includes(mark)}));
+ G.typo=typo;G.phase='find';G.val='';G.fb=null;G.miss=-1;G.timeout=false;G.dur=V.team==='cha'?25000:35000;G.t0=performance.now()}
+function detLoop(){if(!G||G.kind!=='gdetect'||V.screen!=='gdetect'||G.done)return;
+ if(G.timed&&G.phase==='find'){const left=G.dur-(performance.now()-G.t0);const b=$('#gtime');if(b){const p=Math.max(0,left/G.dur);b.style.width=(p*100)+'%';b.style.background=p<.3?'#E5484D':p<.6?'#F5B700':'#1E9E5A'}
+  if(left<=0){G.timeout=true;G.lives--;gentleSound();G.phase=G.lives>0?'fix':'over';render();if(G.phase==='over')setTimeout(()=>{G.done=true;detEnd()},1400)}}
+ requestAnimationFrame(detLoop)}
+function detTap(i){if(!G||G.kind!=='gdetect'||G.phase!=='find')return;const t=G.toks[i];
+ if(t.bad){G.phase='fix';happySound(false);render();setTimeout(()=>{const a=$('#ans');if(a)a.focus()},100)}
+ else{G.lives--;G.miss=i;gentleSound();if(G.lives<=0){G.phase='over';render();setTimeout(()=>{G.done=true;detEnd()},1600);return}render();
+  const b=document.querySelector(`[data-dt="${i}"]`);if(b){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}}}
+function detCheck(){const v=readAns();if(!v||G.fb)return;const w=G.list[G.i];const ok=same(v,w);G.val=v;award(V.team,w,ok);
+ if(ok){G.score++;G.fb='ok';render();gGood();gAfterTalk(detNext)}else{G.fb='bad';render();oops()}}
+function detNext(){if(!G||G.kind!=='gdetect')return;if(G.i+1>=G.list.length||G.lives<=0){G.done=true;detEnd();return}G.i++;detCase();render();window.scrollTo(0,0)}
+function detEnd(){const nb=gBest('gdetect',G.score);G.newBest=nb&&G.score>0;render();window.scrollTo(0,0);if(G.score>=4){gWin('gdetect');gBig()}else setTimeout(()=>playClip(pick(ENCOURAGE)),300)}
+function detView(){const h='🔍 Spelling Detective';if(G.loading)return gHead(h)+`<div class="panel gend"><div style="font-size:70px">🕵️</div><h2 class="f">Opening the case files…</h2></div>`;
+ if(G.none)return gHead(h)+`<div class="panel gend"><div style="font-size:70px">🕵️</div><h2 class="f">Cases coming soon!</h2><p>Your word list needs a few more sentences for this game.</p><button class="w" data-g="menu">More games</button></div>`;
+ if(G.done){const [e,r]=DRANK(G.score);return gHead(h)+`<div class="panel gend dcase"><div style="font-size:84px">${e}</div><div class="drank">${r}</div><h2 class="f" style="font-size:30px;margin-top:8px">You solved ${G.score} of ${G.list.length} cases!</h2>
+  <p style="font-size:18px">${G.newBest?'🎉 New best score!':'Best score: '+Math.max(G.score,G.best0)}</p><p class="muted">Solve 6 cases to become a 👑 Super Sleuth.</p>
+  <div class="row" style="margin-top:14px"><button class="y" data-g="gdetect">New case file 🔁</button><button class="w" data-g="menu">More games</button></div></div>`}
+ const w=G.list[G.i];const lives=`${'🔍'.repeat(Math.max(G.lives,0))}${'<span style="opacity:.25">🔍</span>'.repeat(3-Math.max(G.lives,0))}`;
+ const sent=G.toks.map((t,i)=>{const cls=G.phase!=='find'&&t.bad?'dtok bad':i===G.miss?'dtok miss':'dtok';return `<button class="${cls}" data-dt="${i}" ${G.phase!=='find'?'disabled':''}>${esc(t.t)}</button>`}).join(' ');
+ const top=`<div class="dbar"><span>Case ${G.i+1} of ${G.list.length}</span><span>${lives}</span><span>✅ ${G.score}</span></div>`;
+ let body;
+ if(G.phase==='find')body=`<p class="dask">🕵️ One word in this sentence is spelt wrong. <b>Tap it!</b></p>${G.timed?gTimerBar(G.dur-(performance.now()-G.t0),G.dur):''}<div class="dsent">${sent}</div>
+  <div class="row" style="margin-top:12px"><button class="w" data-say="${esc(SENT[w])}">🔊 Hear the sentence</button></div>`;
+ else if(G.phase==='over')body=`<div class="dsent">${sent}</div><div class="fb bad">Out of magnifying glasses! The wrong word was <u>${esc(G.typo)}</u>. It should be <u>${esc(w)}</u>.</div>`;
+ else body=`<div class="dsent">${sent}</div>${G.timeout?`<p class="dask">⏰ Time’s up! Here’s the culprit.</p>`:`<p class="dask">🎉 Found it! Now spell it the right way.</p>`}
+  <div class="row"><button class="y hear" data-sayw="${esc(w)}">🔊 Hear the word</button></div>
+  <div style="margin-top:14px"><input class="ans" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="correct spelling" value="${esc(G.val||'')}" ${G.fb?'disabled':''}></div>
+  ${G.fb==='bad'?`<div class="fb bad">${pick(TRY)} It’s spelt <u>${esc(w)}</u></div><div class="row" style="margin-top:12px"><button class="w" data-say="${esc(w)}">🔊 Hear it</button><button class="y" data-dg="next">Next case →</button></div>`
+  :G.fb==='ok'?`<div class="fb ok">Case solved! ${pick(PRAISE)} ⭐</div>`:`${kb()}<div class="row" style="margin-top:14px"><button class="y" data-dg="check">Check ✔</button></div>`}`;
+ return gHead(h)+top+`<div class="panel dcase">${body}</div>`}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-dt]');if(t){detTap(+t.dataset.dt);return}const d=e.target.closest('[data-dg]');if(!d||!G||G.kind!=='gdetect')return;if(d.dataset.dg==='check')detCheck();if(d.dataset.dg==='next')detNext()});
+
+/* 7. 🧩 Honeycomb Builder — build the word from honeycomb pieces; watch out for look-alike pieces! */
+const GRAPH=/(tion|sion|ture|sure|ough|augh|eigh|igh|tch|dge|ear|air|our|ch|sh|th|ph|wh|ck|ng|qu|kn|wr|ee|ea|oa|ai|ay|ie|ei|ou|ow|oo|oi|oy|au|aw|ar|er|ir|or|ur|ue|ew|ll|ss|ff|zz|[a-z]|.)/gi;
+function hbChunks(w){const g=w.match(GRAPH)||[...w];const n=w.length;let k=n<=4?2:n<=7?3:4;k=Math.min(k,g.length);if(k<2)return [w];
+ const out=[];let cur='',acc=0;g.forEach((x,i)=>{cur+=x;acc+=x.length;const left=g.length-i-1,need=k-1-out.length;if(need>0&&(acc>=n*(out.length+1)/k-.5||left<=need-0)&&left>=need){out.push(cur);cur=''}});if(cur)out.push(cur);return out}
+const HBLV=i=>i<3?{n:1,t:0,name:'🌼 Warm-up'}:i<6?{n:2,t:0,name:'🐝 Busy bee'}:{n:3,t:1,name:'👑 Queen bee'};
+function hbStart(){V.screen='gbuild';G={kind:'gbuild',list:gWords(8).filter(w=>w.length>=3),i:0,score:0,honey:0,hearts:5,done:false,best0:gBestGet('gbuild')};
+ if(!G.list.length){G.list=gWords(8)}hbWord();render();window.scrollTo(0,0);setTimeout(()=>sayWordSentence(G.list[0]),300);hbLoop()}
+function hbWord(){const w=G.list[G.i],pcs=hbChunks(w),lv=HBLV(G.i);const timed=lv.t||(G.i>=3&&(V.team==='bum'||V.team==='cha'));
+ const dec=[];shuffle(pcs.map((p,k)=>k)).forEach(k=>{if(dec.length>=lv.n)return;const c=nearMisses(pcs[k],false).find(x=>!pcs.some(p=>p.toLowerCase()===x.toLowerCase())&&!dec.some(d=>d.t===x));if(c)dec.push({t:c,k})});
+ if(dec.length<lv.n){const extra=['ea','ie','ck','le','tion','ou','ee'].filter(x=>!pcs.includes(x)&&!dec.some(d=>d.t===x));shuffle(extra).slice(0,lv.n-dec.length).forEach(t=>dec.push({t,k:-1}))}
+ G.pcs=pcs;G.got=0;G.wbad=false;G.wrongAt=null;G.fb=null;G.lv=lv;G.timed=timed;G.dur=V.team==='cha'?18000:V.team==='bum'?22000:28000;G.t0=performance.now();
+ G.tiles=shuffle([...pcs.map((t,k)=>({t,ok:true,k})),...dec.map(d=>({t:d.t,ok:false,k:d.k}))]).map((x,id)=>Object.assign(x,{id,used:false,bad:false}))}
+function hbLoop(){if(!G||G.kind!=='gbuild'||V.screen!=='gbuild'||G.done)return;
+ if(G.timed&&!G.fb){const left=G.dur-(performance.now()-G.t0);const b=$('#gtime');if(b){const p=Math.max(0,left/G.dur);b.style.width=(p*100)+'%';b.style.background=p<.3?'#E5484D':p<.6?'#F5B700':'#1E9E5A'}if(left<=0)hbFail(true)}
+ requestAnimationFrame(hbLoop)}
+function hbTap(id){if(!G||G.kind!=='gbuild'||G.fb)return;const t=G.tiles.find(x=>x.id===id);if(!t||t.used||t.bad)return;const need=G.pcs[G.got];
+ if(t.ok&&t.t===need){t.used=true;G.got++;happySound(false);
+  if(G.got>=G.pcs.length){const w=G.list[G.i];const left=G.timed?Math.max(0,G.dur-(performance.now()-G.t0)):0;
+   if(G.wbad)gLog(w,G.wrongAt);award(V.team,w,!G.wbad);G.built=(G.built||0)+1;if(!G.wbad)G.score++;G.gain=10+(G.wbad?0:5)+(G.timed?Math.ceil(left/1000):0);G.honey+=G.gain;G.fb='ok';render();gGood();gAfterTalk(hbNext,1500);return}
+  render();const s=document.querySelectorAll('.hbslot')[G.got-1];if(s){s.classList.add('pop')}return}
+ const el=document.querySelector(`[data-hb="${id}"]`);
+ if(!t.ok){t.bad=true;G.wbad=true;G.wrongAt=G.pcs.slice(0,G.got).join('')+t.t+G.pcs.slice(G.got+1).join('');G.hearts--;gentleSound();
+  if(G.hearts<=0){hbFail(false);return}render();const e2=document.querySelector(`[data-hb="${id}"]`);if(e2){e2.classList.add('shake')}return}
+ if(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+ const n=$('#hbnote');if(n)n.textContent='Not yet! Which piece comes next? 🤔'}
+function hbFail(timeUp){const w=G.list[G.i];if(timeUp){G.hearts--;}gLog(w,G.wrongAt||G.pcs.slice(0,G.got).join(''));award(V.team,w,false);G.fb=timeUp?'time':'bad';render();oops();if(G.hearts<=0)setTimeout(()=>{G.done=true;hbEnd()},2200)}
+function hbNext(){if(!G||G.kind!=='gbuild')return;if(G.i+1>=G.list.length||G.hearts<=0){G.done=true;hbEnd();return}G.i++;hbWord();render();setTimeout(()=>sayWordSentence(G.list[G.i]),200)}
+function hbEnd(){G.newBest=gBest('gbuild',G.honey)&&G.honey>0;render();window.scrollTo(0,0);if(G.score>=Math.ceil(G.list.length*.6)){gWin('gbuild');gBig()}else setTimeout(()=>playClip(pick(ENCOURAGE)),300)}
+function buildView(){const h='🧩 Honeycomb Builder';
+ if(G.done)return gHead(h)+`<div class="panel gend"><div style="font-size:80px">${G.score>=Math.ceil(G.list.length*.6)?'🍯🐝':'💛'}</div><h2 class="f" style="font-size:30px">You built ${G.built||0} of ${G.list.length} words!</h2><p style="font-size:18px;margin:4px 0">${G.score} with no look-alike mistakes ⭐</p>
+  <div class="hbscore">🍯 ${G.honey} honey</div><p style="font-size:18px">${G.newBest?'🎉 New best score!':'Best score: 🍯 '+Math.max(G.honey,G.best0)}</p><p class="muted">Build words fast and with no look-alike mistakes to win more honey.</p>
+  <div class="row" style="margin-top:14px"><button class="y" data-g="gbuild">Build again 🔁</button><button class="w" data-g="menu">More games</button></div></div>`;
+ const w=G.list[G.i];const hearts=`${'❤️'.repeat(Math.max(G.hearts,0))}${'🤍'.repeat(5-Math.max(G.hearts,0))}`;
+ const slots=G.pcs.map((p,k)=>`<div class="hbslot hex ${k<G.got?'in':''} ${G.fb&&G.fb!=='ok'&&k>=G.got?'miss':''}"><span>${k<G.got||(G.fb&&G.fb!=='ok')?esc(p):''}</span></div>`).join('');
+ const tiles=G.tiles.map(t=>`<button class="hbtile hex ${t.used?'used':''} ${t.bad?'bad':''}" data-hb="${t.id}" ${t.used||t.bad||G.fb?'disabled':''}><span>${esc(t.t)}</span></button>`).join('');
+ return gHead(h)+`<div class="dbar"><span>${G.lv.name} · word ${G.i+1} of ${G.list.length}</span><span>${hearts}</span><span>🍯 ${G.honey}</span></div>
+ <div class="panel hbpanel"><div class="row" style="margin-bottom:8px"><button class="y hear" data-sayw="${esc(w)}">🔊 Hear the word</button>${SENT[w]?`<button class="w" data-say="${esc(SENT[w])}">💬 Sentence</button>`:''}</div>
+  ${G.timed&&!G.fb?gTimerBar(G.dur-(performance.now()-G.t0),G.dur):''}
+  <div class="hbslots">${slots}</div>
+  ${G.fb==='ok'?`<div class="fb ok">${G.wbad?'You built it! Watch out for look-alikes next time.':pick(PRAISE)} +${G.gain} 🍯</div>`
+  :G.fb?`<div class="fb bad">${G.fb==='time'?'The nectar ran out!':'Out of hearts!'} The word is <u>${esc(w)}</u></div><div class="row" style="margin-top:12px"><button class="w" data-say="${esc(w)}">🔊 Hear it</button>${G.hearts>0?'<button class="y" data-hbn="1">Keep going →</button>':''}</div>`
+  :`<p class="muted" id="hbnote" style="margin:6px 0 4px">Tap the pieces in order. ${G.lv.n>1?`<b>${G.lv.n}</b> pieces are look-alikes!`:'<b>One</b> piece is a look-alike!'}</p><div class="hbtiles">${tiles}</div>`}</div>`}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-hb]');if(t){hbTap(+t.dataset.hb);return}if(e.target.closest('[data-hbn]'))hbNext()});
+
 
 /* 6. Race a friend (online, with a race code) */
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}

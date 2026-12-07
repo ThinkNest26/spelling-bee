@@ -72,8 +72,13 @@ button{font:inherit;cursor:pointer;border:0;border-radius:16px}
 #dlg p{margin:4px 0 0;font-size:21px;line-height:1.35}
 #dlg .nx{position:absolute;right:16px;bottom:8px;font-size:14px;color:#FFE08A}
 @media (max-width:640px){.steer{width:78px;height:78px;font-size:36px}#hint{display:none}#dlg{padding-left:16px;padding-top:58px}#dlg .who{width:46px;height:46px;top:8px}#dlg b{position:absolute;left:70px;top:20px}.chip{font-size:15px;padding:6px 10px}.how div{font-size:14px}}
+.dif{font-size:20px;margin-top:10px;line-height:1.5}.dif .sx-bad,.dif .sx-miss{color:#ff9a9a;text-decoration:underline}.dif .sx-fix{color:#7dffb2;text-decoration:underline}
+.spop{display:inline-block;animation:spop .55s backwards}@keyframes spop{0%{transform:scale(0) rotate(-120deg)}70%{transform:scale(1.45)}100%{transform:scale(1)}}
+.cf{position:fixed;top:-24px;z-index:80;pointer-events:none;border-radius:3px;animation:cff linear forwards}@keyframes cff{to{transform:translateY(112vh) rotate(760deg)}}
+.xpbtn{margin-top:10px}.xpbtn b{color:#FFE08A}.xbadge{display:inline-block;background:linear-gradient(90deg,#ff7ad9,#ffc72c);color:#1a1446;font-weight:900;border-radius:99px;padding:2px 10px;margin-left:6px;font-size:13px;letter-spacing:1px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="spell.js"></script>
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
 </head>
 <body>
@@ -138,16 +143,20 @@ async function gate(){
  if(!ok){gateMsg('🏅','For semi-finalists only','Secure 85% of your words and finish every activity to reach the semi-final. Then this secret mission unlocks!','🐝 Keep practising');return}
  await loadWords();$('#gate').classList.add('hidden')}
 async function loadWords(){const team=teamOf(ME.grade);
- const [rows,sec]=await Promise.all([rpc('school_words',{p_code:ME.code}),rpc('sb_secure_mine',{p_code:ME.code})]);
+ const [rows,sec,rv]=await Promise.all([rpc('school_words',{p_code:ME.code}),rpc('sb_secure_mine',{p_code:ME.code}),rpc('sb_review_mine',{p_code:ME.code})]);
  try{const [a,b]=await Promise.all([fetch('audio/manifest.json').then(r=>r.ok?r.json():[]),fetch('audio-jamie/manifest.json').then(r=>r.ok?r.json():[])]);HAVE=new Set(a);HAVE_J=new Set(b)}catch(e){}
  const mine=(Array.isArray(rows)?rows:[]).filter(r=>r.team===team&&r.word);if(mine.length<5)return;
  mine.forEach(r=>{CLIPW[r.word]=r.w_clip;if(r.sentence)CLIPS[r.word]=r.s_clip});
- const S=(sec&&sec.secure)||{};setQueue(mine,S)}
+ const S=(sec&&sec.secure)||{};setQueue(mine,S,new Set((Array.isArray(rv)?rv:[]).filter(x=>x&&!x.m).map(x=>x.w)))}
 // variety: unseen tricky words first, then unseen secure words, then words used recently in the game
 function seenGet(){try{return JSON.parse(localStorage.getItem('hc-seen-'+(ME&&ME.code||'demo'))||'[]')}catch(e){return []}}
 function seenAdd(w){try{const a=seenGet().filter(x=>x!==w);a.push(w);localStorage.setItem('hc-seen-'+(ME&&ME.code||'demo'),JSON.stringify(a.slice(-60)))}catch(e){}}
-function setQueue(rows,S){S=S||{};const seen=seenGet(),sh=a=>a.sort(()=>Math.random()-.5),fresh=rows.filter(r=>!seen.includes(r.word)),old=seen.map(w=>rows.find(r=>r.word===w)).filter(Boolean);
- QUEUE=sh(fresh.filter(r=>!S[r.word])).concat(sh(fresh.filter(r=>S[r.word])),old).map(r=>[r.word,r.sentence||''])}
+// learning: up to 6 of the child's own tricky words (from their practice mistakes) come first
+function setQueue(rows,S,L){S=S||{};L=L||new Set();const seen=seenGet(),sh=a=>a.sort(()=>Math.random()-.5),tr=sh(rows.filter(r=>L.has(r.word))).slice(0,6),rest=rows.filter(r=>!tr.includes(r)),fresh=rest.filter(r=>!seen.includes(r.word)),old=seen.map(w=>rest.find(r=>r.word===w)).filter(Boolean);
+ QUEUE=tr.concat(sh(fresh.filter(r=>!S[r.word])),sh(fresh.filter(r=>S[r.word])),old).map(r=>[r.word,r.sentence||''])}
+// a missed word comes back two gates later, and the teacher sees the mistake
+function hcMiss(w,v){const i=QUEUE.findIndex(q=>q[0]===w);if(i>=0){const it=QUEUE.splice(i,1)[0];QUEUE.splice(Math.min(2,QUEUE.length),0,it)}
+ if(!PREVIEW&&ME&&ME.code){if(v)rpc('sb_mistake_add',{p_code:ME.code,p_word:w,p_typed:String(v).slice(0,60),p_activity:'honeycomb'});rpc('sb_review_mark',{p_code:ME.code,p_word:w,p_ok:false})}}
 // teacher preview: the teacher page sends the chosen grade's word list
 addEventListener('message',async e=>{const d=e.data;if(!PREVIEW||!d||d.type!=='hc-words'||!Array.isArray(d.rows)||d.rows.length<5)return;
  try{const [a,b]=await Promise.all([fetch('audio/manifest.json').then(r=>r.ok?r.json():[]),fetch('audio-jamie/manifest.json').then(r=>r.ok?r.json():[])]);HAVE=new Set(a);HAVE_J=new Set(b)}catch(x){}
@@ -155,7 +164,7 @@ addEventListener('message',async e=>{const d=e.data;if(!PREVIEW||!d||d.type!=='h
 if(PREVIEW){try{const r=JSON.parse(sessionStorage.getItem('hc-prev-rows')||'null');if(r&&r.length>=5){r.forEach(x=>{CLIPW[x.word]=x.w_clip;if(x.sentence)CLIPS[x.word]=x.s_clip});setTimeout(()=>{setQueue(r,{});Promise.all([fetch('audio/manifest.json').then(r=>r.ok?r.json():[]),fetch('audio-jamie/manifest.json').then(r=>r.ok?r.json():[])]).then(([a,b])=>{HAVE=new Set(a);HAVE_J=new Set(b)}).catch(()=>{})},0)}}catch(e){}}
 function clipPlay(n){if(!n)return false;let jam=false;try{jam=localStorage.getItem('sb-voice')==='jamie'}catch(e){}
  const src=jam&&HAVE_J.has(n)?'audio-jamie/'+n+'.m4a':HAVE.has(n)?'audio/'+n+'.m4a':null;if(!src)return false;
- try{speechSynthesis.cancel()}catch(e){}try{const a=new Audio(src);a.play().catch(()=>{});return true}catch(e){return false}}
+ try{speechSynthesis.cancel()}catch(e){}try{const a=getA(src);const p=a.play();if(p&&p.catch)p.catch(()=>{});return true}catch(e){return false}}
 // game time counts towards the 1-hour healthy-break rule
 let ACT=Date.now();['pointerdown','keydown'].forEach(e=>addEventListener(e,()=>ACT=Date.now()));
 setInterval(()=>{if(PREVIEW||!ME||document.visibilityState!=='visible'||Date.now()-ACT>60000)return;const all=brkAll(),now=Date.now();const b=all[ME.code]||{secs:0,last:0,until:0};
@@ -204,14 +213,19 @@ const sfx={
  hoot(){tone(523,.25,'sine',.08);tone(466,.35,'sine',.08,.3)}};
 
 
+/* ============ Safari/iPad: unlock audio on the first tap ============ */
+let VA=null,AUNL=false;const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+function audioUnlock(){if(AUNL)return;AUNL=true;try{VA=new Audio();VA.setAttribute('playsinline','');VA.src=SILENT;const p=VA.play();if(p&&p.catch)p.catch(()=>{})}catch(e){VA=null}}
+['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,()=>{audioUnlock();try{if(SND.ctx&&SND.ctx.state==='suspended')SND.ctx.resume()}catch(e){}},true));
+function getA(src){if(VA){try{VA.oncanplaythrough=VA.onerror=VA.onended=null;VA.pause()}catch(e){}VA.src=src;return VA}return new Audio(src)}
 /* ============ recorded voice lines ============ */
 // Put recordings next to this page named hc-<id>.m4a (or .mp3). Any line not recorded yet uses the computer voice.
 let VCUR=null;
 function vStop(){try{if(VCUR){VCUR.onended=null;VCUR.pause()}}catch(e){}VCUR=null;try{speechSynthesis.cancel()}catch(e){}}
 function voice(id,text,then){vStop();if(!SND.on){if(then)setTimeout(then,300);return}
  const exts=['m4a','mp3'];let i=0;const tts=()=>{say(text,.88);if(then)setTimeout(then,Math.min(4000,400+text.length*55))};
- const next=()=>{if(i>=exts.length)return tts();const a=new Audio('hc-'+id+'.'+exts[i++]);VCUR=a;let ok=false;
-  a.oncanplaythrough=()=>{if(ok)return;ok=true;a.play().catch(()=>{VCUR=null;tts()})};a.onerror=()=>{if(VCUR===a&&!ok)next()};a.onended=()=>{if(VCUR===a){VCUR=null;if(then)then()}};a.load()};
+ const next=()=>{if(i>=exts.length)return tts();const a=getA('hc-'+id+'.'+exts[i++]);VCUR=a;let ok=false;
+  a.oncanplaythrough=()=>{if(ok)return;ok=true;const src0=a.src;a.play().catch(()=>{if(a.src===src0){VCUR=null;tts()}})};a.onerror=()=>{if(VCUR===a&&!ok)next()};a.onended=()=>{if(VCUR===a){VCUR=null;if(then)then()}};a.load()};
  next()}
 /* ============ levels ============ */
 const LEVELS=[
@@ -230,7 +244,9 @@ const LEVELS=[
 const QS=new URLSearchParams(location.search);
 const LVN=Math.max(1,Math.min(LEVELS.length,+QS.get('level')||1)),LV=LEVELS[LVN-1],PLAY=QS.get('play')==='1';
 const PKEY='hc-prog-'+((typeof ME!=='undefined'&&ME&&ME.code)?ME.code:'demo');
-function progGet(){let p={un:1,st:{}};try{p=Object.assign(p,JSON.parse(localStorage.getItem(PKEY)||'{}'))}catch(e){}if(PREVIEW)p.un=LEVELS.length;return p}
+function progGet(){let p={un:1,st:{},xs:{}};try{p=Object.assign(p,JSON.parse(localStorage.getItem(PKEY)||'{}'))}catch(e){}if(PREVIEW)p.un=LEVELS.length;return p}
+const EXPERT=(()=>{try{return localStorage.getItem('hc-expert')==='1'}catch(e){return false}})()&&(PREVIEW||(progGet().st[5]||0)>0);
+if(EXPERT){LV.speed=Math.round(LV.speed*12)/10;LV.turbo=Math.round(LV.turbo*.85)}
 const piecesGot=p=>Object.keys(p.st).filter(k=>+k<=5).length;
 function progPut(p){try{localStorage.setItem(PKEY,JSON.stringify(p))}catch(e){}}
 function goLevel(n){location.href=location.pathname+'?'+(QS.get('preview')?'preview='+encodeURIComponent(QS.get('preview'))+'&':'')+'level='+n+'&play=1'}
@@ -422,9 +438,9 @@ function countdown(){G.mode='count';let n=3;const step=()=>{if(n>0){bigText(n);t
 /* ============ spelling at the Spell Gate ============ */
 let SP=null;
 function openSpell(){const [w,s]=QUEUE.shift();QUEUE.push([w,s]);G.tries++;seenAdd(w);
- SP={w,s,hear:0,sent:false,t0:performance.now(),dur:60000,done:false};G.mode='spell';showRun(false);
+ SP={w,s,hear:0,max:EXPERT?2:3,sent:false,t0:performance.now(),dur:EXPERT?30000:60000,done:false};G.mode='spell';showRun(false);
  $('#ovc').innerHTML=`<div class="big">✨</div><h2 class="f">Spell Gate!</h2><div class="small">Spell the word to get a ⚡ TURBO boost</div>
-  <div class="row"><button class="gold" id="sh">🔊 Hear the word <span id="shl">(3 left)</span></button><button class="ghost" id="ss">💬 Sentence</button></div>
+  <div class="row"><button class="gold" id="sh">🔊 Hear the word <span id="shl">(${EXPERT?2:3} left)</span></button><button class="ghost" id="ss">💬 Sentence</button></div>
   <input id="spin" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="type here…">
   <div class="flame"><i id="fl"></i></div><div class="fb" id="fbk"></div>
   <div class="row"><button class="gold" id="sc" style="font-size:22px;padding:14px 30px">⚡ Cast the spell</button></div>`;
@@ -433,11 +449,12 @@ function openSpell(){const [w,s]=QUEUE.shift();QUEUE.push([w,s]);G.tries++;seenA
  $('#ss').onclick=()=>{if(SP.sent||!SP.s)return;SP.sent=true;$('#ss').disabled=true;$('#ss').style.opacity=.4;if(!clipPlay(CLIPS[SP.w]))say(SP.s)};
  $('#sc').onclick=()=>checkW();$('#spin').addEventListener('keydown',e=>{if(e.key==='Enter')checkW()});
  setTimeout(()=>{hearW();$('#spin').focus()},300)}
-function hearW(){if(!SP||SP.hear>=3)return;SP.hear++;vStop();if(!clipPlay(CLIPW[SP.w]))say(SP.w,.8);$('#shl').textContent=`(${3-SP.hear} left)`;if(SP.hear>=3){$('#sh').disabled=true;$('#sh').style.opacity=.5}}
+function hearW(){if(!SP||SP.hear>=SP.max)return;SP.hear++;vStop();if(!clipPlay(CLIPW[SP.w]))say(SP.w,.8);$('#shl').textContent=`(${SP.max-SP.hear} left)`;if(SP.hear>=SP.max){$('#sh').disabled=true;$('#sh').style.opacity=.5}}
 function checkW(timeUp){if(!SP||SP.done)return;const v=($('#spin').value||'').replace(/[’‘`]/g,"'").replace(/\s+/g,' ').trim().toLowerCase();if(!v&&!timeUp){$('#spin').focus();return}
  SP.done=true;const ok=v===SP.w.replace(/[’‘`]/g,"'").trim().toLowerCase();
  if(ok){G.spelled++;sfx.yes();$('#fbk').innerHTML='🌟 Brilliant! ⚡ TURBO!';voice('brilliant','Brilliant!');setTimeout(()=>{closeOv();turbo()},900)}
- else{G.combo=0;sfx.no();$('#fbk').innerHTML=`${timeUp?'Time’s up!':'Not quite!'} The word was <span style="color:#FFE08A;font-size:26px">${SP.w}</span>`;{const w=SP.w;voice(timeUp?'timeup':'notquite',(timeUp?'Time is up! ':'Not quite! ')+'The word was',()=>{if(!clipPlay(CLIPW[w]))say(w,.8)})};
+ else{G.combo=0;sfx.no();hcMiss(SP.w,v);let dh='';try{if(v&&window.SPELL){const d=SPELL.diffHTML(SP.w,v);dh=`<div class="dif">You wrote: <b>${d.you}</b><br>Watch this part: <b>${d.real}</b></div>`}}catch(e){}
+  $('#fbk').innerHTML=`${timeUp?'Time’s up!':'Not quite!'} The word was <span style="color:#FFE08A;font-size:26px">${SP.w}</span>${dh}<div class="small" style="margin-top:6px">🔁 This word will come back soon. Look carefully!</div>`;{const w=SP.w;voice(timeUp?'timeup':'notquite',(timeUp?'Time is up! ':'Not quite! ')+'The word was',()=>{if(!clipPlay(CLIPW[w]))say(w,.8)})};
   $('#sc').outerHTML='<button class="gold" id="kc" style="font-size:20px;padding:14px 26px">🐝 Keep chasing!</button>';$('#kc').onclick=()=>{closeOv();resume()}}}
 function closeOv(){$('#ov').classList.add('hidden');$('#ovc').innerHTML='';SP=null}
 function resume(){G.mode='run';showRun(true)}
@@ -448,16 +465,16 @@ function turbo(){G.combo++;const c=G.combo;boostBy(2.6+.4*(c-1),LV.turbo+Math.mi
 /* ============ catching M ============ */
 function catchM(){G.mode='end';G.caught=true;showRun(false);G.cutT=0;sfx.open()}
 function endCard(){G.mode='card';const acc=G.tries?G.spelled/G.tries:1,st=acc>=.8&&G.bumps<=2?3:acc>=.5?2:1;
- const p=progGet();p.st[LVN]=Math.max(p.st[LVN]||0,st);p.un=Math.max(p.un,Math.min(LEVELS.length,LVN+1));progPut(p);const got=piecesGot(p),last=LVN===5,bon=!!LV.bonus;
+ const p=progGet();p.st[LVN]=Math.max(p.st[LVN]||0,st);if(EXPERT){p.xs=p.xs||{};p.xs[LVN]=Math.max(p.xs[LVN]||0,st)}p.un=Math.max(p.un,Math.min(LEVELS.length,LVN+1));progPut(p);const got=piecesGot(p),last=LVN===5,bon=!!LV.bonus;
  $('#ovc').innerHTML=`<div class="small" style="letter-spacing:3px">${bon?'BONUS LEVEL COMPLETE':'LEVEL '+LVN+' COMPLETE'}</div><img src="bee.png" alt="" style="width:110px;margin:6px 0"><h2 class="f">${last?'You won back the Golden Honeycomb!':bon?'You caught the Honey Express!':'You caught M!'}</h2>
-  <div class="stars" style="font-size:40px">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>
+  <div class="stars" style="font-size:44px">${[0,1,2].map(i=>`<span class="spop" style="animation-delay:${.3+i*.3}s">${i<st?'★':'☆'}</span>`).join('')}</div>${EXPERT?'<div><span class="xbadge">⚡ EXPERT</span></div>':''}
   <p style="font-size:18px;margin:4px 0">${last?'All 5 pieces are home in the Royal Hive. 🎉 Now try the ⭐ Bonus level: the Honey Express!':bon?'What a ride! M jumped off the train and vanished… who is M? The mystery continues!':`M dropped <b style="color:#FFE08A">a piece</b> of the Golden Honeycomb!`}</p>${bon?'':piecesHTML(got)}
   <div class="stat"><span style="font-size:30px">✨</span><div><b>${G.spelled} word${G.spelled===1?'':'s'} spelt</b> out of ${G.tries}</div></div>
   <div class="stat"><span style="font-size:30px">🍯</span><div><b>${G.honey} honey drops</b> · ${G.bumps} bump${G.bumps===1?'':'s'}</div></div>
   ${st<3?`<div class="small">⭐ Tip: spell more words right and dodge more to get 3 stars!</div>`:''}
   ${last?`<div style="position:relative;margin-top:10px;border-radius:16px;overflow:hidden;border:2px solid rgba(203,184,255,.45)"><img src="chapter2.jpg" alt="" style="display:block;width:100%"><div style="position:absolute;left:0;right:0;bottom:0;padding:8px;background:linear-gradient(transparent,rgba(10,6,30,.9));font-weight:800">🔒 The next adventure is coming soon…</div></div>`:''}
   <div class="row"><button class="ghost" id="again">🔁 Play again</button><button class="ghost" id="map">🗺 Levels</button>${LVN>=LEVELS.length?'':`<button class="gold" id="next" style="font-size:22px">${LEVELS[LVN].bonus?'⭐ Bonus level':'▶ Level '+(LVN+1)}</button>`}</div>`;
- $('#ov').classList.remove('hidden');voice(last?'final':bon?'bonus-win':'win',last?'Amazing! You won back the Golden Honeycomb! But who is M? The mystery continues!':bon?'What a ride! You caught the Honey Express!':'Level complete! You caught M!');
+ $('#ov').classList.remove('hidden');confetti(st===3?120:60);voice(last?'final':bon?'bonus-win':'win',last?'Amazing! You won back the Golden Honeycomb! But who is M? The mystery continues!':bon?'What a ride! You caught the Honey Express!':'Level complete! You caught M!');
  $('#again').onclick=()=>goLevel(LVN);$('#map').onclick=()=>showMap();if($('#next'))$('#next').onclick=()=>goLevel(LVN+1)}
 
 /* ============ levels: map, intro, results ============ */
@@ -465,11 +482,13 @@ const PU={jump:['⬆','Jump','Jump over the yellow barriers (⬆ button, Space o
 function powerList(){return ['combo',...LV.feats].map(k=>`<div><b>${PU[k][0]}</b><span style="font-weight:800;color:#FFE08A">${PU[k][1]}</span><br>${PU[k][2]}</div>`).join('')}
 function piecesHTML(n){return `<div class="pcs">${[1,2,3,4,5].map(i=>`<span class="${i<=n?'on':''}"></span>`).join('')}</div>`}
 function showMap(){const p=progGet(),got=piecesGot(p);G.mode='card';
- $('#ovc').innerHTML=`<h2 class="f">Choose a level</h2><div class="small">Catch M in every level to win back the Golden Honeycomb!</div>${piecesHTML(got)}<div class="small">${got} of 5 honeycomb pieces</div>
-  <div class="lv">${LEVELS.map((l,i)=>{const n=i+1,st=p.st[n]||0,open=n<=p.un;return `<button data-lv="${n}" ${open?'':'disabled'} class="${open&&!st?'now':''}"><b>${open?l.e:'🔒'}</b>${l.bonus?'⭐ Bonus':'Level '+n}<br><span style="font-weight:800">${l.name}</span><div class="stars">${open?'★'.repeat(st)+'☆'.repeat(3-st):'&nbsp;'}</div></button>`}).join('')}</div>`;
- $('#ov').classList.remove('hidden');document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>goLevel(+b.dataset.lv))}
+ $('#ovc').innerHTML=`<h2 class="f">Choose a level</h2><div class="small">Catch M in every level to win back the Golden Honeycomb!</div>${piecesHTML(got)}<div class="small">${got} of 5 honeycomb pieces</div>${(PREVIEW||(p.st[5]||0)>0)?`<button class="ghost xpbtn" id="xp">⚡ Expert mode: <b>${xOn()?'ON':'OFF'}</b></button><div class="small">Faster flying, a 30-second spell timer and only 2 listens. ⚡ Expert stars: ${Object.values(p.xs||{}).reduce((a,b)=>a+b,0)}</div>`:'<div class="small">🔒 Finish Level 5 to unlock ⚡ Expert mode</div>'}
+  <div class="lv">${LEVELS.map((l,i)=>{const n=i+1,st=p.st[n]||0,open=n<=p.un;return `<button data-lv="${n}" ${open?'':'disabled'} class="${open&&!st?'now':''}"><b>${open?l.e:'🔒'}</b>${l.bonus?'⭐ Bonus':'Level '+n}<br><span style="font-weight:800">${l.name}</span><div class="stars">${open?'★'.repeat(st)+'☆'.repeat(3-st):'&nbsp;'}</div>${open&&xOn()?`<div class="small">⚡ ${'★'.repeat((p.xs||{})[n]||0)}${'☆'.repeat(3-((p.xs||{})[n]||0))}</div>`:''}</button>`}).join('')}</div>`;
+ $('#ov').classList.remove('hidden');document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>goLevel(+b.dataset.lv));if($('#xp'))$('#xp').onclick=()=>{try{localStorage.setItem('hc-expert',xOn()?'0':'1')}catch(e){}showMap()}}
+function xOn(){try{return localStorage.getItem('hc-expert')==='1'}catch(e){return false}}
+function confetti(n){const C=['#FFC72C','#FFE08A','#FF7AD9','#7DFFB2','#8AD8FF','#B77DFF'];for(let i=0;i<n;i++){const d=document.createElement('div');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.width=(6+Math.random()*8)+'px';d.style.height=(8+Math.random()*10)+'px';d.style.background=C[i%C.length];d.style.animationDuration=(1.8+Math.random()*1.8)+'s';d.style.animationDelay=(Math.random()*.6)+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),4200)}}
 function levelIntro(){G.mode='card';$('#hud').classList.remove('hidden');hud();
- $('#ovc').innerHTML=`<div class="small" style="letter-spacing:3px">${LV.bonus?'⭐ BONUS LEVEL':'LEVEL '+LVN+' OF 5'}</div><div class="big" style="margin:6px 0">${LV.e}</div><h2 class="f">${LV.name}</h2><p style="font-size:18px;margin:4px 0">${LV.intro}</p>
+ $('#ovc').innerHTML=`<div class="small" style="letter-spacing:3px">${LV.bonus?'⭐ BONUS LEVEL':'LEVEL '+LVN+' OF 5'}${EXPERT?'<span class="xbadge">⚡ EXPERT</span>':''}</div><div class="big" style="margin:6px 0">${LV.e}</div><h2 class="f">${LV.name}</h2><p style="font-size:18px;margin:4px 0">${LV.intro}</p>
   ${LVN>1&&(LV.moves||LV.feats.length>LEVELS[LVN-2].feats.length)?`<div class="small" style="margin-top:8px">✨ NEW!</div><div class="how" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))">${(LV.moves?['jump','duck','train']:LV.feats.filter(f=>!LEVELS[LVN-2].feats.includes(f))).map(k=>`<div><b>${PU[k][0]}</b><span style="font-weight:800;color:#FFE08A">${PU[k][1]}</span><br>${PU[k][2]}</div>`).join('')}</div>`:''}
   <div class="row"><button class="ghost" id="lvhow">❓ How to play</button><button class="gold" id="lvgo" style="font-size:24px;padding:14px 36px">▶ Go!</button></div>`;
  $('#ov').classList.remove('hidden');
