@@ -17,54 +17,82 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,syst
 h1,h2,h3,.f{font-family:Fredoka,Nunito,sans-serif;font-weight:600;margin:0}
 button{font-family:inherit;font-weight:800;font-size:14px;border:0;border-radius:10px;padding:9px 14px;cursor:pointer;background:var(--aa);color:#fff}
 button.y{background:var(--honey);color:var(--ink)}button.w{background:#fff;color:var(--ink);border:1.5px solid var(--line)}button.sm{padding:5px 9px;font-size:12.5px;border-radius:8px}button:disabled{opacity:.45;cursor:not-allowed}
+button.ai{background:linear-gradient(90deg,#6D4BD8,#3D7DD8);color:#fff}
 input,select,textarea{font-family:inherit;font-size:14px;border:1.5px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;color:var(--ink);width:100%}
+textarea{resize:vertical}
 label{font-size:12.5px;font-weight:800;color:var(--ink2);display:block;margin:10px 0 4px}
 header{background:var(--aa);color:#fff;padding:12px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 header .t{font-family:Fredoka;font-size:21px}header .s{font-size:12.5px;opacity:.75}header .right{margin-left:auto}header a{color:#fff;font-weight:800}
 main{max-width:1250px;margin:0 auto;padding:22px}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.spacer{flex:1}.muted{color:var(--muted)}.small{font-size:12.5px}
-.layout{display:grid;grid-template-columns:360px 1fr;gap:16px;align-items:start}.layout>div{min-width:0}@media(max-width:980px){.layout{grid-template-columns:1fr}}
+.layout{display:grid;grid-template-columns:380px 1fr;gap:16px;align-items:start}.layout>div{min-width:0}@media(max-width:980px){.layout{grid-template-columns:1fr}}
 .kids{max-height:360px;overflow:auto;border:1.5px solid var(--line);border-radius:12px;padding:6px}
 .kids label{display:flex;align-items:center;gap:8px;margin:0;padding:5px 8px;border-radius:9px;font-size:14px;color:var(--ink);cursor:pointer}.kids label:hover{background:var(--honeyL)}.kids input{width:auto}.kids svg{border-radius:50%;flex:none}
-.kids .on{background:var(--honeyL)}
+.kids .on{background:var(--honeyL)}.kids .pv{outline:2px solid var(--honey)}
+.fbsrc{font-size:12px;font-weight:800;border-radius:20px;padding:2px 9px;background:#EEF2FF;color:#3730A3}
 .preview{width:100%;background:#E9E3D2;border-radius:16px;padding:16px;overflow:auto}
-/* report: A4 portrait */
-.rep{width:210mm;height:297mm;background:#fff;position:relative;overflow:hidden;padding:12mm 13mm;font-size:3.6mm;color:#1F2A44;break-after:page;page-break-after:always;display:flex;flex-direction:column}
-.rep:last-child{break-after:auto;page-break-after:auto}
-.rep .hd{display:flex;align-items:center;gap:4mm;background:#1B3A6B;color:#fff;border-radius:4mm;padding:4mm 6mm}
+/* report: A4 portrait, 2 pages per child */
+.rep{width:210mm;height:297mm;background:#fff;position:relative;overflow:hidden;padding:11mm 13mm;font-size:3.5mm;color:#1F2A44;break-after:page;page-break-after:always;display:flex;flex-direction:column}
+.preview .rep{margin-bottom:6mm;box-shadow:0 1mm 4mm rgba(0,0,0,.12)}
+#printarea .rep:last-child{break-after:auto;page-break-after:auto}
+.rep .hd{display:flex;align-items:center;gap:4mm;background:#1B3A6B;color:#fff;border-radius:4mm;padding:3.5mm 6mm}
 .rep .hd .logo{background:#fff;border-radius:2.5mm;padding:1.5mm 2.5mm;display:flex;align-items:center}.rep .hd .logo img{max-height:12mm;max-width:40mm}
-.rep .hd h1{font-size:7.5mm}.rep .hd .sub{opacity:.85;font-size:3.6mm}
-.rep .kid{display:flex;align-items:center;gap:5mm;margin:4mm 0 2mm}
+.rep .hd h1{font-size:7mm}.rep .hd .sub{opacity:.85;font-size:3.4mm}
+.rep .hd2{display:flex;align-items:center;gap:3mm;background:#1B3A6B;color:#fff;border-radius:3mm;padding:2.2mm 5mm;font-weight:800}.rep .hd2 .nm2{font-family:Fredoka;font-size:5.5mm;font-weight:600}
+.rep .kid{display:flex;align-items:center;gap:5mm;margin:3mm 0 1.5mm}
 .rep .kid svg{border-radius:50%;border:1.2mm solid #F5B700}
 .rep .kid .nm{font-family:Fredoka;font-size:10mm;line-height:1}.rep .kid .cl{color:#46506B;font-weight:800;margin-top:1mm}
-.rep .stats{display:grid;grid-template-columns:repeat(7,1fr);gap:2.5mm;margin:2mm 0 4mm}
-.rep .st{background:#FFF8E1;border-radius:3mm;padding:3mm;text-align:center}.rep .st b{display:block;font-family:Fredoka;font-size:6mm;line-height:1.1}.rep .st span{font-size:3mm;color:#46506B;font-weight:700}
-.rep .bar{height:4mm;background:#F3EBD2;border-radius:3mm;overflow:hidden;margin:1.5mm 0}.rep .bar i{display:block;height:100%;background:linear-gradient(90deg,#7FB3F5,#3D7DD8)}
-.rep h3{font-size:4.6mm;margin:3mm 0 1.5mm;color:#1B3A6B}
+.rep .semi{margin-left:auto;text-align:center;border-radius:3mm;padding:2.5mm 4mm;background:#F6F8FC;border:.4mm dashed #9AA8C7;font-weight:800;font-size:3.4mm;max-width:58mm}.rep .semi span{font-weight:700;color:#46506B;font-size:3mm}
+.rep .semi.on{background:#FFF3C4;border:.6mm solid #F5B700;font-size:4.2mm}
+.rep .stats{display:grid;grid-template-columns:repeat(7,1fr);gap:2.5mm;margin:1.5mm 0 3mm}
+.rep .st{background:#FFF8E1;border-radius:3mm;padding:2.5mm;text-align:center}.rep .st b{display:block;font-family:Fredoka;font-size:5.8mm;line-height:1.1}.rep .st span{font-size:2.9mm;color:#46506B;font-weight:700}
+.rep .bar{height:3.5mm;background:#F3EBD2;border-radius:3mm;overflow:hidden;margin:1.2mm 0}.rep .bar i{display:block;height:100%;background:linear-gradient(90deg,#7FB3F5,#3D7DD8)}
+.rep h3{font-size:4.4mm;margin:2.6mm 0 1.3mm;color:#1B3A6B}
 .rep .cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3mm}
-.rep .box{border-radius:3mm;padding:2.5mm;min-height:16mm}.rep .box .t{font-weight:800;margin-bottom:1.5mm}
+.rep .box{border-radius:3mm;padding:2.5mm;min-height:14mm}.rep .box .t{font-weight:800;margin-bottom:1.2mm}
 .rep .b-sec{background:#E3EFFF}.rep .b-alm{background:#E3F6EA}.rep .b-tri{background:#FFF2B8}
-.rep .words{display:flex;flex-wrap:wrap;gap:1.2mm}.rep .words span{background:#fff;border-radius:2mm;padding:.6mm 1.8mm;font-weight:700;font-size:3.3mm}
-.rep table{width:100%;border-collapse:collapse;font-size:3.4mm}.rep td{padding:1.1mm 2mm;border-bottom:.3mm solid #EFE6CC;vertical-align:top}.rep td:first-child{font-weight:800;width:32mm;font-size:3.8mm}
-.rep .msg{background:#FFF8E1;border-left:1.5mm solid #F5B700;border-radius:2mm;padding:3mm 4mm;white-space:pre-wrap}
-.rep .help{display:grid;grid-template-columns:1fr 1fr;gap:3mm;margin-top:2mm}.rep .help div{background:#F6F8FC;border-radius:3mm;padding:2.2mm 3mm}
-.rep .code{font-family:ui-monospace,Menlo,monospace;font-weight:800;font-size:5mm;letter-spacing:.1em;background:#FFF3C4;border-radius:2mm;padding:.5mm 2.5mm}
-.rep .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;font-size:3.2mm;color:#6B7280;padding-top:3mm}
-.rep .sig{width:60mm;border-top:.4mm solid #999;text-align:center;padding-top:1mm;color:#1F2A44;font-weight:800}
+.rep .words{display:flex;flex-wrap:wrap;gap:1.2mm}.rep .words span{background:#fff;border-radius:2mm;padding:.5mm 1.8mm;font-weight:700;font-size:3.2mm}
+.rep table{width:100%;border-collapse:collapse;font-size:3.3mm}.rep td,.rep th{padding:1mm 2mm;border-bottom:.3mm solid #EFE6CC;vertical-align:top;text-align:left}.rep th{font-size:3mm;color:#46506B}
+.rep table.pr td:first-child{font-weight:800;width:30mm;font-size:3.6mm}
+.rep table.tw td:first-child{font-weight:800;font-size:3.6mm}
+.rep .sx-bad,.rep .sx-miss{color:#C62828;font-weight:800;text-decoration:underline}
+.rep .bw{color:#C62828;text-decoration:underline wavy #C62828}
+.rep .patt{background:#F3EEFF;border-radius:3mm;padding:2.2mm 3mm;margin-top:2mm;font-size:3.2mm;line-height:1.4}
+.rep .prog{display:grid;grid-template-columns:1.25fr 1fr;gap:4mm;align-items:stretch}
+.rep .chart{background:#F6F8FC;border-radius:3mm;padding:2.5mm 3mm}.rep .bars{display:flex;align-items:flex-end;gap:2.5mm;height:20mm;margin-top:1.5mm}
+.rep .bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:2.7mm;color:#46506B;font-weight:700}
+.rep .bars i{display:block;width:100%;background:linear-gradient(180deg,#FFD54A,#F5B700);border-radius:1.5mm 1.5mm 0 0;min-height:.6mm}
+.rep .wk{background:#F6F8FC;border-radius:3mm;padding:2.5mm 3mm;font-size:3.2mm}
+.rep .msg{background:#FFF8E1;border-left:1.5mm solid #F5B700;border-radius:2mm;padding:2.5mm 4mm;white-space:pre-wrap}
+.rep .help{display:grid;grid-template-columns:1fr 1fr;gap:2.5mm;margin-top:1.5mm;font-size:3.2mm}.rep .help div{background:#F6F8FC;border-radius:3mm;padding:2mm 3mm}
+.rep .code{font-family:ui-monospace,Menlo,monospace;font-weight:800;font-size:4.6mm;letter-spacing:.1em;background:#FFF3C4;border-radius:2mm;padding:.3mm 2.5mm}
+.rep .sen{border:.35mm solid #EFE6CC;border-radius:3mm;padding:2mm 3mm;margin-bottom:1.8mm}
+.rep .sen .tx{font-size:3.8mm;line-height:1.35}.rep .sen .tx b{background:#FFF3C4;border-radius:1mm;padding:0 .8mm}
+.rep .chk{display:flex;flex-wrap:wrap;gap:1.4mm;margin-top:1.2mm}.rep .chk span{font-size:2.9mm;font-weight:800;border-radius:2mm;padding:.3mm 1.8mm}
+.rep .chk .y{background:#E3F6EA;color:#17703F}.rep .chk .n{background:#FDECEC;color:#B42318}
+.rep .fb2{display:grid;grid-template-columns:1fr 1fr;gap:3mm}.rep .fb2>div{border-radius:3mm;padding:2.5mm 3mm;line-height:1.4}
+.rep .www{background:#E3F6EA}.rep .ebi{background:#E3EFFF}
+.rep .nx{display:grid;grid-template-columns:1.2fr 1fr .9fr;gap:3mm}.rep .nx>div{border-radius:3mm;padding:2.5mm 3mm;background:#FFF8E1;line-height:1.38;font-size:3.25mm}
+.rep .nx ul{margin:1mm 0 0;padding-left:4.5mm}.rep .nx li{margin-bottom:1mm}
+.rep .t{font-weight:800}
+.rep .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;font-size:3.1mm;color:#6B7280;padding-top:3mm;gap:6mm}
+.rep .sigs{display:flex;gap:10mm}
+.rep .sig{width:55mm;border-top:.4mm solid #999;text-align:center;padding-top:1mm;color:#1F2A44;font-weight:800}
 .scale{transform-origin:top left}
 #printarea{display:none}
 @media print{@page{size:A4 portrait;margin:0}body *{visibility:hidden}#printarea,#printarea *{visibility:visible}#printarea{display:block;position:absolute;left:0;top:0}header,main,footer{display:none}}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-weight:800;z-index:60;display:none}
-.glline{background:#EEF2FF;border:1.5px solid #C7D2FE;border-radius:8px;padding:2mm 3mm;margin:0 0 3mm;font-size:3.4mm}
-.homel{display:flex;gap:4mm;align-items:center;background:#EEF6FF;border-radius:3mm;padding:2.2mm 3mm;margin:0 0 2.5mm;font-size:3.1mm;line-height:1.35}.homel>div:first-child{flex:1}.homes{display:flex;flex-direction:column;gap:1mm;text-align:right;white-space:nowrap}
+.glline{background:#EEF2FF;border:1.5px solid #C7D2FE;border-radius:8px;padding:1.6mm 3mm;margin:0 0 2.2mm;font-size:3.3mm}
+.homel{display:flex;gap:4mm;align-items:center;background:#EEF6FF;border-radius:3mm;padding:2mm 3mm;margin:0 0 2mm;font-size:3mm;line-height:1.35}.homel>div:first-child{flex:1}.homes{display:flex;flex-direction:column;gap:1mm;text-align:right;white-space:nowrap}
 </style>
 </head>
 <body>
-<header><div style="font-size:30px">📄</div><div><div class="t">Spelling Bee — Parent reports</div><div class="s">A one-page progress report for each child</div></div><div class="right"><a href="teacher.html">← Teacher page</a></div></header>
+<header><div style="font-size:30px">📄</div><div><div class="t">Spelling Bee — Parent reports</div><div class="s">A two-page progress report for each child</div></div><div class="right"><a href="teacher.html">← Teacher page</a></div></header>
 <main id="app"><p class="muted">Loading…</p></main>
 <footer style="text-align:center;padding:24px;font-size:13px;color:#6B7280;font-weight:700">Powered by <span style="color:#1B3A6B">ThinkNest</span></footer>
 <div id="printarea"></div>
+<div id="measure" style="position:absolute;left:-10000px;top:0;visibility:hidden"></div>
 <div class="toast" id="toast"></div>
 <script>
 (function(){
@@ -72,9 +100,11 @@ main{max-width:1250px;margin:0 auto;padding:22px}
 const SUPABASE_URL='https://xpbkdnkfufkahaszfycd.supabase.co';
 const SUPABASE_KEY='sb_publishable_QIAV_9tLUBbDCu7FHqaTEw_zYQ0teEG';
 const SITE='school-spellingbee.com';
+const SX=window.SPELL||null;
 const $=s=>document.querySelector(s);
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-let tT;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tT);tT=setTimeout(()=>t.style.display='none',2600)}
+function escRe(s){return String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+let tT;function toast(m,ms){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tT);tT=setTimeout(()=>t.style.display='none',ms||2600)}
 function lockPage(what){document.getElementById('app').innerHTML=`<div class="card" style="max-width:560px;margin:40px auto;text-align:center"><div style="font-size:54px">⭐</div><h2 style="font-size:24px;margin:8px 0">${what} is part of the Premium plan</h2><p class="muted">Ask your school to upgrade in <b>⚙️ School settings → Plan</b> on the teacher page.</p><a href="teacher.html"><button class="y">Go to the teacher page</button></a></div>`}
 function teamOf(g){g=+g;return g===0?'buz':g===1?'hon':g<=3?'bum':'cha'}
 function GL(g){return +g===0?'KG2':'Grade '+g}
@@ -83,81 +113,263 @@ function av(a,px){try{return window.SBAvatar.svg(a||{},px)}catch(e){return ''}}
 function fmtCode(c){return c&&c.length===6?c.slice(0,3)+'-'+c.slice(3):c}
 let sb=null;try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){}
 let SCH=null,KIDS=[],PROG={},WINS={},WORDS={};
-let ST={grade:'all',cls:'all',sel:new Set(),msg:'',sig:'',role:'Class Teacher',date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),showCode:true,logo:''};
-try{const c=JSON.parse(localStorage.getItem('sb-cert')||'{}');if(c.logo)ST.logo=c.logo;if(c.sig1)ST.sig=c.sig1;if(c.role1)ST.role=c.role1;const r=JSON.parse(localStorage.getItem('sb-report')||'{}');Object.assign(ST,r,{sel:new Set()})}catch(e){}
-function keep(){try{localStorage.setItem('sb-report',JSON.stringify({msg:ST.msg,sig:ST.sig,role:ST.role,showCode:ST.showCode}))}catch(e){}}
+let ST={grade:'all',cls:'all',sel:new Set(),prev:null,msg:'',sig:'',role:'Class Teacher',sig2:'Ms Katherina',role2:'',date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),showCode:true,logo:''};
+try{const c=JSON.parse(localStorage.getItem('sb-cert')||'{}');if(c.logo)ST.logo=c.logo;if(c.sig1)ST.sig=c.sig1;if(c.role1)ST.role=c.role1;if(c.sig2)ST.sig2=c.sig2;if(c.role2)ST.role2=c.role2;const r=JSON.parse(localStorage.getItem('sb-report')||'{}');Object.assign(ST,r,{sel:new Set(),prev:null})}catch(e){}
+function keep(){try{localStorage.setItem('sb-report',JSON.stringify({msg:ST.msg,sig:ST.sig,role:ST.role,sig2:ST.sig2,role2:ST.role2,showCode:ST.showCode}))}catch(e){}}
+async function ALL(mk){const N=1000,out=[];for(let f=0;f<300000;){const {data,error}=await mk().range(f,f+N-1);if(error)return {data:out,error};const d=data||[];out.push(...d);if(d.length<N)break;f+=d.length}return {data:out,error:null}}
+const ok=r=>r&&!r.error&&Array.isArray(r.data)?r.data:[];
+let GLR=[],FAM=[],REV=[],HMT=[],PTOK={},TSECS={},TDAY={},MIS={},SEN={},WKT={},WKR={},SEMI=new Set(),NOTES={},NOTESOK=false,DICTOK=false;
 async function start(){
  if(!sb){$('#app').innerHTML='<div class="card">Can’t connect.</div>';return}
  const {data:{session}}=await sb.auth.getSession();
  if(session){const {data:si}=await sb.rpc('my_school_info');if(si&&!si.premium){lockPage('Parent reports');return}if(si){SCH=si;if(!ST.logo&&si.logo)ST.logo=si.logo}}
  if(!session){$('#app').innerHTML=`<div class="card" style="max-width:520px;margin:40px auto;text-align:center"><h2>Please sign in first</h2><p class="muted">Sign in on the teacher page, then come back here.</p><a href="teacher.html"><button class="y">Go to the teacher page</button></a></div>`;return}
- const [{data:k},{data:p},{data:w},{data:rw},glr,fam,rev,hmt,ptk,tim]=await Promise.all([
+ const dictP=SX&&SX.loadDict?SX.loadDict().then(d=>{DICTOK=!!d}).catch(()=>{}):Promise.resolve();
+ const [{data:k},{data:p},{data:w},{data:rw},glr,fam,rev,hmt,ptk,tim,mis,sen,wk,wkr,semi,notes]=await Promise.all([
   sb.from('students').select('*').eq('active',true).order('grade').order('class_name').order('first_name'),
-  sb.from('progress').select('*'),sb.rpc('teacher_words'),sb.from('race_wins').select('student_id'),sb.from('sb_gl_results').select('*').order('created_at',{ascending:false}),sb.from('sb_family').select('student_id,week'),sb.from('sb_review').select('student_id,mastered'),sb.from('sb_hometest').select('*'),sb.rpc('sb_parent_tokens'),sb.from('sb_time').select('student_id,secs')]);
- KIDS=k||[];(p||[]).forEach(x=>PROG[x.student_id]=x);GLR=(glr&&!glr.error&&glr.data)||[];FAM=(fam&&!fam.error&&fam.data)||[];REV=(rev&&!rev.error&&rev.data)||[];HMT=(hmt&&!hmt.error&&hmt.data)||[];(ptk&&!ptk.error&&Array.isArray(ptk.data)?ptk.data:[]).forEach(x=>PTOK[x.student_id]=x.token);(rw||[]).forEach(r=>WINS[r.student_id]=(WINS[r.student_id]||0)+1);if(tim&&!tim.error)(tim.data||[]).forEach(r=>TSECS[r.student_id]=(TSECS[r.student_id]||0)+(r.secs||0));
+  sb.from('progress').select('*'),sb.rpc('teacher_words'),sb.from('race_wins').select('student_id'),sb.from('sb_gl_results').select('*').order('created_at',{ascending:false}),sb.from('sb_family').select('student_id,week'),sb.from('sb_review').select('student_id,mastered'),sb.from('sb_hometest').select('*'),sb.rpc('sb_parent_tokens'),
+  ALL(()=>sb.from('sb_time').select('student_id,day,secs').order('student_id').order('day')),
+  ALL(()=>sb.from('sb_mistakes').select('id,student_id,word,typed').order('id')),
+  ALL(()=>sb.from('sb_sentences').select('id,student_id,word,sentence,created_at').order('id',{ascending:false})),
+  sb.from('sb_weekly').select('id,title,created_at').order('created_at',{ascending:false}).limit(200),
+  ALL(()=>sb.from('sb_weekly_results').select('id,weekly_id,student_id,kind,score,total').order('id')),
+  sb.from('sb_semi_auto').select('student_id'),
+  sb.from('sb_report_notes').select('student_id,notes')]);
+ KIDS=k||[];(p||[]).forEach(x=>PROG[x.student_id]=x);GLR=ok(glr);FAM=ok(fam);REV=ok(rev);HMT=ok(hmt);ok(ptk).forEach(x=>PTOK[x.student_id]=x.token);(rw||[]).forEach(r=>WINS[r.student_id]=(WINS[r.student_id]||0)+1);
+ ok(tim).forEach(r=>{TSECS[r.student_id]=(TSECS[r.student_id]||0)+(r.secs||0);(TDAY[r.student_id]=TDAY[r.student_id]||[]).push(r)});
+ ok(mis).forEach(m=>(MIS[m.student_id]=MIS[m.student_id]||[]).push(m));
+ ok(sen).forEach(s=>(SEN[s.student_id]=SEN[s.student_id]||[]).push(s));
+ ok(wk).forEach(x=>WKT[x.id]=x);ok(wkr).forEach(r=>{const o=(WKR[r.student_id]=WKR[r.student_id]||{});(o[r.weekly_id]=o[r.weekly_id]||{})[r.kind]=r});
+ ok(semi).forEach(r=>SEMI.add(r.student_id));
+ NOTESOK=!!(notes&&!notes.error);ok(notes).forEach(r=>NOTES[r.student_id]=r.notes||{});
  (Array.isArray(w)?w:[]).forEach(r=>(WORDS[r.team]=WORDS[r.team]||[]).push(r));
- render()}
-let GLR=[],FAM=[],REV=[],HMT=[],PTOK={},TSECS={};
+ await dictP;render()}
 function fmtT(s){s=s||0;if(s<60)return s?'<1 min':'—';const m=Math.round(s/60);return m<60?m+' min':Math.floor(m/60)+'h '+(m%60?m%60+'m':'')}
-function homeLine(k){if(!window.SPELL)return '';const S=window.SPELL,wk=S.weekStart(),ch=S.familyFor(wk);const n=FAM.filter(f=>f.student_id===k.id).length,m=REV.filter(r=>r.student_id===k.id&&r.mastered).length,done=FAM.some(f=>f.student_id===k.id&&String(f.week).slice(0,10)===wk);
+function homeLine(k){if(!SX)return '';const wk=SX.weekStart(),ch=SX.familyFor(wk);const n=FAM.filter(f=>f.student_id===k.id).length,m=REV.filter(r=>r.student_id===k.id&&r.mastered).length,done=FAM.some(f=>f.student_id===k.id&&String(f.week).slice(0,10)===wk);
  const h=HMT.find(x=>x.student_id===k.id&&String(x.week).slice(0,10)===wk);const link=PTOK[k.id]?`${SITE}/grownup.html?p=${PTOK[k.id]}`:'';
- return `<div class="homel"><div><b>🔒 Test me at home:</b> ${k.first_name?esc(k.first_name):''} chooses 5 words, looks at them and locks them. Then you test them!${h&&h.done_at?` <b>This week: ${h.score}/${h.total} ✅</b>`:h&&h.locked_at?' <b>Words locked — ready for you to test.</b>':''}${link?`<div>📱 Your private Grown-up’s page: <b>${link}</b></div>`:'<div>Open the Grown-up’s page from the Family challenge on the Spelling Bee.</div>'}<div style="margin-top:1mm"><b>🏡 Family idea:</b> ${esc(ch.t)}${done?' ✅ done':''}</div></div><div class="homes"><span><b>${n}</b> family challenge${n===1?'':'s'} done</span>${m?`<span><b>${m}</b> tricky word${m===1?'':'s'} mastered 🎓</span>`:''}</div></div>`}
+ return `<div class="homel"><div><b>🔒 Test me at home:</b> ${k.first_name?esc(k.first_name):''} chooses 5 words, looks at them and locks them. Then you test them!${h&&h.done_at?` <b>This week: ${h.score}/${h.total} ✅</b>`:h&&h.locked_at?' <b>Words locked — ready for you to test.</b>':''}${link?`<div>📱 Your private Grown-up’s page: <b>${link}</b></div>`:'<div>Open the Grown-up’s page from the Family challenge on the Spelling Bee.</div>'}<div style="margin-top:.6mm"><b>🏡 Family idea:</b> ${esc(ch.t)}${done?' ✅ done':''}</div></div><div class="homes"><span><b>${n}</b> family challenge${n===1?'':'s'} done</span>${m?`<span><b>${m}</b> tricky word${m===1?'':'s'} mastered 🎓</span>`:''}</div></div>`}
 const GLAREA={S:'Spelling',G:'Grammar',P:'Punctuation',V:'Vocabulary',R:'Reading'};
 function glLine(k){const L=['A','B'].map(f=>GLR.find(r=>r.student_id===k.id&&r.form===f&&r.grade===k.grade)).filter(Boolean);if(!L.length)return '';
  const a={};L.forEach(r=>{const x=(r.areas||{}).area||{};for(const c in x){a[c]=a[c]||[0,0];a[c][0]+=x[c][0];a[c][1]+=x[c][1]}});const w=Object.entries(a).filter(([,v])=>v[1]>=2).map(([c,v])=>[c,v[0]/v[1]]).sort((x,y)=>x[1]-y[1])[0];
  return `<div class="glline">📋 <b>GL practice:</b> ${L.map(r=>`Test ${r.form} <b>${r.score}/${r.total}</b> (${Math.round(100*r.score/r.total)}%)`).join(' · ')}${w&&w[1]<.75?` · to practise: <b>${GLAREA[w[0]]}</b>`:''}</div>`}
 function visible(){return KIDS.filter(k=>(ST.grade==='all'||k.grade==ST.grade)&&(ST.cls==='all'||k.class_name===ST.cls))}
-function analyse(k){const p=PROG[k.id]||{},ok=p.words||{},bad=p.tricky||{},list=WORDS[teamOf(k.grade)]||[];
- const sec=[],alm=[],tri=[],todo=[];const SEC=p.secure||{};list.forEach(r=>{const o=+ok[r.word]||0,b=+bad[r.word]||0;if(SEC[r.word])sec.push(r);else if(o>0&&b<=o)alm.push(r);else if(b>0)tri.push(r);else todo.push(r)});
+function listWords(k){return (WORDS[teamOf(k.grade)]||[]).map(r=>r.word)}
+function analyse(k){const p=PROG[k.id]||{},okw=p.words||{},bad=p.tricky||{},list=WORDS[teamOf(k.grade)]||[];
+ const sec=[],alm=[],tri=[],todo=[];const SEC=p.secure||{};list.forEach(r=>{const o=+okw[r.word]||0,b=+bad[r.word]||0;if(SEC[r.word])sec.push(r);else if(o>0&&b<=o)alm.push(r);else if(b>0)tri.push(r);else todo.push(r)});
  tri.sort((a,b)=>(+bad[b.word]||0)-(+bad[a.word]||0));
  return {p,sec,alm,tri,todo,total:list.length}}
-function report(k){const a=analyse(k),p=a.p;const pct=a.total?Math.round(a.sec.length/a.total*100):0;const acc=p.attempts?Math.round((p.correct||0)/p.attempts*100):0;
- const practise=[...a.tri,...a.alm,...a.todo].slice(0,ST.msg?7:9);
+
+/* ---------- sentence checks (National Curriculum year = grade + 1) ---------- */
+const JOIN_BASIC=['and','but','or','so','because'];
+const JOIN_MORE=['when','if','that','although','though','while','after','before','until','since','unless','whereas','however','which','who','where','whose'];
+function minWords(g){g=+g;return g<=1?5:g<=3?7:9}
+const STRETCH=[
+ {name:'Use “and” to join two ideas',done:'joins ideas with “and”',test:t=>/\band\b/i.test(t),ex:'I can run and I can jump.'},
+ {name:'Use “because”, “when” or “if” to add more information',done:'adds information with “because”, “when” or “if”',test:t=>/\b(because|when|if)\b/i.test(t),ex:'I wore my coat because it was cold.'},
+ {name:'Use time words to join ideas: when, before, after, while',done:'uses time words such as “when” and “after”',test:t=>/\b(when|before|after|while|until)\b/i.test(t),ex:'After lunch, we played football.'},
+ {name:'Start with a fronted adverbial followed by a comma',done:'starts sentences with a fronted adverbial',test:t=>/^[^,]{3,32},\s/.test(t),ex:'Later that day, the bee flew home.'},
+ {name:'Add a relative clause with “who”, “which” or “whose”',done:'adds extra detail with relative clauses',test:t=>/\b(who|which|whose)\b/i.test(t),ex:'My friend, who loves football, scored a goal.'},
+ {name:'Link ideas with a semi-colon, colon or dash',done:'links ideas with a semi-colon, colon or dash',test:t=>/[;:]|\s[-–—]\s/.test(t),ex:'It was raining; we stayed inside.'}];
+function checkSentence(s,k){const t=String(s.sentence||'').trim(),g=+k.grade||0;const words=t.match(/[A-Za-z][A-Za-z'’]*/g)||[];const lw=words.map(w=>w.toLowerCase());
+ const cap=/^["'“‘(]*[A-Z]/.test(t),end=/[.!?]["'”’)]*$/.test(t);
+ const target=new RegExp('\\b'+escRe(s.word)+'\\b','i').test(t);
+ let bad=[];if(SX&&DICTOK)bad=SX.checkText(t,listWords(k)).filter(x=>!x.ok);
+ const iLow=/(^|\s)i(\s|'|’|$)/.test(t);
+ const spelt=target&&!bad.length;
+ const joinList=g<=1?JOIN_BASIC:JOIN_BASIC.concat(JOIN_MORE);const joins=lw.filter(w=>joinList.includes(w));
+ const join=joins.length>0,detail=words.length>=minWords(g);
+ return {s,t,n:words.length,cap:cap&&!iLow,end,target,spelt,bad,join,joins,detail,score:[cap&&!iLow,end,spelt,join,detail].filter(Boolean).length}}
+function markSentence(x){if(!x.bad.length&&!x.target)return esc(x.t);const t=x.t,re=new RegExp('\\b'+escRe(x.s.word)+'\\b','i');const tm=t.match(re);const tAt=tm?tm.index:-1,tEnd=tm?tm.index+tm[0].length:-1;
+ const marks=x.bad.map(b=>({at:b.at,end:b.end,c:'bw'}));if(tAt>=0&&!marks.some(m=>m.at<tEnd&&m.end>tAt))marks.push({at:tAt,end:tEnd,c:'tg'});marks.sort((a,b)=>a.at-b.at);
+ let out='',at=0;marks.forEach(m=>{out+=esc(t.slice(at,m.at))+(m.c==='tg'?`<b>${esc(t.slice(m.at,m.end))}</b>`:`<span class="bw">${esc(t.slice(m.at,m.end))}</span>`);at=m.end});return out+esc(t.slice(at))}
+
+/* ---------- everything we know about one child ---------- */
+function deep(k){const a=analyse(k);const secSet=new Set(a.sec.map(r=>r.word.toLowerCase()));const mis=MIS[k.id]||[];
+ const byW={};mis.forEach(m=>{const key=String(m.word).toLowerCase();const o=byW[key]=byW[key]||{w:m.word,n:0,typed:{}};o.n++;const t=String(m.typed||'').trim().toLowerCase();if(t&&t!==key)o.typed[t]=(o.typed[t]||0)+1});
+ const tricky=Object.values(byW).sort((x,y)=>y.n-x.n).map(o=>({w:o.w,n:o.n,typed:Object.entries(o.typed).sort((a,b)=>b[1]-a[1]).map(x=>x[0]),secure:secSet.has(o.w.toLowerCase())}));
+ const c={sound:0,rule:0,tricky:0},rules={};
+ if(SX)mis.forEach(m=>{let t=null;try{t=SX.classify(m.word,m.typed)}catch(e){}if(!t)return;c[t]++;if(t==='rule'){let r=null;try{r=SX.ruleFor(m.word,m.typed)}catch(e){}if(r&&r.id!=='tricky'){const o=rules[r.id]=rules[r.id]||{r,n:0,ex:[]};o.n++;if(o.ex.length<4&&!o.ex.includes(m.word))o.ex.push(m.word)}}});
+ const nT=c.sound+c.rule+c.tricky;const main=nT>=3?Object.keys(c).sort((x,y)=>c[y]-c[x])[0]:null;
+ const topRule=Object.values(rules).sort((x,y)=>y.n-x.n)[0]||null;
+ const sents=(SEN[k.id]||[]).map(s=>checkSentence(s,k));
+ return {a,tricky,c,main,topRule,sents}}
+const PARENT_TYPE={sound:'👂 <b>Hearing every sound</b> — some sounds get missed or mixed up. Saying the word slowly and writing a letter for every sound helps.',rule:'💡 <b>Spelling patterns</b> — the word usually sounds right, but the wrong letters are used for a sound.',tricky:'⭐ <b>Tricky words</b> — words that don’t follow the usual rules, so they need to be learnt by heart.'};
+const q=w=>'“'+w+'”';
+function listJoin(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
+function clip(t,n){t=String(t);return t.length>n?t.slice(0,n-1)+'…':t}
+
+/* ---------- automatic feedback (teachers can edit, or replace with AI) ---------- */
+function autoFb(k,d){const nm=k.first_name||'Your child',g=Math.max(0,Math.min(5,+k.grade||0)),S=d.sents,n=S.length,mw=minWords(g),st=STRETCH[g],a=d.a,p=a.p;
+ const rate=f=>n?S.filter(x=>x[f]).length/n:0;let well,ebi;const spell=[],sent=[];
+ const acc=p.attempts?Math.round((p.correct||0)/p.attempts*100):0;
+ if(n){const best=S.slice().sort((x,y)=>y.score-x.score||y.n-x.n)[0];const good=[];
+  if(best.cap)good.push('started with a capital letter');if(best.end)good.push(/[!?]["'”’)]*$/.test(best.t)?'ended with the right punctuation':'ended with a full stop');if(best.spelt)good.push('spelt '+q(best.s.word)+' correctly');if(best.joins.length)good.push('used '+q(best.joins[0])+' to join ideas');
+  well=`${nm} has written ${n} sentence${n===1?'':'s'}. In ${q(clip(best.t,95))} ${nm} ${good.length?listJoin(good):'had a good try'}.`;
+  if(S.some(x=>st.test(x.t)))well+=` ${nm} already ${st.done} — a ${GL(g)} target.`;
+  else if(rate('spelt')>=.75&&n>=2)well+=` Spelling in sentences is careful.`}
+ else well=`${nm} has practised ${p.attempts||0} words and spelt ${acc}% of them correctly. ${a.sec.length} of ${a.total} words are now secure.`;
+ const bads=[...new Set(S.flatMap(x=>x.bad.map(b=>b.w.toLowerCase())))];
+ const checks=[['cap','Start every sentence with a capital letter, and always write “I” as a capital.'],['end','Finish every sentence with a full stop, question mark or exclamation mark.'],
+  ['spelt',`Check every word before saving${bads.length?' — watch out for '+bads.slice(0,4).map(q).join(', '):''}.`],
+  ['detail',`Make sentences longer with more detail (aim for ${mw} or more words): add a describing word, or say where or when.`],
+  ['join',`Join two ideas in one sentence with ${g<=1?'“and”, “but” or “because”':'“because”, “when”, “if” or “although”'}.`]];
+ const weak=n?checks.find(([f])=>rate(f)<.75):null;const hasSt=S.some(x=>st.test(x.t));
+ if(!n)ebi=`Start writing sentences with the ✍️ “Use it in a sentence” activity — one sentence for each new word.`;
+ else if(weak)ebi=weak[1];
+ else if(!hasSt)ebi=`${st.name}. For example: “${st.ex}”`;
+ else ebi='Use more of the longer, harder words from the list in sentences, and keep checking every spelling.';
+ const notSec=[...a.tri,...a.alm].map(r=>r.word);const trickyNow=d.tricky.filter(x=>!x.secure).map(x=>x.w);
+ const ex=(trickyNow.length?trickyNow:notSec.length?notSec:d.tricky.map(x=>x.w)).slice(0,3);
+ if(d.main==='rule'&&d.topRule){const r=d.topRule.r;let fam=[];try{fam=SX.family(d.topRule.ex[0],listWords(k),4)}catch(e){}spell.push(`Learn the rule <b>${esc(r.name)}</b>. ${esc(r.tip)}${fam.length?` Practise: ${esc(fam.join(', '))}.`:''}`)}
+ else if(d.main==='sound')spell.push(`Say each word slowly and write a letter for every sound you hear, then check it.${ex.length?' Try: '+esc(ex.join(', '))+'.':''}`);
+ else if(d.main==='tricky')spell.push(`Learn tricky words by heart: spot the tricky part, cover the word, write it and check.${ex.length?' Try: '+esc(ex.join(', '))+'.':''}`);
+ if(notSec.length)spell.push(`Practise with 👀 Look, Cover, Write, Check: ${esc(notSec.slice(0,4).join(', '))}.`);
+ else if(a.total&&a.sec.length===a.total)spell.push(`All ${a.total} words are secure! Keep them strong with 🏆 Real Bee practice and by spelling words out loud.`);
+ else if(a.todo.length)spell.push(`Start practising new words: ${esc(a.todo.slice(0,4).map(r=>r.word).join(', '))}.`);
+ if(!SEMI.has(k.id)&&a.total){const need=Math.max(0,Math.ceil(a.total*.85)-a.sec.length);if(need>0)spell.push(`Secure about ${need} more word${need===1?'':'s'} to reach 85% for the semi-final.`)}
+ if(!hasSt)sent.push(`${esc(st.name)}, e.g. “${esc(st.ex)}”`);
+ else if(g<5)sent.push(`Ready for the next step: ${esc(STRETCH[g+1].name.charAt(0).toLowerCase()+STRETCH[g+1].name.slice(1))}, e.g. “${esc(STRETCH[g+1].ex)}”`);
+ else sent.push('Vary how sentences start (e.g. with an adverb or a question) and choose ambitious words.');
+ if(n<5)sent.push('Write a sentence for every new word with ✍️ “Use it in a sentence”, checking capitals, full stops and spelling before saving.');
+ const hw=(ex.length?ex:listWords(k).slice(0,3));
+ const home=hw.length?`Make up a silly sentence together using ${esc(listJoin(hw.slice(0,3).map(q)))}. Write it down, read it aloud and check every spelling.`:'Read together every day and spell interesting words out loud.';
+ return {well:esc(well),ebi:esc(ebi),spell,sent,home,comment:'',src:'auto'}}
+function linesHTML(t){return String(t||'').split(/\n+/).map(s=>s.trim()).filter(Boolean).map(s=>esc(s.replace(/^[-•]\s*/,'')))}
+function feedback(k,d){const au=autoFb(k,d),n=NOTES[k.id]||{};const has=v=>v!=null&&String(v).trim()!=='';
+ return {well:has(n.well)?esc(n.well):au.well,ebi:has(n.ebi)?esc(n.ebi):au.ebi,spell:has(n.spell)?linesHTML(n.spell):au.spell,sent:has(n.sent)?linesHTML(n.sent):au.sent,home:has(n.home)?esc(n.home):au.home,comment:n.comment||'',src:n.src||(['well','ebi','spell','sent','home'].some(f=>has(n[f]))?'edited':'auto'),auto:au}}
+function strip(h){const d=document.createElement('div');d.innerHTML=h;return d.textContent}
+
+/* ---------- progress over the weeks ---------- */
+function weeksChart(k){if(!SX)return '';const now=SX.weekStart();const wks=[];for(let i=5;i>=0;i--){const d=new Date(Date.parse(now+'T12:00:00Z')-i*7*864e5).toISOString().slice(0,10);wks.push(d)}
+ const mins=wks.map(()=>0);(TDAY[k.id]||[]).forEach(r=>{const w=SX.weekStart(String(r.day).slice(0,10));const i=wks.indexOf(w);if(i>=0)mins[i]+=(r.secs||0)/60});
+ const mx=Math.max(10,...mins);
+ return `<div class="chart"><div class="t">⏱ Minutes practising each week</div><div class="bars">${wks.map((w,i)=>`<div><span>${Math.round(mins[i])}</span><i style="height:${Math.round(mins[i]/mx*14)}mm"></i><span>${new Date(w+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span></div>`).join('')}</div></div>`}
+function weeklyTests(k){const o=WKR[k.id]||{};const rows=Object.keys(o).map(id=>({w:WKT[id],r:o[id]})).filter(x=>x.w&&(x.r.pre||x.r.post)).sort((a,b)=>String(b.w.created_at).localeCompare(String(a.w.created_at))).slice(0,3);
+ return `<div class="wk"><div class="t">🗓 Weekly words tests</div>${rows.length?rows.map(x=>`<div style="margin-top:1.2mm">${esc(clip(x.w.title||'Weekly words',26))}: ${x.r.pre?`before <b>${x.r.pre.score}/${x.r.pre.total}</b>`:''}${x.r.pre&&x.r.post?' → ':''}${x.r.post?`after <b>${x.r.post.score}/${x.r.post.total}</b>${x.r.pre&&x.r.post.score>x.r.pre.score?' 📈':''}`:x.r.pre?' <span style="color:#6B7280">(after-test to come)</span>':''}</div>`).join(''):'<div style="margin-top:1.2mm;color:#6B7280">No weekly tests yet.</div>'}</div>`}
+
+/* ---------- the report (2 A4 pages) ---------- */
+function sigs(){const one=(n,r)=>`<div class="sig">${n?esc(n):'&nbsp;'}<div style="font-weight:600;color:#6B7280">${r?esc(r):'&nbsp;'}</div></div>`;
+ return `<div class="sigs">${one(ST.sig,ST.sig?ST.role:'Class Teacher')}${ST.sig2?one(ST.sig2,ST.role2):''}</div>`}
+function page1(k,d){const a=d.a,p=a.p;const pct=a.total?Math.round(a.sec.length/a.total*100):0;const acc=p.attempts?Math.round((p.correct||0)/p.attempts*100):0;
  const wl=(arr,n)=>arr.length?`<div class="words">${arr.slice(0,n).map(r=>`<span>${esc(r.word)}</span>`).join('')}${arr.length>n?`<span>+${arr.length-n} more</span>`:''}</div>`:'<span style="color:#6B7280">—</span>';
+ const semi=SEMI.has(k.id)?`<div class="semi on">🏅 Semi-finalist!<br><span>Qualified for the semi-final</span></div>`:`<div class="semi">🎯 Semi-final goal<br><span>Secure 85% of the words and finish every activity</span></div>`;
+ const tw=d.tricky.slice(0,6);
  return `<div class="rep">
  <div class="hd">${ST.logo?`<div class="logo"><img src="${ST.logo}" alt=""></div>`:'<div style="font-size:11mm">🐝</div>'}<div><h1>Spelling Bee progress report</h1><div class="sub">${esc(SCH?SCH.name:'The Big Spelling Bee')}${SCH&&SCH.settings&&SCH.settings.final_date?' · Grand Final '+new Date(SCH.settings.final_date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):''}</div></div><div style="margin-left:auto;text-align:right;font-weight:800">${esc(ST.date)}</div></div>
- <div class="kid">${av(p.avatar,96)}<div><div class="nm">${esc(k.first_name)}</div><div class="cl">${esc(k.class_name||GL(k.grade))} · ${TEAMN[teamOf(k.grade)]}</div></div></div>
+ <div class="kid">${av(p.avatar,88)}<div><div class="nm">${esc(k.first_name)}</div><div class="cl">${esc(k.class_name||GL(k.grade))} · ${TEAMN[teamOf(k.grade)]}</div></div>${semi}</div>
  <div class="stats"><div class="st"><b>${p.stars||0}</b><span>⭐ stars earned</span></div><div class="st"><b>${a.sec.length}/${a.total}</b><span>🔵 words secure</span></div><div class="st"><b>${p.attempts||0}</b><span>✏️ words practised</span></div><div class="st"><b>${acc}%</b><span>✅ spelt correctly</span></div><div class="st"><b>${Math.max(0,(p.attempts||0)-(p.correct||0))}</b><span>❌ mistakes made</span></div><div class="st"><b>${fmtT(TSECS[k.id])}</b><span>⏱ time practising</span></div><div class="st"><b>${p.best_streak||0}</b><span>🔥 best streak (days)</span></div></div>
  ${glLine(k)}${homeLine(k)}<div style="font-weight:800">Spelling list progress: ${pct}% secure</div><div class="bar"><i style="width:${pct}%"></i></div>
  <h3>How ${esc(k.first_name)} is doing with the words</h3>
- <div class="cols"><div class="box b-sec"><div class="t">🔵 Secure (${a.sec.length})</div><div class="small">Spelt correctly 3 times in a row</div>${wl(a.sec,14)}</div>
-  <div class="box b-alm"><div class="t">🟢 Almost there (${a.alm.length})</div><div class="small">Spelt correctly once</div>${wl(a.alm,14)}</div>
-  <div class="box b-tri"><div class="t">🟡 Keep practising (${a.tri.length})</div><div class="small">Words that have been tricky</div>${wl(a.tri,14)}</div></div>
- <h3>📝 Words to practise at home</h3>
- ${practise.length?`<table>${practise.map(r=>`<tr><td>${esc(r.word)}</td><td>${esc(r.meaning||'')}${r.sentence?` <span style="color:#46506B;font-style:italic">“${esc(r.sentence)}”</span>`:''}</td></tr>`).join('')}</table>`:`<p>Amazing — every word is secure! Keep practising so the words stay strong. 🌟</p>`}
+ <div class="cols"><div class="box b-sec"><div class="t">🔵 Secure (${a.sec.length})</div><div class="small">Spelt correctly 3 times in a row</div>${wl(a.sec,11)}</div>
+  <div class="box b-alm"><div class="t">🟢 Almost there (${a.alm.length})</div><div class="small">Spelt correctly once</div>${wl(a.alm,11)}</div>
+  <div class="box b-tri"><div class="t">🟡 Keep practising (${a.tri.length})</div><div class="small">Words that are still tricky</div>${wl(a.tri,11)}</div></div>
+ <h3>🧩 Words that were tricky along the way</h3>
+ ${tw.length?`<table class="tw"><tr><th>Word</th><th>Mistakes</th><th>What ${esc(k.first_name)} wrote</th><th>Now</th></tr>${tw.map((x,i)=>`<tr${i>=4?' data-opt="1"':''}><td>${esc(x.w)}</td><td>${x.n}×</td><td>${x.typed.slice(0,2).map(t=>{try{return SX.diffHTML(x.w,t).you}catch(e){return esc(t)}}).join(', ')||'—'}</td><td>${x.secure?'🔵 Secure now':'🟡 Still learning'}</td></tr>`).join('')}</table>`:`<p style="margin:0">No spelling mistakes recorded yet.</p>`}
+ ${d.main?`<div class="patt" data-opt="2"><b>🔎 Main spelling pattern:</b> ${PARENT_TYPE[d.main]}${d.main==='rule'&&d.topRule?` Rule to learn: <b>${esc(d.topRule.r.name)}</b>.`:''}</div>`:''}
+ <h3>📈 Progress over the weeks</h3>
+ <div class="prog">${weeksChart(k)}${weeklyTests(k)}</div>
+ <div class="foot"><div>Page 1 of 2 · continued overleaf ➜</div><div>Powered by ThinkNest</div></div>
+ </div>`}
+function page2(k,d,fb){const a=d.a,S=d.sents,g=+k.grade||0,mw=minWords(g);const all=S.filter(x=>x.score===5).length;
+ const practise=[...a.tri,...a.alm,...a.todo].slice(0,4);
+ const ck=(l,v)=>`<span class="${v?'y':'n'}">${v?'✓':'○'} ${l}</span>`;
+ return `<div class="rep">
+ <div class="hd2"><span class="nm2">${esc(k.first_name)}</span><span style="opacity:.8">· ${esc(k.class_name||GL(k.grade))} · Spelling Bee progress report</span><span style="margin-left:auto">Page 2 of 2</span></div>
+ <h3>✍️ Sentence writing</h3>
+ ${S.length?`<div style="margin-bottom:1.5mm">${esc(k.first_name)} has written <b>${S.length}</b> sentence${S.length===1?'':'s'} with words from the list · <b>${all}</b> ${all===1?'meets':'meet'} all 5 checks. <span style="color:#6B7280">Underlined words need checking.</span></div>
+  ${S.slice(0,3).map((x,i)=>`<div class="sen"${i===2?' data-opt="3"':i===1?' data-opt="4"':''}><div class="tx">${markSentence(x)}</div><div class="chk">${ck('Capital letter',x.cap)}${ck('Full stop, ? or !',x.end)}${ck('Spelling',x.spelt)}${ck('Joining word',x.join)}${ck(mw+'+ words',x.detail)}</div></div>`).join('')}`
+  :`<p style="margin:0 0 1mm">${esc(k.first_name)} hasn’t written any sentences yet. Children unlock a word for sentence writing once they’ve spelt it right twice — try ✍️ <b>Use it in a sentence</b>.</p>`}
+ <h3>💬 Feedback</h3>
+ <div class="fb2"><div class="www"><div class="t">🌟 What went well</div>${fb.well}</div><div class="ebi"><div class="t">🚀 Even better if…</div>${fb.ebi}</div></div>
+ <h3>🎯 Next steps</h3>
+ <div class="nx"><div><div class="t">🔤 Spelling</div><ul>${fb.spell.slice(0,3).map(s=>`<li>${s}</li>`).join('')}</ul></div><div><div class="t">✍️ Sentences</div><ul>${fb.sent.slice(0,2).map(s=>`<li>${s}</li>`).join('')}</ul></div><div><div class="t">🏡 At home</div>${fb.home}</div></div>
+ ${fb.comment?`<h3>🗒️ Teacher’s comment</h3><div class="msg">${esc(fb.comment)}</div>`:''}
  ${ST.msg?`<h3>💬 A message from school</h3><div class="msg">${esc(ST.msg)}</div>`:''}
+ ${practise.length?`<div data-opt="1"><h3>📝 Words to practise at home</h3><table class="pr">${practise.map(r=>`<tr><td>${esc(r.word)}</td><td>${esc(r.meaning||'')}${r.sentence?` <span style="color:#46506B;font-style:italic">“${esc(r.sentence)}”</span>`:''}</td></tr>`).join('')}</table></div>`:''}
  <h3>🏠 How you can help at home</h3>
  <div class="help"><div>📱 Practise together for <b>10 minutes a day</b> on <b>${SITE}</b>${SCH?'/?s='+esc(SCH.slug):''}${ST.showCode&&k.code?`<br>Bee code: <span class="code">${esc(fmtCode(k.code))}</span>`:''}</div>
   <div>🗣️ Ask ${esc(k.first_name)} to <b>spell words out loud</b>, letter by letter, just like in the real Spelling Bee.</div>
-  <div>🎮 Try <b>Real Bee practice</b> and the <b>spelling games</b> — stars can be spent on their avatar!</div>
-  <div>🌟 Celebrate effort! Every word practised helps. ${WINS[k.id]?`${esc(k.first_name)} has won ${WINS[k.id]} race${WINS[k.id]>1?'s':''} 🏁`:''}</div></div>
- <div class="foot"><div>${ST.sig?`<div class="sig">${esc(ST.sig)}<div style="font-weight:600;color:#6B7280">${esc(ST.role)}</div></div>`:'<div class="sig">&nbsp;<div style="font-weight:600;color:#6B7280">Class Teacher</div></div>'}</div><div>Powered by ThinkNest</div></div>
+  <div data-opt="2">✍️ Ask ${esc(k.first_name)} to <b>say a sentence out loud</b> before writing it, then check capitals, full stops and spellings together.</div>
+  <div data-opt="2">🌟 Celebrate effort! Every word practised helps. ${WINS[k.id]?`${esc(k.first_name)} has won ${WINS[k.id]} race${WINS[k.id]>1?'s':''} 🏁`:''}</div></div>
+ <div class="foot">${sigs()}<div>Powered by ThinkNest</div></div>
  </div>`}
+function report(k){const d=deep(k);return page1(k,d)+page2(k,d,feedback(k,d))}
+
+/* ---------- saving feedback + AI ---------- */
+async function saveNote(id,patch,quiet){const cur=Object.assign({},NOTES[id]||{},patch);NOTES[id]=cur;
+ if(!NOTESOK){toast('To save feedback, run setup-sb-report-notes.sql in Supabase first',4200);return false}
+ const {error}=await sb.from('sb_report_notes').upsert({student_id:id,notes:cur,updated_at:new Date().toISOString()});
+ if(error){toast('Couldn’t save — please try again');return false}if(!quiet)toast('Saved ✓');return true}
+async function aiFor(k){const d=deep(k),a=d.a,p=a.p;
+ const body={grade:+k.grade,year_group:+k.grade+1,words_secure:a.sec.length,words_total:a.total,accuracy_percent:p.attempts?Math.round((p.correct||0)/p.attempts*100):null,
+  semi_finalist:SEMI.has(k.id),main_error_pattern:d.main?SX.TYPES[d.main].name:null,rule_to_learn:d.topRule?d.topRule.r.name:null,
+  tricky_words:d.tricky.slice(0,8).map(x=>({word:x.w,mistakes:x.n,child_wrote:x.typed.slice(0,2),secure_now:x.secure})),
+  words_not_secure:[...a.tri,...a.alm].slice(0,8).map(r=>r.word),
+  sentences:d.sents.slice(0,8).map(x=>({target_word:x.s.word,sentence:x.t,misspelt:x.bad.map(b=>b.w)})),
+  year_target:STRETCH[Math.max(0,Math.min(5,+k.grade||0))].name};
+ const {data,error}=await sb.functions.invoke('report-feedback',{body});
+ if(error||!data||data.error)throw new Error((data&&data.error)||(error&&error.message)||'AI error');
+ const nm=k.first_name||'Your child',fix=s=>String(s||'').replace(/\{NAME\}/g,nm).trim();
+ const fb={well:fix(data.well),ebi:fix(data.ebi),spell:(data.next_spelling||[]).map(fix).join('\n'),sent:(data.next_sentences||[]).map(fix).join('\n'),home:fix(data.home),src:'ai'};
+ return saveNote(k.id,fb,true)}
+
+/* ---------- page ---------- */
 function render(){const list=visible();const classes=[...new Set(KIDS.filter(k=>ST.grade==='all'||k.grade==ST.grade).map(k=>k.class_name).filter(Boolean))].sort();
- const chosen=KIDS.filter(k=>ST.sel.has(k.id));const prev=chosen[0]||list[0];
- $('#app').innerHTML=`<div class="layout"><div class="card">
+ const chosen=KIDS.filter(k=>ST.sel.has(k.id));const prev=KIDS.find(k=>k.id===ST.prev)||chosen[0]||list[0];
+ let fb=null;if(prev){fb=feedback(prev,deep(prev))}
+ const n=NOTES[prev&&prev.id]||{};const val=(f,au)=>esc(n[f]!=null&&String(n[f]).trim()!==''?n[f]:au);
+ const srcL={auto:'Automatic',edited:'Edited by you',ai:'✨ Written with AI'};
+ const ci=prev?chosen.findIndex(k=>k.id===prev.id):-1;
+ $('#app').innerHTML=`<div class="layout"><div>
+ <div class="card">
   <h3 style="font-size:19px">1. Choose children</h3>
   <div class="row" style="margin:8px 0"><select id="fg" style="flex:1"><option value="all">All grades</option>${[0,1,2,3,4,5].map(g=>`<option value="${g}" ${ST.grade==g?'selected':''}>${GL(g)}</option>`).join('')}</select><select id="fc" style="flex:1"><option value="all">All classes</option>${classes.map(c=>`<option ${ST.cls===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
   <div class="row" style="margin-bottom:8px"><button class="y sm" id="all">Tick all shown (${list.length})</button><button class="w sm" id="none">Clear</button></div>
-  <div class="kids">${list.map(k=>`<label class="${ST.sel.has(k.id)?'on':''}"><input type="checkbox" data-k="${k.id}" ${ST.sel.has(k.id)?'checked':''}>${av(PROG[k.id]?.avatar,26)}<span>${esc(k.first_name)} <span class="muted small">${esc(k.class_name||GL(k.grade))}</span></span></label>`).join('')||'<p class="muted small">No children here yet.</p>'}</div>
+  <div class="kids">${list.map(k=>`<label class="${ST.sel.has(k.id)?'on':''} ${prev&&prev.id===k.id?'pv':''}"><input type="checkbox" data-k="${k.id}" ${ST.sel.has(k.id)?'checked':''}>${av(PROG[k.id]?.avatar,26)}<span style="flex:1">${esc(k.first_name)} <span class="muted small">${esc(k.class_name||GL(k.grade))}</span></span><button class="w sm" data-pv="${k.id}" title="Preview">👁</button></label>`).join('')||'<p class="muted small">No children here yet.</p>'}</div>
   <h3 style="font-size:19px;margin-top:16px">2. Details</h3>
-  <label>Message to parents (optional, same for everyone)</label><textarea id="msg" rows="4" placeholder="e.g. Thank you for supporting your child’s spelling at home!">${esc(ST.msg)}</textarea>
+  <label>Message to parents (optional, same for everyone)</label><textarea id="msg" rows="3" placeholder="e.g. Thank you for supporting your child’s spelling at home!">${esc(ST.msg)}</textarea>
   <label>Date</label><input id="date" value="${esc(ST.date)}">
   <div class="row"><div style="flex:1"><label>Signed by</label><input id="sig" value="${esc(ST.sig)}" placeholder="Name"></div><div style="flex:1"><label>Role</label><input id="role" value="${esc(ST.role)}"></div></div>
+  <div class="row"><div style="flex:1"><label>Second signature</label><input id="sig2" value="${esc(ST.sig2)}" placeholder="Name (leave empty for none)"></div><div style="flex:1"><label>Role</label><input id="role2" value="${esc(ST.role2)}" placeholder="Role"></div></div>
   <label style="display:flex;align-items:center;gap:8px;margin-top:12px"><input type="checkbox" id="showCode" style="width:auto" ${ST.showCode?'checked':''}> Show the child’s bee code (so parents can log in)</label>
   ${ST.logo?'<p class="small muted">Your school logo from Certificates is used.</p>':'<p class="small muted">Tip: add your school logo on the Certificates page and it appears here too.</p>'}
- </div><div><div class="card"><div class="row"><h3 style="font-size:19px">Preview</h3><span class="muted small">${prev?esc(prev.first_name)+"'s report":''}</span><div class="spacer"></div><button class="y" id="print" ${chosen.length?'':'disabled'}>🖨 Print ${chosen.length||''} report${chosen.length===1?'':'s'}</button></div>
+ </div>
+ ${prev?`<div class="card" style="margin-top:16px">
+  <div class="row"><h3 style="font-size:19px">3. Feedback for ${esc(prev.first_name)}</h3><span class="fbsrc">${srcL[fb.src]||'Automatic'}</span></div>
+  <p class="small muted" style="margin:6px 0 0">Filled in automatically from ${esc(prev.first_name)}’s sentences and spelling mistakes. Change anything you like — it saves when you click away. One next step per line.</p>
+  ${NOTESOK?'':'<p class="small" style="background:#FFF3C4;border-radius:8px;padding:8px;margin:8px 0 0">To save edits and AI feedback, run <b>setup-sb-report-notes.sql</b> in Supabase once.</p>'}
+  <div class="row" style="margin-top:10px"><button class="ai sm" id="ai1">✨ Write with AI</button><button class="ai sm" id="aiall" ${chosen.length?'':'disabled'}>✨ AI for all ticked (${chosen.length})</button><button class="w sm" id="reset">↺ Automatic</button></div>
+  <label>🌟 What went well</label><textarea data-f="well" rows="3">${val('well',strip(fb.auto.well))}</textarea>
+  <label>🚀 Even better if…</label><textarea data-f="ebi" rows="2">${val('ebi',strip(fb.auto.ebi))}</textarea>
+  <label>🔤 Next steps: spelling</label><textarea data-f="spell" rows="4">${val('spell',fb.auto.spell.map(strip).join('\n'))}</textarea>
+  <label>✍️ Next steps: sentences</label><textarea data-f="sent" rows="3">${val('sent',fb.auto.sent.map(strip).join('\n'))}</textarea>
+  <label>🏡 At home</label><textarea data-f="home" rows="2">${val('home',strip(fb.auto.home))}</textarea>
+  <label>🗒️ Teacher’s comment (optional)</label><textarea data-f="comment" rows="3" placeholder="A personal comment for ${esc(prev.first_name)}’s family">${esc(n.comment||'')}</textarea>
+ </div>`:''}
+ </div><div><div class="card"><div class="row"><h3 style="font-size:19px">Preview</h3><span class="muted small">${prev?esc(prev.first_name)+"'s report · 2 pages":''}</span>${chosen.length>1&&ci>=0?`<button class="w sm" id="pvp">◀</button><span class="small muted">${ci+1} of ${chosen.length}</span><button class="w sm" id="pvn">▶</button>`:''}<div class="spacer"></div><button class="y" id="print" ${chosen.length?'':'disabled'}>🖨 Print ${chosen.length||''} report${chosen.length===1?'':'s'}</button></div>
   <div class="preview" style="margin-top:12px">${prev?`<div class="scale" id="sc">${report(prev)}</div>`:'<p class="muted">No children yet.</p>'}</div>
-  <p class="small muted">Prints on A4, one page per child. Turn off <b>Headers and footers</b> in the print window if they appear.</p></div></div></div>`;
- fit();bind()}
-function fit(){const sc=$('#sc');if(!sc)return;const w=sc.parentElement.clientWidth-32;const k=Math.min(1,w/(210*3.78));sc.style.transform=`scale(${k})`;sc.parentElement.style.height=(297*3.78*k+32)+'px'}
+  <p class="small muted">Prints on A4, two pages per child — print double-sided for one sheet each. Turn off <b>Headers and footers</b> in the print window if they appear.</p></div></div></div>`;
+ fitPages($('#sc'));fit();bind(prev,chosen)}
+function fitPages(root){if(!root)return;root.querySelectorAll('.rep').forEach(rep=>{for(let o=1;o<=4&&rep.scrollHeight>rep.clientHeight+1;o++)rep.querySelectorAll(`[data-opt="${o}"]`).forEach(e=>e.remove())})}
+function fit(){const sc=$('#sc');if(!sc)return;const w=sc.parentElement.clientWidth-32;const k=Math.min(1,w/(210*3.78));sc.style.transform=`scale(${k})`;sc.parentElement.style.height=((297*2+6)*3.78*k+32)+'px'}
 addEventListener('resize',fit);
-function bind(){$('#fg').onchange=e=>{ST.grade=e.target.value;ST.cls='all';render()};$('#fc').onchange=e=>{ST.cls=e.target.value;render()};
+function bind(prev,chosen){$('#fg').onchange=e=>{ST.grade=e.target.value;ST.cls='all';render()};$('#fc').onchange=e=>{ST.cls=e.target.value;render()};
  $('#all').onclick=()=>{visible().forEach(k=>ST.sel.add(k.id));render()};$('#none').onclick=()=>{ST.sel.clear();render()};
- document.querySelectorAll('[data-k]').forEach(c=>c.onchange=()=>{c.checked?ST.sel.add(c.dataset.k):ST.sel.delete(c.dataset.k);render()});
- ['msg','date','sig','role'].forEach(id=>{const i=$('#'+id);i.onchange=()=>{ST[id]=i.value;keep();render()}});
+ document.querySelectorAll('[data-k]').forEach(c=>c.onchange=()=>{if(c.checked){ST.sel.add(c.dataset.k);ST.prev=c.dataset.k}else ST.sel.delete(c.dataset.k);render()});
+ document.querySelectorAll('[data-pv]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();ST.prev=b.dataset.pv;render()});
+ ['msg','date','sig','role','sig2','role2'].forEach(id=>{const i=$('#'+id);i.onchange=()=>{ST[id]=i.value;keep();render()}});
  $('#showCode').onchange=e=>{ST.showCode=e.target.checked;keep();render()};
- $('#print').onclick=()=>{const kids=KIDS.filter(k=>ST.sel.has(k.id));$('#printarea').innerHTML=kids.map(report).join('');setTimeout(()=>window.print(),300)}}
+ const ci=prev?chosen.findIndex(k=>k.id===prev.id):-1;
+ if($('#pvp'))$('#pvp').onclick=()=>{ST.prev=chosen[(ci-1+chosen.length)%chosen.length].id;render()};
+ if($('#pvn'))$('#pvn').onclick=()=>{ST.prev=chosen[(ci+1)%chosen.length].id;render()};
+ if(prev){
+  document.querySelectorAll('[data-f]').forEach(t=>t.onchange=async()=>{const f=t.dataset.f;const patch={[f]:t.value};if(f!=='comment')patch.src='edited';await saveNote(prev.id,patch);render()});
+  $('#reset').onclick=async()=>{const c=(NOTES[prev.id]||{}).comment||'';await saveNote(prev.id,{well:'',ebi:'',spell:'',sent:'',home:'',src:'auto',comment:c});render()};
+  const aiErr=e=>toast(/not found|404|Failed to send|FunctionsFetchError|FunctionsHttpError|non-2xx/i.test(String(e&&e.message))?'AI isn’t switched on yet — the report-feedback function needs to be set up in Supabase':'AI couldn’t write feedback: '+String(e&&e.message||e).slice(0,90),5000);
+  $('#ai1').onclick=async()=>{const b=$('#ai1');b.disabled=true;b.textContent='✨ Writing…';try{await aiFor(prev);toast('AI feedback ready ✓ — please check it before printing',3800)}catch(e){aiErr(e)}render()};
+  $('#aiall').onclick=async()=>{const b=$('#aiall');b.disabled=true;let done=0,fail=0;for(const k of chosen){b.textContent=`✨ ${done+1} of ${chosen.length}…`;try{await aiFor(k);done++}catch(e){fail++;if(fail===1)aiErr(e);if(done===0&&fail>=2)break}}
+   toast(`AI feedback written for ${done} child${done===1?'':'ren'}${fail?` · ${fail} didn’t work`:''}. Please check before printing.`,4500);render()}}
+ $('#print').onclick=()=>{const kids=KIDS.filter(k=>ST.sel.has(k.id));const m=$('#measure');m.innerHTML=kids.map(report).join('');fitPages(m);$('#printarea').innerHTML=m.innerHTML;m.innerHTML='';setTimeout(()=>window.print(),300)}}
 start();
 })();
 </script>
