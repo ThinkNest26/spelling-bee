@@ -436,6 +436,18 @@ body.easyread .panel,body.easyread .act,body.easyread .sxfam{background:#FFFDF6}
 .bblv{font-family:Fredoka;font-size:22px;min-width:150px}
 .bbadj{background:#FFE1F0;border-bottom:3px solid #E5489B}.bbjoin{background:#E0ECFF;border-bottom:3px solid #3D7DD8}.bbwhere{background:#E3F6EA;border-bottom:3px solid #1E9E5A}
 .bbhow{background:#FFF0D6;border-bottom:3px solid #E58A00}.bbspell{background:#FFF3C4;border-bottom:3px solid #F5B700}.bbfront{background:#EDE7FB;border-bottom:3px solid #7C5CE0}.bbrel{background:#E0F7F7;border-bottom:3px solid #11999E}
+#newsx{position:fixed;inset:0;z-index:9990;background:rgba(15,25,55,.72);display:flex;align-items:center;justify-content:center;padding:16px;animation:nxin .3s}
+@keyframes nxin{from{opacity:0}}
+.nxcard{background:#fff;border-radius:30px;border:5px solid var(--honey);max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:22px 22px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:hbpop .45s}
+.nxtop{display:inline-block;background:var(--aa2);color:#fff;font-family:Fredoka;letter-spacing:3px;font-size:15px;padding:4px 14px;border-radius:99px;margin-bottom:8px}
+.nxcard h2{font-size:clamp(26px,5vw,34px);color:var(--aa)}
+.nxsub{margin:8px 0;font-size:17px}
+.nxlist{display:grid;gap:8px;margin:10px 0;text-align:left}
+.nxg{display:flex;gap:12px;align-items:center;background:var(--honeyL);border-radius:16px;padding:10px 12px}.nxg b{font-size:34px}
+.nxg span{display:block;font-family:Fredoka;font-size:19px;color:var(--ink)}.nxg small{font-size:14.5px;color:var(--ink2);font-weight:700}
+.nxtick{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0 10px;font-size:19px;font-weight:800;color:var(--ink);cursor:pointer}
+.nxtick input{width:26px;height:26px;accent-color:#1E9E5A}
+.nxcard .row button{margin:4px}
 </style>
 </head>
 <body>
@@ -1318,6 +1330,7 @@ function render(){
  after();if(V.screen==='ghive')hiveAfter();if(V.screen==='grace')raceAfter();
  try{actAfterRender()}catch(e){}
  try{tickerSync()}catch(e){}
+ try{newsPop()}catch(e){}
 }
 /* ---------- schools: product page + each school's page ---------- */
 let SCH=null,PLANLIST=null;
@@ -1999,6 +2012,29 @@ function brillView(){const h='✨ Boring to Brilliant';
   <div class="row" style="margin-top:12px"><button class="w" data-bb="more">${r.okMust?'⬆ Upgrade it more':'🔧 Fix my sentence'}</button><button class="y" data-bb="next">${G.i+1>=BB_ROUNDS?'See my score 🏁':'Next sentence →'}</button></div>`}
  return gHead(h)+bar+`<div class="panel bbpanel">${body}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bb]');if(!b||!G||G.kind!=='gbrill')return;const a=b.dataset.bb;if(a==='check')bbCheck();if(a==='more')bbMore();if(a==='next')bbNext()});
+
+/* ---------- 📣 "New games" announcement: shows once per child until they press "I've read it" ---------- */
+const NEWS_ID='games-dec26';
+function newsKey(){return 'sb-news-'+NEWS_ID+'-'+(ME?ME.code:'')}
+let NEWS_WAIT=false;
+function newsPop(){if(!ME||V.screen!=='team'||document.getElementById('newsx'))return;if(document.getElementById('champ')){if(!NEWS_WAIT){NEWS_WAIT=true;setTimeout(()=>{NEWS_WAIT=false;newsPop()},1500)}return}
+ try{if(localStorage.getItem(newsKey())==='1')return}catch(e){return}
+ setTimeout(()=>{if(!ME||V.screen!=='team'||document.getElementById('champ')||document.getElementById('newsx'))return;
+  const N=[['🔍','Spelling Detective','Find the word that is spelt wrong, then fix it!'],['🧩','Honeycomb Builder','Build words from honeycomb pieces. Watch out for look-alikes!'],['🎰','Silly Sentence Machine','Spin a word, a character and a place, then write a silly sentence!'],['✨','Boring to Brilliant','Turn a boring sentence into a brilliant one!']];
+  const o=document.createElement('div');o.id='newsx';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+  o.innerHTML=`<div class="nxcard"><div class="nxtop">📣 NEWS</div><h2 class="f">4 NEW games, ${esc(ME.first_name)}! 🎉</h2>
+   <p class="nxsub">Find them in <b>🎮 Spelling games</b>.</p>
+   <div class="nxlist">${N.map(x=>`<div class="nxg"><b>${x[0]}</b><div><span>${x[1]}</span><small>${x[2]}</small></div></div>`).join('')}</div>
+   <p class="nxsub">Two of them are about <b>writing sentences</b>. Your best sentences are saved in 📒 My sentences!</p>
+   <div class="row" style="justify-content:center;margin-top:6px"><button class="w" id="nxread">🔊 Read it to me</button></div>
+   <label class="nxtick"><input type="checkbox" id="nxok"> I have read the news</label>
+   <div class="row" style="justify-content:center"><button class="y" id="nxgo" disabled>✅ Got it!</button><button class="g" id="nxplay" disabled>🎮 Try the new games</button></div></div>`;
+  document.body.appendChild(o);
+  const ok=o.querySelector('#nxok'),go=o.querySelector('#nxgo'),pl=o.querySelector('#nxplay');
+  ok.onchange=()=>{go.disabled=pl.disabled=!ok.checked;if(ok.checked)happySound(false)};
+  o.querySelector('#nxread').onclick=()=>{try{say(`Big news, ${ME.first_name}! There are 4 new games. Spelling Detective: find the word that is spelt wrong, then fix it. Honeycomb Builder: build words from honeycomb pieces. Silly Sentence Machine: spin a word, a character and a place, then write a silly sentence. And Boring to Brilliant: turn a boring sentence into a brilliant one. Tick the box to say you have read the news.`)}catch(e){}};
+  const done=toGames=>{try{localStorage.setItem(newsKey(),'1')}catch(e){}try{speechSynthesis.cancel()}catch(e){}o.remove();burst();if(toGames){V.screen='games';render();window.scrollTo(0,0)}};
+  go.onclick=()=>done(false);pl.onclick=()=>done(true)},700)}
 
 
 /* 6. Race a friend (online, with a race code) */
