@@ -404,6 +404,38 @@ body.easyread .panel,body.easyread .act,body.easyread .sxfam{background:#FFFDF6}
 .hbtile.used{visibility:hidden}
 .hbtile.bad{background:#F3D4D4;color:#B42318;opacity:.6;text-decoration:line-through}
 .hbscore{display:inline-block;background:var(--honeyL);border:3px solid var(--honey);font-family:Fredoka;font-size:30px;padding:6px 22px;border-radius:99px;margin:6px 0}
+/* sentence games */
+.ssmachine{background:linear-gradient(180deg,#2B1B5E,#1B3A6B);color:#fff;border:5px solid var(--honey);box-shadow:0 0 0 6px #FFF3C4 inset;transition:box-shadow .3s}
+.ssmachine .dask,.ssmachine .muted{color:#E9E3FF}.ssmachine .small{color:#CFC6F5}
+.ssmachine.jackpot{animation:jack .25s 6 alternate}@keyframes jack{to{box-shadow:0 0 40px 12px #FFD54A,0 0 0 6px #FFF3C4 inset}}
+.sstop{font-family:Fredoka;letter-spacing:3px;color:var(--honey2);font-size:18px;margin-bottom:10px}
+.ssreels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.ssreel{background:#fff;color:var(--ink);border-radius:18px;height:clamp(96px,18vw,130px);display:flex;flex-direction:column;align-items:center;justify-content:center;border:4px solid #FFD54A;overflow:hidden;position:relative;padding:6px}
+.ssreel span{font-family:Fredoka;font-size:clamp(18px,3.6vw,28px);line-height:1.1}.ssreel small{font-weight:800;color:#8A7FB5;font-size:13px;text-transform:uppercase;letter-spacing:1px;margin-top:4px}
+.ssreel.w{background:#FFF3C4}.ssreel.w span{font-size:clamp(22px,4.4vw,34px);color:var(--aa)}
+.ssreel.hid{cursor:pointer;background:#E9E3FF}.ssreel.hid span{font-size:40px}
+.ssreel.spin .ssstrip{font-size:40px;line-height:1.3;animation:sstrip .18s linear infinite}@keyframes sstrip{from{transform:translateY(-40%)}to{transform:translateY(0)}}
+.sslever{font-size:26px;padding:16px 34px;animation:lev 1.2s ease-in-out infinite}@keyframes lev{50%{transform:scale(1.06)}}
+.ssmachine .sxta{color:var(--ink)}
+.sssent{background:#fff;color:var(--ink);border-radius:18px;padding:14px 16px;font-family:Fredoka;font-size:clamp(20px,3.6vw,26px);line-height:1.5;text-align:left;margin:4px 0 12px}
+.ssbulbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
+.ssbulb{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.18);border-radius:16px;padding:8px 6px;opacity:.25;transform:scale(.85);transition:all .3s}
+.ssbulb b{display:block;font-size:30px}.ssbulb span{font-size:13px;font-weight:800}
+.ssbulb.go{opacity:1;transform:scale(1)}.ssbulb.on.go{background:#FFD54A;color:var(--ink);border-color:#fff;box-shadow:0 0 18px #FFD54A}
+.ssbulb.off.go{opacity:.6}
+.sstips{text-align:left;max-width:560px;margin:8px auto;font-size:17px;line-height:1.5}
+.bbpanel{background:linear-gradient(180deg,#F4EEFF,#fff 60%)}
+.bbboring{display:inline-block;background:#ECECEC;color:#666;font-family:Fredoka;font-size:clamp(22px,4vw,30px);padding:10px 20px;border-radius:16px;margin-bottom:6px}
+.bbboring.small{font-size:18px;padding:6px 14px}
+.bbtools{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0}
+.bbtool{background:#fff;border:2px dashed #C9BFEA;border-radius:14px;padding:6px 10px;display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px;color:#6B5FA0}
+.bbtool b{font-size:20px}.bbtool.on{background:#7C5CE0;border:2px solid #7C5CE0;color:#fff;animation:hbpop .4s}
+.bbchips{margin:8px 0 2px;font-weight:800;color:var(--ink2)}.bbchip{font-size:16px;padding:6px 12px;margin:3px;border-radius:12px}
+.bbmeter{display:flex;align-items:center;gap:12px;max-width:620px;margin:8px auto}
+.bbm{flex:1;height:22px;background:#EDE7FB;border-radius:99px;overflow:hidden}.bbm i{display:block;height:100%;background:linear-gradient(90deg,#FFD54A,#FF7AD9,#7C5CE0);border-radius:99px;transition:width 1s ease-out}
+.bblv{font-family:Fredoka;font-size:22px;min-width:150px}
+.bbadj{background:#FFE1F0;border-bottom:3px solid #E5489B}.bbjoin{background:#E0ECFF;border-bottom:3px solid #3D7DD8}.bbwhere{background:#E3F6EA;border-bottom:3px solid #1E9E5A}
+.bbhow{background:#FFF0D6;border-bottom:3px solid #E58A00}.bbspell{background:#FFF3C4;border-bottom:3px solid #F5B700}.bbfront{background:#EDE7FB;border-bottom:3px solid #7C5CE0}.bbrel{background:#E0F7F7;border-bottom:3px solid #11999E}
 </style>
 </head>
 <body>
@@ -1282,7 +1314,7 @@ function render(){
  const a=$('#app');
  if(V.screen==='home')a.innerHTML=home();
  else if(!ME){V={screen:'home',team:null};a.innerHTML=home()}
- else a.innerHTML=top()+`<main>${({team:teamView,learn:learnView,lcwc:lcwcView,test:testView,miss:missView,done:doneView,gap:gapView,games:gamesView,avatar:avatarView,realbee:rbView,wod:wodView,gballoon:balloonView,gdetect:detView,gbuild:buildView,gfriend:friendView,ghive:hiveView,gcatch:catchView,ggarden:gardenView,grace:raceView,gl:glView,xdrill:xDrillView,xrules:xRulesView,xsent:xSentView,xweekly:xWeeklyView,xfamily:xFamilyView,xhtest:xHomeTestView,xsemi:xSemiView,lboard:lbGradeView})[V.screen]()}</main>`;
+ else a.innerHTML=top()+`<main>${({team:teamView,learn:learnView,lcwc:lcwcView,test:testView,miss:missView,done:doneView,gap:gapView,games:gamesView,avatar:avatarView,realbee:rbView,wod:wodView,gballoon:balloonView,gdetect:detView,gbuild:buildView,gsilly:sillyView,gbrill:brillView,gfriend:friendView,ghive:hiveView,gcatch:catchView,ggarden:gardenView,grace:raceView,gl:glView,xdrill:xDrillView,xrules:xRulesView,xsent:xSentView,xweekly:xWeeklyView,xfamily:xFamilyView,xhtest:xHomeTestView,xsemi:xSemiView,lboard:lbGradeView})[V.screen]()}</main>`;
  after();if(V.screen==='ghive')hiveAfter();if(V.screen==='grace')raceAfter();
  try{actAfterRender()}catch(e){}
  try{tickerSync()}catch(e){}
@@ -1443,7 +1475,7 @@ function teamView(){
  <div class="acts">
   <div class="act" data-go="test"><div class="e">🎧</div><h3>Spelling test</h3><p>Listen to 10 words and spell them.</p></div>
   ${ME&&ME.school&&ME.school.premium===false?'':`<div class="act realbee" data-go="realbee"><div class="e">🏆</div><h3>Real Bee practice</h3><p>Practise like the real competition: ask for the meaning and beat the timer!</p></div>`}
-  <div class="act games" data-go="games"><div class="e">🎮</div><h3>Spelling games</h3><p>8 games, including NEW 🔍 Spelling Detective and 🧩 Honeycomb Builder!</p></div>
+  <div class="act games" data-go="games"><div class="e">🎮</div><h3>Spelling games</h3><p>10 games, including NEW 🔍 Spelling Detective, 🧩 Honeycomb Builder, 🎰 Silly Sentence Machine and ✨ Boring to Brilliant!</p></div>
   <div class="act shop" data-go="avatar"><div class="avact">${avatarSVG(prog(t.id).avatar,72)}</div><h3>My avatar & Bee Shop</h3><p>Spend your stars on clothes, hats, pets and more!</p></div>
   <div class="act" data-go="learn"><div class="e">📖</div><h3>My word list</h3><p>See all my words and tap to hear them.</p></div>
   <div class="act" data-go="lcwc"><div class="e">👀</div><h3>Look, Cover, Write</h3><p>Look at the word, cover it, write it, check it!</p></div>
@@ -1573,7 +1605,9 @@ const GAMES=[
  {id:'gfriend',e:'🌐',name:'Race a friend',p:'Get a race code and race your friends on their own devices!'},
  {id:'gballoon',e:'🎈',name:'Balloon Rescue',p:'Guess the letters to keep the bee flying! Wrong letters pop a balloon.'},
  {id:'gdetect',e:'🔍',name:'Spelling Detective',p:'One word in each sentence is spelt wrong. Find it and fix it to solve the case!',isNew:1},
- {id:'gbuild',e:'🧩',name:'Honeycomb Builder',p:'Build each word from honeycomb pieces, but watch out for sneaky look-alikes!',isNew:1}];
+ {id:'gbuild',e:'🧩',name:'Honeycomb Builder',p:'Build each word from honeycomb pieces, but watch out for sneaky look-alikes!',isNew:1},
+ {id:'gsilly',e:'🎰',name:'Silly Sentence Machine',p:'Spin a word, a character and a place, then write one silly sentence with all three!',isNew:1},
+ {id:'gbrill',e:'✨',name:'Boring to Brilliant',p:'Turn a boring sentence into a brilliant one with your writing tools!',isNew:1}];
 const FLOWERS=['🌻','🌷','🌹','🌺','🌸','🌼','💐','🪻'];
 function gWins(){const p=prog(V.team);p.gw=p.gw||{};return p.gw}
 function gWin(id){const w=gWins();w[id]=(w[id]||0)+1;savePR()}
@@ -1591,7 +1625,7 @@ function gAsk(){const w=G.list[G.i];
  ${G.fb==='bad'?`<div class="fb bad">${pick(TRY)} It’s spelt <u>${esc(w)}</u></div><div class="row" style="margin-top:12px"><button class="w" data-say="${esc(w)}">🔊 Hear it</button><button class="y" data-g="next">Keep going →</button></div>`
  :G.fb==='ok'?`<div class="fb ok">${pick(PRAISE)} ⭐</div>`
  :`${kb()}<div class="row" style="margin-top:14px"><button class="y" data-g="check">Check ✔</button></div>`}`}
-function gStart(id){if(id==='gdetect'){detStart();return}if(id==='gbuild'){hbStart();return}if(id==='gfriend'){fStopPoll();LB={team:null,rows:null,busy:false};V.screen=id;G={kind:id,stage:'menu',err:'',join:''};render();window.scrollTo(0,0);return}
+function gStart(id){if(id==='gdetect'){detStart();return}if(id==='gbuild'){hbStart();return}if(id==='gsilly'){ssStart();return}if(id==='gbrill'){bbStart();return}if(id==='gfriend'){fStopPoll();LB={team:null,rows:null,busy:false};V.screen=id;G={kind:id,stage:'menu',err:'',join:''};render();window.scrollTo(0,0);return}
  V.screen=id;G={kind:id,i:0,val:'',fb:null,score:0,wrong:0,done:false};
  if(id==='ghive'){G.list=gWords(10);G.goal=G.list.length;G.pos=0;G.shown=0;G.tries=0}
  if(id==='ggarden'){G.list=gWords(10);G.grown=null}
@@ -1679,7 +1713,7 @@ function catchGot(c){const w=G.list[G.i];const need=w[G.got.length].toLowerCase(
 function catchMove(dx){if(!G||G.kind!=='gcatch')return;G.lane=Math.max(0,Math.min(3,G.lane+dx));const j=$('#jar');if(j)j.style.left=(G.lane*25+12.5)+'%'}
 
 /* shared check / next */
-function gCheck(){if(G&&G.kind==='gfriend'){fCheck();return}if(G&&G.kind==='gdetect'){detCheck();return}if(G&&G.kind==='gbuild')return;const v=readAns();if(!v||G.fb)return;const w=G.list[G.i];const ok=same(v,w);G.val=v;award(V.team,w,ok);
+function gCheck(){if(G&&G.kind==='gfriend'){fCheck();return}if(G&&G.kind==='gdetect'){detCheck();return}if(G&&G.kind==='gsilly'){ssCheck();return}if(G&&G.kind==='gbrill'){bbCheck();return}if(G&&G.kind==='gbuild')return;const v=readAns();if(!v||G.fb)return;const w=G.list[G.i];const ok=same(v,w);G.val=v;award(V.team,w,ok);
  if(ok){G.score++;G.fb='ok';if(G.kind==='ghive')G.pos++;if(G.kind==='grace')G.pos++;if(G.kind==='ggarden')G.grown=w;render();gGood();
   if((G.kind==='ghive'&&G.pos>=G.goal)){gAfterTalk(()=>{G.done=true;render();window.scrollTo(0,0);gWin('ghive');gBig()});return}
   if(G.kind==='grace'&&G.pos>=G.goal){gAfterTalk(()=>raceEnd(true));return}
@@ -1841,6 +1875,130 @@ function buildView(){const h='🧩 Honeycomb Builder';
   :G.fb?`<div class="fb bad">${G.fb==='time'?'The nectar ran out!':'Out of hearts!'} The word is <u>${esc(w)}</u></div><div class="row" style="margin-top:12px"><button class="w" data-say="${esc(w)}">🔊 Hear it</button>${G.hearts>0?'<button class="y" data-hbn="1">Keep going →</button>':''}</div>`
   :`<p class="muted" id="hbnote" style="margin:6px 0 4px">Tap the pieces in order. ${G.lv.n>1?`<b>${G.lv.n}</b> pieces are look-alikes!`:'<b>One</b> piece is a look-alike!'}</p><div class="hbtiles">${tiles}</div>`}</div>`}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-hb]');if(t){hbTap(+t.dataset.hb);return}if(e.target.closest('[data-hbn]'))hbNext()});
+
+/* ================= SENTENCE GAMES: 🎰 Silly Sentence Machine + ✨ Boring to Brilliant ================= */
+const SG_JOIN=['and','but','or','so','because','when','if','although','though','while','after','before','until','since','unless','as','whereas'];
+function sgWords(t){return (t.match(/[A-Za-z][A-Za-z'’]*/g)||[])}
+function sgLev(a,b){a=a.toLowerCase();b=b.toLowerCase();const m=[];for(let i=0;i<=a.length;i++){m[i]=[i];for(let j=1;j<=b.length;j++)m[i][j]=i?Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1)):j}return m[a.length][b.length]}
+function sgHas(t,w){return new RegExp('\\b'+reEsc(w)+'(s|es|ed|d|ing|er|est|ly)?\\b','i').test(t)}
+function sgBasic(t){const extra=Object.values(WORDS).flat();let bad=[];try{if(SX&&SX.checkText)bad=SX.checkText(t,extra).filter(x=>!x.ok)}catch(e){}
+ return {cap:/^["'“‘(]*[A-Z]/.test(t)&&!/(^|\s)i(\s|'|’|$)/.test(t),end:/[.!?]["'”’)]*$/.test(t),bad,join:sgWords(t).some(x=>SG_JOIN.includes(x.toLowerCase()))}}
+function sgLoad(kind,go){V.screen=kind;G={kind,loading:true,done:false};render();window.scrollTo(0,0);let went=false;const f=()=>{if(went||!G||G.kind!==kind)return;went=true;go()};
+ try{if(SX&&SX.loadDict){SX.loadDict().then(f,f);setTimeout(f,3000)}else f()}catch(e){f()}}
+function sgSave(w,t){if(!ME||!w)return;XS.sent=[{w,t,at:new Date().toISOString()},...(XS.sent||[])];
+ xRun('sb_sentence_save',{p_code:ME.code,p_word:w,p_text:t}).then(r=>{if(r&&r.give){const p=prog(ME.team);p.stars=(p.stars||0)+r.give;savePR();const s=document.querySelector('.top .stars:not(.flamechip)');if(s)s.textContent='⭐ '+totalStars();note(`✍️ Sentence saved! +${r.give} ⭐`)}})}
+function sgMark(t,marks){/* marks: [{at,end,c}] */const m=marks.slice().sort((a,b)=>a.at-b.at);let out='',at=0;m.forEach(x=>{if(x.at<at)return;out+=esc(t.slice(at,x.at))+`<span class="${x.c}">${esc(t.slice(x.at,x.end))}</span>`;at=x.end});return out+esc(t.slice(at))}
+function sgFind(t,re){const m=[];let r;const g=new RegExp(re.source,'gi');while((r=g.exec(t))){m.push({at:r.index,end:r.index+r[0].length});if(!r[0].length)g.lastIndex++}return m}
+
+/* 8. 🎰 Silly Sentence Machine — spin a word, a character and a place, then write one sentence with all three */
+const SS_WHO=[['a dragon','dragon'],['a robot','robot'],['a penguin','penguin'],['a pirate','pirate'],['a tiny bee','bee'],['a giant','giant'],['an astronaut','astronaut'],['a wizard','wizard'],['a camel','camel'],['a dinosaur','dinosaur'],['a superhero','superhero'],['a cheeky monkey','monkey'],['a lion','lion'],['an alien','alien'],['a ninja cat','cat'],['a grumpy owl','owl']];
+const SS_WHERE=[['the library','library'],['the beach','beach'],['the desert','desert'],['a castle','castle'],['space','space'],['the jungle','jungle'],['the classroom','classroom'],['a bakery','bakery'],['the zoo','zoo'],['a pirate ship','ship'],['the moon','moon'],['a swimming pool','pool'],['the park','park'],['a supermarket','supermarket'],['under the sea','sea'],['a football pitch','pitch']];
+const SS_ROUNDS=5;
+function ssStart(){sgLoad('gsilly',()=>{const ws=gWords(SS_ROUNDS*2);G={kind:'gsilly',list:ws,i:0,stage:'pull',score:0,jack:0,done:false,best0:gBestGet('gsilly')};render()})}
+function ssPull(){if(!G||G.stage!=='pull')return;const w=G.list[G.i%G.list.length];const who=pick(SS_WHO),where=pick(SS_WHERE);
+ Object.assign(G,{w,who,where,stage:'spin',val:'',res:null,fixes:0,awarded:false,hidden:false});render();happySound(false);
+ setTimeout(()=>{if(!G||G.kind!=='gsilly')return;G.stage='write';render();setTimeout(()=>sayWord(w),250);
+  G.hideT=setTimeout(()=>{if(G&&G.kind==='gsilly'&&G.stage==='write'&&!G.hidden){G.hidden=true;ssHideReel()}},T(V.team).kb?9000:6000)},1500)}
+function ssHideReel(){const r=$('#ssword');if(r){r.classList.add('hid');r.innerHTML='<span>🔊</span><small>tap to hear</small>'}}
+function ssCheck(){if(!G||G.kind!=='gsilly'||G.stage!=='write')return;const t=readAns().replace(/\s+/g,' ').trim();if(!t)return;G.val=t;
+ if(!G.hidden){G.hidden=true}
+ const b=sgBasic(t),w=G.w;const word=sgHas(t,w),who=new RegExp('\\b'+G.who[1]+'s?\\b','i').test(t),where=new RegExp('\\b'+G.where[1]+'s?\\b','i').test(t);
+ const res=[['🐝','Spelling word',word,`Use “${esc(w)}”, spelt correctly`],['🎭','Character',who,`Put ${esc(G.who[0])} in your sentence`],['📍','Place',where,`Set it in ${esc(G.where[0])}`],
+  ['🔠','Capital letter',b.cap,'Start with a capital letter (and write “I” as a capital)'],['⏹','Full stop, ? or !',b.end,'End with . ? or !'],['🔗','Joining word',b.join,'Join ideas with “and”, “because”, “when”…'],['✅','Spelling check',!b.bad.length,'Check the words underlined in red']];
+ if(!G.awarded){G.awarded=true;if(!word){const near=sgWords(t).map(x=>[x,sgLev(x,w)]).sort((a,c)=>a[1]-c[1])[0];if(near&&near[1]<=Math.max(2,Math.floor(w.length/3)))gLog(w,near[0]);else gLog(w,'')}award(V.team,w,word)}
+ G.res=res;G.bad=b.bad;G.lit=res.filter(r=>r[2]).length;G.stage='result';render();
+ setTimeout(()=>{document.querySelectorAll('.ssbulb').forEach((x,i)=>setTimeout(()=>x.classList.add('go'),i*170))},50);
+ if(G.lit===7){setTimeout(()=>{gBig();const m=document.querySelector('.ssmachine');if(m)m.classList.add('jackpot')},1300)}else{const l=G.lit;setTimeout(()=>{l>=5?happySound(false):gentleSound()},1300)}}
+function ssFix(){G.stage='write';G.fixes++;render();setTimeout(()=>{const a=$('#ans');if(a){a.focus();a.setSelectionRange(a.value.length,a.value.length)}},60)}
+function ssNext(){const lit=G.lit||0;G.score+=lit;if(lit===7)G.jack++;if(G.res&&G.res[0][2])sgSave(G.w,G.val);
+ G.i++;if(G.i>=SS_ROUNDS){G.done=true;G.newBest=gBest('gsilly',G.score)&&G.score>0;render();window.scrollTo(0,0);if(G.score>=SS_ROUNDS*5){gWin('gsilly');gBig()}else setTimeout(()=>playClip(pick(ENCOURAGE)),300);return}
+ G.stage='pull';render()}
+function sillyView(){const h='🎰 Silly Sentence Machine';
+ if(G.loading)return gHead(h)+`<div class="panel gend"><div style="font-size:70px">🎰</div><h2 class="f">Warming up the machine…</h2></div>`;
+ if(G.done)return gHead(h)+`<div class="panel gend"><div style="font-size:80px">${G.jack?'🎰🎉':'✍️'}</div><h2 class="f" style="font-size:30px">You lit ${G.score} of ${SS_ROUNDS*7} lights!</h2>
+  <div class="hbscore">🎰 ${G.jack} jackpot${G.jack===1?'':'s'}</div><p style="font-size:18px">${G.newBest?'🎉 New best score!':'Best score: '+Math.max(G.score,G.best0)+' lights'}</p><p class="muted">Your sentences are saved in 📒 My sentences.</p>
+  <div class="row" style="margin-top:14px"><button class="y" data-g="gsilly">Play again 🔁</button><button class="w" data-g="menu">More games</button></div></div>`;
+ const bar=`<div class="dbar"><span>Spin ${Math.min(G.i+1,SS_ROUNDS)} of ${SS_ROUNDS}</span><span>💡 ${G.score}</span><span>🎰 ${G.jack}</span></div>`;
+ const spin=G.stage==='spin';
+ const reel=(cls,main,sub,id)=>`<div class="ssreel ${cls} ${spin?'spin':''}" ${id?`id="${id}"`:''}>${spin?'<div class="ssstrip">🐝<br>🐉<br>🏰<br>🚀<br>🦁<br>🌴<br>🐝</div>':`<span>${main}</span><small>${sub}</small>`}</div>`;
+ const reels=G.stage==='pull'?`<div class="ssreel"><span>❓</span><small>word</small></div><div class="ssreel"><span>❓</span><small>who</small></div><div class="ssreel"><span>❓</span><small>where</small></div>`
+  :(G.hidden&&!spin?`<div class="ssreel w hid" id="ssword" data-sayw="${esc(G.w)}"><span>🔊</span><small>tap to hear</small></div>`:reel('w',esc(G.w),'spelling word','ssword'))+reel('',esc(G.who[0]),'who')+reel('',esc(G.where[0]),'where');
+ let body='';
+ if(G.stage==='pull')body=`<p class="dask">Pull the lever to get a <b>spelling word</b>, a <b>character</b> and a <b>place</b>. Then write ONE silly sentence with all three!</p><button class="y sslever" data-ss="pull">🎰 Pull the lever!</button>`;
+ else if(spin)body=`<p class="dask">Spinning…</p>`;
+ else if(G.stage==='write')body=`<p class="dask">${G.hidden?'The word is hiding! Tap 🔊 to hear it, then write your sentence.':'👀 Look at the spelling word carefully. It will hide when you start writing!'}</p>
+  <textarea class="ans sxta" id="ans" rows="3" autocomplete="off" spellcheck="false" placeholder="Write your silly sentence here…">${esc(G.val||'')}</textarea>${kbS()}
+  <div class="row" style="margin-top:14px"><button class="y" data-ss="check">Light it up! 💡</button></div>
+  <p class="muted small" style="margin-top:8px">Tip: use a joining word like <b>because</b> or <b>when</b> for an extra light.</p>`;
+ else{const marks=G.bad.map(x=>({at:x.at,end:x.end,c:'sxbadw'}));
+  body=`<div class="sssent">${sgMark(G.val,marks)}</div><div class="ssbulbs">${G.res.map(r=>`<div class="ssbulb ${r[2]?'on':'off'}"><b>${r[2]?r[0]:'⚪'}</b><span>${r[1]}</span></div>`).join('')}</div>
+  <div class="fb ${G.lit===7?'ok':G.lit>=5?'ok':'bad'}" style="font-size:22px">${G.lit===7?'🎰 JACKPOT! All 7 lights!':`${G.lit} of 7 lights`}</div>
+  ${G.lit<7?`<ul class="sstips">${G.res.filter(r=>!r[2]).map(r=>`<li>${r[3]}</li>`).join('')}</ul>`:''}
+  ${!G.res[0][2]?`<p class="muted">The spelling word is <b>${esc(G.w)}</b>.</p>`:''}
+  <div class="row" style="margin-top:12px">${G.lit<7&&G.fixes<2?'<button class="w" data-ss="fix">✏️ Fix my sentence</button>':''}<button class="y" data-ss="next">${G.i+1>=SS_ROUNDS?'See my score 🏁':'Next spin →'}</button></div>`}
+ return gHead(h)+bar+`<div class="panel ssmachine"><div class="sstop">✨ SILLY SENTENCE MACHINE ✨</div><div class="ssreels">${reels}</div>${body}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ss]');if(!b||!G||G.kind!=='gsilly')return;const a=b.dataset.ss;if(a==='pull')ssPull();if(a==='check')ssCheck();if(a==='fix')ssFix();if(a==='next')ssNext()});
+document.addEventListener('input',e=>{if(e.target.id==='ans'&&G&&G.kind==='gsilly'&&G.stage==='write'&&!G.hidden&&e.target.value.trim()){G.hidden=true;ssHideReel()}});
+
+/* 9. ✨ Boring to Brilliant — upgrade a boring sentence with your year group's writing tools */
+const BB_BASE=[['The dog ran.',['dog','ran']],['The bee flew.',['bee','flew']],['I ate my lunch.',['ate','lunch']],['The cat sat.',['cat','sat']],['We went to the park.',['went','park']],['The boy smiled.',['boy','smiled']],['It rained.',['rained','rain']],['The car stopped.',['car','stopped']],['She read a book.',['read','book']],['The bird sang.',['bird','sang']],['The baby cried.',['baby','cried']],['The girl jumped.',['girl','jumped']],['The door opened.',['door','opened']],['The man shouted.',['man','shouted']],['The fish swam.',['fish','swam']],['We ate cake.',['ate','cake']]];
+const BB_ADJ=new Set('big small tiny huge giant little tall short long old new young happy sad angry cross grumpy cheerful brave scared shy kind gentle friendly fierce wild noisy quiet loud calm fast slow quick lazy hungry thirsty sleepy tired busy bright dark shiny sparkly golden silver red orange yellow green blue purple pink brown black white grey gray colourful colorful fluffy furry soft hard smooth rough spiky bumpy sticky muddy dirty clean wet dry hot cold warm cool chilly freezing sunny rainy windy snowy stormy cloudy foggy beautiful pretty lovely ugly scary spooky creepy funny silly cheeky naughty clever smart wise strong weak heavy light delicious tasty yummy juicy crunchy salty sweet sour spicy smelly stinky strange odd peculiar magic magical mysterious secret enormous gigantic massive miniature excited nervous worried proud lonely curious playful sneaky speedy wobbly crispy creamy frosty icy dusty sandy rusty fresh rotten ancient modern special favourite favorite amazing wonderful terrible horrible awful marvellous fantastic brilliant excellent gorgeous elegant graceful clumsy fearless frightened furious gloomy jolly merry precious enormous slimy glittering twinkling roaring howling buzzing'.split(' '));
+const BB_SUF=/^[a-z]{3,}(ful|ous|less|ive|ish)$/i;
+const BB_WHERE=new Set('in on at under behind near through across inside outside over into past beside between around towards toward along above below beneath yesterday today tonight tomorrow morning afternoon evening night later soon weekend monday tuesday wednesday thursday friday saturday sunday summer winter spring autumn home school garden kitchen'.split(' '));
+const BB_LYX=new Set(['only','family','fly','july','holy','silly','jelly','belly','lovely','ugly','friendly','reply','rely','apply','supply','lily','sly','ally','bully','early','holly','woolly','curly','smelly','wobbly','jolly','chilly','sparkly','bubbly','prickly','lonely','lively','likely','daily','weekly']);
+function bbUps(g){g=+g;const U=[
+ {id:'adj',e:'🎨',n:'Describing word',tip:'Add a describing word (adjective), e.g. the <b>fluffy</b> dog',c:'bbadj'},
+ {id:'join',e:'🔗',n:'Joining word',tip:'Join two ideas with <b>and</b>, <b>because</b>, <b>when</b>…',c:'bbjoin'},
+ {id:'where',e:'📍',n:'Where or when',tip:'Say where or when, e.g. <b>in the garden</b>, <b>yesterday</b>',c:'bbwhere'},
+ {id:'spell',e:'🐝',n:'Spelling word',tip:'Use one of your spelling words',c:'bbspell'}];
+ if(g>=1)U.push({id:'how',e:'🏃',n:'How-word',tip:'Add a how-word ending in -ly, e.g. <b>quickly</b>',c:'bbhow'});
+ if(g>=2)U.push({id:'front',e:'🚀',n:'Fronted adverbial',tip:'Start with a fronted adverbial and a comma, e.g. <b>Later that day,</b>',c:'bbfront'});
+ if(g>=4)U.push({id:'rel',e:'💎',n:'Relative clause',tip:'Add extra detail with <b>who</b>, <b>which</b> or <b>whose</b>',c:'bbrel'});
+ if(g>=5)U.push({id:'punc',e:'🧠',n:'Semi-colon, colon or dash',tip:'Link ideas with ; or : or –',c:'bbpunc'});
+ return U}
+const BB_LV=['😴 Boring','🙂 Better','😀 Good','🤩 Great','🌟 Brilliant','👑 Legendary','👑 Legendary','👑 Legendary','👑 Legendary'];
+const BB_ROUNDS=4;
+function bbStart(){sgLoad('gbrill',()=>{const bases=shuffle(BB_BASE).slice(0,BB_ROUNDS);G={kind:'gbrill',bases,i:0,score:0,done:false,best0:gBestGet('gbrill'),ups:bbUps(ME.grade)};bbRound();render();window.scrollTo(0,0)})}
+function bbRound(){const ws=gWords(3);Object.assign(G,{base:G.bases[G.i],chips:ws,val:'',res:null,stage:'write',best:0})}
+function bbCheck(){if(!G||G.kind!=='gbrill')return;const t=readAns().replace(/\s+/g,' ').trim();if(!t)return;G.val=t;const b=sgBasic(t);
+ const baseW=new Set(sgWords(G.base[0]).map(x=>x.toLowerCase()));const words=sgWords(t);const added=words.filter(x=>!baseW.has(x.toLowerCase()));
+ const keep=G.base[1].some(k=>sgHas(t,k));const got={},marks=[];const markW=(w,c)=>{sgFind(t,new RegExp('\\b'+reEsc(w)+'\\b')).slice(0,1).forEach(m=>marks.push(Object.assign(m,{c})))};
+ added.forEach(x=>{const l=x.toLowerCase();if(BB_ADJ.has(l)||BB_SUF.test(l)){got.adj=1;markW(x,'bbadj')}if(BB_WHERE.has(l)){got.where=1;markW(x,'bbwhere')}if(/^[a-z]{3,}ly$/i.test(l)&&!BB_LYX.has(l)){got.how=1;markW(x,'bbhow')}});
+ words.forEach(x=>{if(!got.join&&SG_JOIN.includes(x.toLowerCase())){got.join=1;markW(x,'bbjoin')}});
+ const sw=G.chips.find(w=>new RegExp('\\b'+reEsc(w)+'\\b','i').test(t));if(sw){got.spell=1;G.sw=sw;markW(sw,'bbspell')}else G.sw=null;
+ if(/^[^,]{3,32},\s/.test(t)){got.front=1;const m=t.match(/^[^,]{3,32},/);marks.push({at:0,end:m[0].length,c:'bbfront'})}
+ if(/\b(who|which|whose)\b/i.test(t)){got.rel=1;sgFind(t,/\b(who|which|whose)\b/).slice(0,1).forEach(m=>marks.push(Object.assign(m,{c:'bbrel'})))}
+ if(/[;:]|\s[-–—]\s/.test(t))got.punc=1;
+ b.bad.forEach(x=>marks.push({at:x.at,end:x.end,c:'sxbadw'}));
+ const must=[['Keeps the idea',keep,`Keep the idea of “${esc(G.base[0])}”`],['Capital letter',b.cap,'Start with a capital letter'],['Full stop, ? or !',b.end,'End with . ? or !'],['Spelling',!b.bad.length,'Check the words underlined in red']];
+ const okMust=must.every(m=>m[1]);const pts=okMust?G.ups.filter(u=>got[u.id]).length:0;
+ G.res={got,must,okMust,pts,marks};G.stage='result';if(pts>G.best)G.best=pts;render();
+ const f=$('#bbfill');if(f){f.style.width='0%';requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.width=(Math.min(1,pts/Math.min(5,G.ups.length))*100)+'%'}))}
+ if(okMust&&pts>=Math.min(5,G.ups.length)){setTimeout(gBig,900)}else if(okMust&&pts>=3)setTimeout(()=>{happySound(true);setTimeout(()=>clapSound(false),120)},900);else setTimeout(gentleSound,700)}
+function bbMore(){G.stage='write';render();setTimeout(()=>{const a=$('#ans');if(a){a.focus();a.setSelectionRange(a.value.length,a.value.length)}},60)}
+function bbNext(){G.score+=G.best;if(G.res&&G.res.okMust&&G.sw)sgSave(G.sw,G.val);G.i++;if(G.i>=BB_ROUNDS){G.done=true;G.newBest=gBest('gbrill',G.score)&&G.score>0;render();window.scrollTo(0,0);if(G.score>=BB_ROUNDS*3){gWin('gbrill');gBig()}else setTimeout(()=>playClip(pick(ENCOURAGE)),300);return}
+ bbRound();render();window.scrollTo(0,0)}
+function brillView(){const h='✨ Boring to Brilliant';
+ if(G.loading)return gHead(h)+`<div class="panel gend"><div style="font-size:70px">✨</div><h2 class="f">Getting the sentences ready…</h2></div>`;
+ if(G.done){const avg=G.score/BB_ROUNDS;return gHead(h)+`<div class="panel gend"><div style="font-size:80px">${avg>=3?'🌟':'✍️'}</div><h2 class="f" style="font-size:30px">You made ${G.score} upgrades!</h2>
+  <div class="hbscore">${BB_LV[Math.min(BB_LV.length-1,Math.round(avg))]} writer</div><p style="font-size:18px">${G.newBest?'🎉 New best score!':'Best score: '+Math.max(G.score,G.best0)+' upgrades'}</p><p class="muted">Sentences with a spelling word are saved in 📒 My sentences.</p>
+  <div class="row" style="margin-top:14px"><button class="y" data-g="gbrill">Play again 🔁</button><button class="w" data-g="menu">More games</button></div></div>`}
+ const max=Math.min(5,G.ups.length);const bar=`<div class="dbar"><span>Sentence ${G.i+1} of ${BB_ROUNDS}</span><span>⭐ ${G.score} upgrades</span></div>`;
+ const tools=G.ups.map(u=>`<div class="bbtool ${G.res&&G.res.okMust&&G.res.got[u.id]?'on':''}"><b>${u.e}</b><span>${u.n}</span></div>`).join('');
+ const chips=`<div class="bbchips">🐝 Use a spelling word: ${G.chips.map(w=>`<button class="w bbchip" data-sayw="${esc(w)}">${esc(w)}</button>`).join('')}</div>`;
+ let body;
+ if(G.stage==='write')body=`<div class="bbboring">😴 “${esc(G.base[0])}”</div><p class="dask">Make this sentence <b>brilliant</b>! Use as many writing tools as you can.</p><div class="bbtools">${tools}</div>${chips}
+  <textarea class="ans sxta" id="ans" rows="3" autocomplete="off" spellcheck="false" placeholder="Write your brilliant sentence here…">${esc(G.val||'')}</textarea>${kbS()}
+  <div class="row" style="margin-top:14px"><button class="y" data-bb="check">✨ Check my upgrades</button></div>`;
+ else{const r=G.res;const lv=BB_LV[Math.min(BB_LV.length-1,r.pts)];
+  body=`<div class="bbboring small">😴 “${esc(G.base[0])}”</div><div class="sssent">${sgMark(G.val,r.marks)}</div>
+  <div class="bbmeter"><div class="bbm"><i id="bbfill" style="width:${Math.min(1,r.pts/max)*100}%"></i></div><div class="bblv">${r.okMust?lv:'🔧 Fix it first!'}</div></div>
+  <div class="bbtools">${tools}</div>
+  ${r.okMust?'':`<ul class="sstips">${r.must.filter(m=>!m[1]).map(m=>`<li>${m[2]}</li>`).join('')}</ul>`}
+  ${r.okMust&&r.pts<G.ups.length?`<p class="muted">Try next: ${G.ups.filter(u=>!r.got[u.id]).slice(0,2).map(u=>u.e+' '+u.tip).join(' · ')}</p>`:''}
+  <div class="row" style="margin-top:12px"><button class="w" data-bb="more">${r.okMust?'⬆ Upgrade it more':'🔧 Fix my sentence'}</button><button class="y" data-bb="next">${G.i+1>=BB_ROUNDS?'See my score 🏁':'Next sentence →'}</button></div>`}
+ return gHead(h)+bar+`<div class="panel bbpanel">${body}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bb]');if(!b||!G||G.kind!=='gbrill')return;const a=b.dataset.bb;if(a==='check')bbCheck();if(a==='more')bbMore();if(a==='next')bbNext()});
 
 
 /* 6. Race a friend (online, with a race code) */
