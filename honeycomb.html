@@ -76,6 +76,20 @@ button{font:inherit;cursor:pointer;border:0;border-radius:16px}
 .spop{display:inline-block;animation:spop .55s backwards}@keyframes spop{0%{transform:scale(0) rotate(-120deg)}70%{transform:scale(1.45)}100%{transform:scale(1)}}
 .cf{position:fixed;top:-24px;z-index:80;pointer-events:none;border-radius:3px;animation:cff linear forwards}@keyframes cff{to{transform:translateY(112vh) rotate(760deg)}}
 .xpbtn{margin-top:10px}.xpbtn b{color:#FFE08A}.xbadge{display:inline-block;background:linear-gradient(90deg,#ff7ad9,#ffc72c);color:#1a1446;font-weight:900;border-radius:99px;padding:2px 10px;margin-left:6px;font-size:13px;letter-spacing:1px}
+#chal{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 60px);transform:translateX(-50%);z-index:11;background:rgba(20,12,50,.82);border:3px solid #FFE08A;border-radius:20px;padding:8px 12px 8px 16px;display:flex;align-items:center;gap:12px;max-width:calc(100% - 24px);box-shadow:0 0 26px rgba(255,199,44,.45);pointer-events:auto;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#chal .lab{font-size:12px;color:#cbb8ff;font-weight:900;letter-spacing:1px;text-align:center}
+#chal .slots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+#chal .slots span{min-width:30px;height:40px;border-bottom:4px solid #FFE08A;font-size:28px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 3px;color:#fff}
+#chal .slots span.in{color:#FFE08A;animation:spop .4s}
+#chal .wslots span{min-width:46px;height:34px;font-size:19px;border-bottom:3px solid #8ad8ff}#chal .wslots span.in{color:#bfe8ff}
+#chal button{background:#FFE08A;color:#3a2600;font-weight:900;border-radius:14px;padding:8px 12px;font-size:22px}
+#chal .fin{font-size:26px;font-weight:900;color:#FFE08A;text-align:center;margin:4px 0}
+#chal.done{border-color:#7dffb2;box-shadow:0 0 40px rgba(125,255,178,.7)}#chal.fail{border-color:#ff9a9a}
+#chal.bad{animation:chshk .4s;border-color:#ff7a8a}@keyframes chshk{20%,60%{transform:translateX(calc(-50% - 9px))}40%,80%{transform:translateX(calc(-50% + 9px))}}
+#sgin{width:100%;font-size:22px;text-align:left;padding:12px;border-radius:16px;border:3px solid #FFE08A;background:#fffdf3;color:#1F2A44;font-weight:700;min-height:96px;-webkit-user-select:text;user-select:text;touch-action:auto;outline:none;margin-top:10px;font-family:inherit;resize:vertical}
+.chk{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}.chk span{border-radius:99px;padding:5px 11px;font-size:14px;font-weight:800}.chk .y{background:#1E9E5A}.chk .n{background:rgba(255,255,255,.12);color:#cbb8ff}
+.chap{grid-column:1/-1;text-align:left;font-weight:900;color:#FFE08A;letter-spacing:1px;margin-top:8px;font-size:17px}
+.keys{display:flex;gap:10px;justify-content:center;margin:6px 0}.keys span{font-size:32px;filter:grayscale(1) opacity(.35)}.keys span.on{filter:none;text-shadow:0 0 14px #FFE08A;animation:spop .5s}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="spell.js"></script>
@@ -102,6 +116,7 @@ button{font:inherit;cursor:pointer;border:0;border-radius:16px}
 <button id="sd" class="steer hidden" aria-label="Duck">⬇</button>
 <div id="hint" class="hidden">◀ ▶ arrow keys, swipe, or tap left / right</div>
 <div id="big"></div>
+<div id="chal" class="hidden"></div>
 <div id="cluet"><img id="cluei" src="" alt=""><div><div class="small">CLUE FOUND!</div><b id="cluen"></b></div></div>
 <div id="dlg" class="hidden"><div class="who" id="dlgw"><img src="owl.png" alt=""></div><b id="dlgn">PROFESSOR HOOT</b><p id="dlgt"></p><div class="nx">tap ▶</div></div>
 <div id="ov" class="ov hidden"><div class="card" id="ovc"></div></div>
@@ -240,11 +255,20 @@ const LEVELS=[
  {name:'Royal Hive',e:'👑',sky:0x2a1a0a,fog:0x4a3010,grass:0x6b4a18,road:['#8a6420','#b8862a','#c9973a','#9a7224'],edge:0xffc72c,tree:'hex',tc:[0xd9a020,0xe8b030,0xc99018,0xf0c040,0xd0a028],mc:[0xffe27a,0xffc72c,0xfff3b0,0xffb36b],ms:1,side:7,speed:18,sp:[14,20],dbl:.55,turbo:14,bump:6,gate:[9,11.5],feats:['flower','ring','rush','shield'],
   intro:'The Royal Hive! This is the final chase. Catch M and win back the last piece!'},
  {name:'Honey Express',e:'🚂',bonus:true,moves:true,sky:0x15113a,fog:0x231d52,grass:0x272238,road:['#3a3450','#2a2438','#6b4a2a','#9aa0b8'],edge:0xffc72c,tree:'city',tc:[0x3a3270,0x2e2a5e,0x4a3a7a,0x35306a,0x40357a],mc:[0xffe27a,0x8ad8ff,0xff7ad9,0xffffff],ms:.9,side:6.5,speed:14,sp:[13,18],dbl:.45,turbo:16,bump:5,gate:[10,12.5],feats:['flower','ring','rush','shield'],
-  intro:'M jumped on the Honey Express! Jump over the barriers, duck under the beams and dodge the honey trains!'}];
+  intro:'M jumped on the Honey Express! Jump over the barriers, duck under the beams and dodge the honey trains!'},
+ // ☁️ CHAPTER 2 · THE SECRET KEY
+ {name:'Cloud Kingdom',e:'☁️',chap:2,sky:0x3a2a7a,fog:0x5a4a9e,grass:0xb8a8f0,gem:0x3a2a6a,road:['#e9e2ff','#d8ccff','#f6f0ff','#cbbcf5'],edge:0xffffff,tree:'cloud',tc:[0xffffff,0xf3e8ff,0xffe6f4,0xe6f0ff,0xfff6dc],mc:[0xffe27a,0xff9ecf,0x8ad8ff,0xffffff],ms:0,side:7,speed:14.5,sp:[17,23],dbl:.35,turbo:16,bump:5,gate:[6,8],feats:['flower','ring','shield'],obs:['storm'],ffc:0xffffff,mech:['letters','gate'],newm:['letters'],
+  intro:'M flew up into the Cloud Kingdom! Listen to the word, then fly through the letter bubbles to spell it.',mline:'Catch me in the clouds if you can, little bee!',catch:'Whoa, you can fly in the clouds too? Fine, take this piece of the Secret Key! I’m off to Volcano Valley!'},
+ {name:'Volcano Valley',e:'🌋',chap:2,sky:0x2a0a12,fog:0x4a1418,grass:0x3a1410,gem:0x5a1a04,road:['#3a2228','#55302e','#6a3a2a','#4a2a28'],edge:0xff7a2a,tree:'volcano',tc:[0xff6a00,0xff9a2a,0xffc72c,0xff4a1a,0xffb347],mc:[0xff6a00,0xffc72c,0xff4a6a,0xffe27a],ms:.8,side:9,speed:15.5,sp:[16,22],dbl:.42,turbo:15,bump:5,gate:[6,8],feats:['flower','ring','rush','shield'],obs:['meteor','rock'],ffc:0xff8a3a,mech:['words','gate'],newm:['words'],
+  intro:'Volcano Valley is hot, hot, hot! Listen to the sentence, then fly through the word clouds in the right order to build it.',mline:'It’s getting hot in here, little bee! Hee hee!',catch:'Too hot for me! Here’s another piece of the Secret Key. Brrr… I’m off to the Frozen Palace!'},
+ {name:'Frozen Palace',e:'❄️',chap:2,sky:0x0c1e44,fog:0x1a3a6a,grass:0xdff3ff,gem:0x2a4a7a,road:['#cfe8ff','#b8dcff','#e8f5ff','#a8d0f5'],edge:0x8ad8ff,tree:'ice',tc:[0xffffff,0xbfe6ff,0x8ad8ff,0xd8f0ff,0xa8c8ff],mc:[0x8ad8ff,0xffffff,0xb77dff,0x7dffb2],ms:1,side:7,speed:16,sp:[15,21],dbl:.48,turbo:15,bump:5,gate:[6,8],feats:['flower','ring','rush','shield'],obs:['iceblock','rock'],ffc:0xffffff,mech:['sgate','letters'],newm:['sgate'],
+  intro:'Brrr! The Frozen Palace! Fly through the golden Sentence Gate and write your own sentence with the secret word for a MEGA turbo!',mline:'You’ll freeze before you catch me, little bee!',catch:'Brrr! You found me again! Take this piece of the Secret Key… my rocket is waiting in the Star Galaxy!'},
+ {name:'Star Galaxy',e:'🚀',chap:2,sky:0x05030f,fog:0x0c0820,grass:0x0c0a1e,gem:0x140a30,road:['#1a1438','#2a2250','#3a2a6a','#221a44'],edge:0xff7ad9,tree:'planet',tc:[0xff7ad9,0x8ad8ff,0xffc72c,0x7dffb2,0xb77dff],mc:[0xffffff,0x8ad8ff,0xff7ad9,0xffe27a],ms:0,side:8,speed:17,sp:[14,20],dbl:.52,turbo:14,bump:6,gate:[6,7.5],feats:['flower','ring','rush','shield'],obs:['meteor','storm'],ffc:0xb9d8ff,mech:['letters','words','sgate','gate'],newm:[],
+  intro:'To the stars! This is the final chase of Chapter 2. Spell, build sentences and write your own to catch M!',mline:'Three, two, one, blast off! You’ll never reach me in space!',catch:'You found all four pieces of the Secret Key, Detective! But my secret stays locked… until Chapter 3! Hee hee!'}];
 const QS=new URLSearchParams(location.search);
 const LVN=Math.max(1,Math.min(LEVELS.length,+QS.get('level')||1)),LV=LEVELS[LVN-1],PLAY=QS.get('play')==='1';
 const PKEY='hc-prog-'+((typeof ME!=='undefined'&&ME&&ME.code)?ME.code:'demo');
-function progGet(){let p={un:1,st:{},xs:{}};try{p=Object.assign(p,JSON.parse(localStorage.getItem(PKEY)||'{}'))}catch(e){}if(PREVIEW)p.un=LEVELS.length;return p}
+function progGet(){let p={un:1,st:{},xs:{}};try{p=Object.assign(p,JSON.parse(localStorage.getItem(PKEY)||'{}'))}catch(e){}if((p.st[5]||0)>0)p.un=Math.max(p.un,7);if(PREVIEW)p.un=LEVELS.length;return p}
 const EXPERT=(()=>{try{return localStorage.getItem('hc-expert')==='1'}catch(e){return false}})()&&(PREVIEW||(progGet().st[5]||0)>0);
 if(EXPERT){LV.speed=Math.round(LV.speed*12)/10;LV.turbo=Math.round(LV.turbo*.85)}
 const piecesGot=p=>Object.keys(p.st).filter(k=>+k<=5).length;
@@ -269,7 +293,7 @@ const B=(c,o={})=>new THREE.MeshBasicMaterial(Object.assign({color:c},o));
 
 /* ============ the forest road ============ */
 const LANES=[-2.6,0,2.6],FAR=-120,NEAR=12;
-const grass=new THREE.Mesh(new THREE.PlaneGeometry(200,260),L(LV.grass,LV.tree==='hex'?{emissive:0x2a1a04}:LVN===3?{emissive:0x0a1a30}:{}));grass.rotation.x=-Math.PI/2;grass.position.z=-100;scene.add(grass);
+const grass=new THREE.Mesh(new THREE.PlaneGeometry(200,260),L(LV.grass,LV.gem?{emissive:LV.gem}:LV.tree==='hex'?{emissive:0x2a1a04}:LVN===3?{emissive:0x0a1a30}:{}));grass.rotation.x=-Math.PI/2;grass.position.z=-100;scene.add(grass);
 const roadTex=(()=>{const c=document.createElement('canvas');c.width=256;c.height=256;const g=c.getContext('2d');g.fillStyle=LV.road[0];g.fillRect(0,0,256,256);
  for(let i=0;i<46;i++){const x=Math.random()*256,y=Math.random()*256,r=10+Math.random()*16;g.fillStyle=LV.road[1+i%3];g.beginPath();g.ellipse(x,y,r,r*.7,Math.random()*3,0,Math.PI*2);g.fill()}
  if(LV.moves){g.fillStyle=LV.road[0];g.fillRect(0,0,256,256);[.198,.5,.802].forEach(u=>{const cx=u*256;g.fillStyle=LV.road[2];for(let y=4;y<256;y+=32)g.fillRect(cx-30,y,60,12);g.fillStyle=LV.road[3];g.fillRect(cx-20,0,5,256);g.fillRect(cx+15,0,5,256)})}
@@ -283,11 +307,11 @@ const moon=new THREE.Mesh(new THREE.SphereGeometry(7,32,16),B(0xfff6d8,{fog:fals
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:1.1,fog:false,map:GLOW,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})))}
 // scrolling scenery: trees, mushrooms
 const SCN=[];
-const TT=LV.tree,glowy=TT==='shroom'||TT==='crystal';
+const TT=LV.tree,glowy=['shroom','crystal','cloud','volcano','ice','planet'].includes(TT);
 const winTex=(()=>{const c=document.createElement('canvas');c.width=64;c.height=128;const x=c.getContext('2d');x.fillStyle='#2a2450';x.fillRect(0,0,64,128);for(let r=0;r<10;r++)for(let k=0;k<4;k++){x.fillStyle=Math.random()<.55?['#ffe27a','#ffc72c','#fff3b0'][r%3]:'#1a1638';x.fillRect(6+k*15,6+r*12,8,7)}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
-const trunkG={city:new THREE.BoxGeometry(3,6,3),pine:new THREE.CylinderGeometry(.25,.38,2.4,7),shroom:new THREE.CylinderGeometry(.32,.48,2.6,10),crystal:new THREE.CylinderGeometry(.01,.01,.01,3),hex:new THREE.CylinderGeometry(1,1,6,6)}[TT];
-const coneG={city:new THREE.ConeGeometry(.01,.01,3),pine:new THREE.ConeGeometry(1.6,2.6,7),shroom:new THREE.SphereGeometry(1.9,16,8,0,Math.PI*2,0,Math.PI/2),crystal:new THREE.OctahedronGeometry(1.1,0),hex:new THREE.ConeGeometry(.01,.01,3)}[TT];
-const trunkI=new THREE.InstancedMesh(trunkG,TT==='city'?new THREE.MeshBasicMaterial({map:winTex,color:0xbbbbdd}):TT==='hex'?L(0xd9a020,{emissive:0x5a3a08}):TT==='shroom'?L(0xf0e6d6):L(0x4a3424),110),coneI=new THREE.InstancedMesh(coneG,glowy?B(0xffffff):L(0xffffff),330);
+const trunkG={city:new THREE.BoxGeometry(3,6,3),pine:new THREE.CylinderGeometry(.25,.38,2.4,7),shroom:new THREE.CylinderGeometry(.32,.48,2.6,10),crystal:new THREE.CylinderGeometry(.01,.01,.01,3),hex:new THREE.CylinderGeometry(1,1,6,6),cloud:new THREE.CylinderGeometry(.01,.01,.01,3),ice:new THREE.CylinderGeometry(.01,.01,.01,3),planet:new THREE.CylinderGeometry(.01,.01,.01,3),volcano:new THREE.ConeGeometry(3.2,5.5,9)}[TT];
+const coneG={city:new THREE.ConeGeometry(.01,.01,3),pine:new THREE.ConeGeometry(1.6,2.6,7),shroom:new THREE.SphereGeometry(1.9,16,8,0,Math.PI*2,0,Math.PI/2),crystal:new THREE.OctahedronGeometry(1.1,0),hex:new THREE.ConeGeometry(.01,.01,3),cloud:new THREE.SphereGeometry(1.5,16,12),ice:new THREE.OctahedronGeometry(1.1,0),planet:new THREE.SphereGeometry(1.3,22,16),volcano:new THREE.SphereGeometry(.75,14,10)}[TT];
+const trunkI=new THREE.InstancedMesh(trunkG,TT==='city'?new THREE.MeshBasicMaterial({map:winTex,color:0xbbbbdd}):TT==='hex'?L(0xd9a020,{emissive:0x5a3a08}):TT==='shroom'?L(0xf0e6d6):TT==='volcano'?L(0x3a2424,{emissive:0x2a0804}):L(0x4a3424),110),coneI=new THREE.InstancedMesh(coneG,glowy?B(0xffffff):L(0xffffff),330);
 const capI=new THREE.InstancedMesh(new THREE.SphereGeometry(.28,10,6,0,Math.PI*2,0,Math.PI/2),B(0xffffff),70),stemI=new THREE.InstancedMesh(new THREE.CylinderGeometry(.07,.09,.4,6),B(0xe9e2d0),70);
 scene.add(trunkI,coneI,capI,stemI);
 {const greens=LV.tc,col=new THREE.Color();
@@ -295,17 +319,20 @@ scene.add(trunkI,coneI,capI,stemI);
  const mc=LV.mc;for(let i=0;i<70;i++){const side=i%2?1:-1;SCN.push({k:'m',i,x:side*rand(5,12),z:rand(FAR,NEAR),s:rand(.8,1.8)*LV.ms});col.setHex(mc[i%4]);capI.setColorAt(i,col)}}
 const O3=new THREE.Object3D();
 function drawScenery(){SCN.forEach(o=>{if(o.k==='t'){const s=o.s;
-  const hy=TT==='city'?s*(.8+(o.i%6)*.25):TT==='hex'?s*(.6+(o.i%5)*.15):s;O3.position.set(o.x,(TT==='hex'||TT==='city'?3*hy:(TT==='shroom'?1.3:1.2)*s),o.z);O3.rotation.set(0,TT==='city'?0:o.r,0);O3.scale.set(s,hy,s);O3.updateMatrix();trunkI.setMatrixAt(o.i,O3.matrix);
+  const hy=TT==='city'?s*(.8+(o.i%6)*.25):TT==='hex'?s*(.6+(o.i%5)*.15):s;O3.position.set(o.x,(TT==='hex'||TT==='city'?3*hy:TT==='volcano'?2.7*s:(TT==='shroom'?1.3:1.2)*s),o.z);O3.rotation.set(0,TT==='city'?0:o.r,0);O3.scale.set(s,hy,s);O3.updateMatrix();trunkI.setMatrixAt(o.i,O3.matrix);
   for(let k=0;k<3;k++){if(TT==='pine'){O3.position.set(o.x,(2.2+k*1.1)*s,o.z);const sc=s*(1-k*.22);O3.scale.set(sc,sc,sc)}
    else if(TT==='shroom'){O3.position.set(o.x,2.55*s,o.z);O3.scale.setScalar(k?0:s)}
-   else if(TT==='crystal'){const ox=[0,.9,-.8][k],sc=s*[1,.6,.5][k];O3.position.set(o.x+ox,[1.7,1.0,.8][k]*s,o.z+ox*.5);O3.scale.set(sc,sc*2.3,sc)}
+   else if(TT==='crystal'||TT==='ice'){const ox=[0,.9,-.8][k],sc=s*[1,.6,.5][k]*(TT==='ice'?1.25:1);O3.position.set(o.x+ox,[1.7,1.0,.8][k]*s*(TT==='ice'?1.3:1),o.z+ox*.5);O3.scale.set(sc,sc*(TT==='ice'?2.9:2.3),sc)}
+   else if(TT==='cloud'){const ox=[0,1.4,-1.3][k],sc=s*[1.2,.85,.8][k];O3.position.set(o.x+ox,2.2+(o.i%4)*1.1+[0,-.3,-.35][k],o.z+[0,.4,-.3][k]);O3.scale.set(sc*1.2,sc*.62,sc)}
+   else if(TT==='volcano'){O3.position.set(o.x,5.4*s,o.z);O3.scale.setScalar(k?0:s*.9)}
+   else if(TT==='planet'){O3.position.set(o.x*1.25,3.5+(o.i%5)*1.6,o.z);O3.scale.setScalar(k?0:s*(.5+(o.i%3)*.45))}
    else O3.scale.setScalar(0);
    O3.updateMatrix();coneI.setMatrixAt(o.i*3+k,O3.matrix)}}
  else{O3.position.set(o.x,.2*o.s,o.z);O3.rotation.set(0,0,0);O3.scale.setScalar(o.s);O3.updateMatrix();stemI.setMatrixAt(o.i,O3.matrix);O3.position.y=.4*o.s;O3.updateMatrix();capI.setMatrixAt(o.i,O3.matrix)}});
  trunkI.instanceMatrix.needsUpdate=coneI.instanceMatrix.needsUpdate=capI.instanceMatrix.needsUpdate=stemI.instanceMatrix.needsUpdate=true}
 drawScenery();
 const FF=(()=>{const n=110,p=new Float32Array(n*3),seed=[];for(let i=0;i<n;i++)seed.push([rand(-20,20),rand(.6,5),rand(FAR,NEAR),rand(0,6)]);
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));const pts=new THREE.Points(g,new THREE.PointsMaterial({color:0xe4ff8a,size:.5,map:GLOW,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(pts);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));const pts=new THREE.Points(g,new THREE.PointsMaterial({color:LV.ffc||0xe4ff8a,size:LV.ffc?.65:.5,map:GLOW,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(pts);
  return (t,mv)=>{for(let i=0;i<n;i++){const s=seed[i];s[2]+=mv;if(s[2]>NEAR)s[2]-=NEAR-FAR;p[i*3]=s[0]+Math.sin(t*.5+s[3]);p[i*3+1]=s[1]+Math.sin(t*.9+s[3]*2)*.4;p[i*3+2]=s[2]}g.attributes.position.needsUpdate=true}})();
 
 /* ============ characters ============ */
@@ -381,23 +408,99 @@ function makeObstacle(kind){const g=new THREE.Group();
  else{
  if(kind==='log'){const c=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,2.2,12),logM);c.rotation.z=Math.PI/2;c.position.y=.5;g.add(c);[-1,1].forEach(s=>{const e=new THREE.Mesh(new THREE.CircleGeometry(.5,12),logEnd);e.position.set(s*1.11,.5,0);e.rotation.y=s*Math.PI/2;g.add(e)})}
  else if(kind==='rock'){const r=new THREE.Mesh(new THREE.DodecahedronGeometry(.95,0),rockM);r.scale.set(1.1,.85,1);r.position.y=.65;r.rotation.set(rand(0,3),rand(0,3),0);g.add(r)}
+ else if(kind==='storm'){const cm=L(0x5a5488,{emissive:0x1a1640});for(let i=0;i<6;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(rand(.42,.68),12,10),cm);b.position.set(rand(-.75,.75),rand(.55,1.25),rand(-.3,.3));g.add(b)}const bolt=glow(0xfff36a,2.2,.9);bolt.position.y=.35;g.add(bolt);g.userData.bolt=bolt}
+ else if(kind==='meteor'){const r=new THREE.Mesh(new THREE.DodecahedronGeometry(.85,0),L(0x3a2a2a,{emissive:0x8a2a00}));r.position.y=.85;r.rotation.set(rand(0,3),rand(0,3),0);g.add(r);const f=glow(0xff7a2a,3.2,.85);f.position.y=.85;g.add(f);g.userData.spin=r}
+ else if(kind==='iceblock'){const b=new THREE.Mesh(new THREE.BoxGeometry(1.7,1.5,1.2),new THREE.MeshLambertMaterial({color:0xbfe6ff,transparent:true,opacity:.78,emissive:0x1a4a7a}));b.position.y=.75;b.rotation.y=rand(-.3,.3);g.add(b);const s2=glow(0xbfe6ff,2.4,.45);s2.position.y=1;g.add(s2)}
  else{for(let i=0;i<5;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(rand(.45,.65),10,8),bushM);b.position.set(rand(-.6,.6),rand(.4,.9),rand(-.3,.3));g.add(b)}for(let i=0;i<6;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.1,6,5),berryM);b.position.set(rand(-.8,.8),rand(.5,1.3),.55);g.add(b)}}
  }
  const w=glow(0xff6a6a,2.6,.0);w.position.y=1.2;g.add(w);g.userData.warn=w;return g}
 function makeHoney(){const g=new THREE.Group();const s=new THREE.Mesh(new THREE.SphereGeometry(.24,14,10),B(0xffc72c));const c=new THREE.Mesh(new THREE.ConeGeometry(.2,.3,14),B(0xffc72c));c.position.y=.24;g.add(s,c,glow(0xffc72c,1.2,.8));return g}
-function makeSpellGate(){const g=new THREE.Group();const arch=new THREE.Mesh(new THREE.TorusGeometry(4.6,.32,10,48,Math.PI),B(0x8ad8ff));arch.position.y=.2;g.add(arch);
+function makeSpellGate(label,col){const g=new THREE.Group();const arch=new THREE.Mesh(new THREE.TorusGeometry(4.6,.32,10,48,Math.PI),B(col||0x8ad8ff));arch.position.y=.2;g.add(arch);
  const film=new THREE.Mesh(new THREE.CircleGeometry(4.3,48,0,Math.PI),B(0xa57dff,{transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));film.position.y=.2;g.add(film);
  const star=glow(0xfff3a0,3.2,1);star.position.y=5.2;g.add(star);[-1,1].forEach(s=>{const p=glow(0x8ad8ff,3,.9);p.position.set(s*4.6,.6,0);g.add(p)});
- const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:(()=>{const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');x.font='bold 70px Trebuchet MS, sans-serif';x.textAlign='center';x.fillStyle='#FFE08A';x.shadowColor='#F5B700';x.shadowBlur=24;x.fillText('✨ SPELL GATE ✨',256,88);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})(),transparent:true,depthWrite:false}));sp.scale.set(7,1.75,1);sp.position.y=3.4;g.add(sp);
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:(()=>{const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');x.font=(label?'bold 54px':'bold 70px')+' Trebuchet MS, sans-serif';x.textAlign='center';x.fillStyle='#FFE08A';x.shadowColor='#F5B700';x.shadowBlur=24;x.fillText(label||'✨ SPELL GATE ✨',256,88);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})(),transparent:true,depthWrite:false}));sp.scale.set(7,1.75,1);sp.position.y=3.4;g.add(sp);
  g.userData.film=film;return g}
 function makeFlower(){const g=new THREE.Group();for(let i=0;i<6;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),B(0xff8fd0));const a=i/6*Math.PI*2;p.position.set(Math.cos(a)*.3,Math.sin(a)*.3,0);p.scale.set(1,1,.4);g.add(p)}
  const c=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),B(0xffe27a));c.position.z=.05;g.add(c,glow(0xff7ad9,2.2,.8));return g}
 function makeRing(){const g=new THREE.Group();const r=new THREE.Mesh(new THREE.TorusGeometry(1.05,.13,10,32),B(0x8ae8ff));g.add(r);const in1=new THREE.Mesh(new THREE.CircleGeometry(1,32),B(0x8ae8ff,{transparent:true,opacity:.18,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));g.add(in1,glow(0x8ae8ff,3,.6));return g}
 function makeShield(){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.SphereGeometry(.55,20,14),B(0x9ff3ff,{transparent:true,opacity:.35,depthWrite:false}));const h=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),B(0xffffff));h.position.set(-.2,.25,.4);g.add(b,h,glow(0x9ff3ff,2,.7));return g}
 const PUY={flower:.9,ring:1.4,shield:1.1};
-function spawn(kind,lane,z){let m;if(kind==='honey')m=makeHoney();else if(kind==='gate')m=makeSpellGate();else if(kind==='flower')m=makeFlower();else if(kind==='ring')m=makeRing();else if(kind==='shield')m=makeShield();else m=makeObstacle(kind);
- m.position.set(kind==='gate'?0:LANES[lane],kind==='honey'?1.1:(PUY[kind]||0),z);scene.add(m);ITEMS.push({kind,lane,m,hit:false})}
+function spawn(kind,lane,z){let m;if(kind==='honey')m=makeHoney();else if(kind==='gate')m=makeSpellGate();else if(kind==='sgate')m=makeSpellGate('📜 SENTENCE GATE 📜',0xffc72c);else if(kind==='flower')m=makeFlower();else if(kind==='ring')m=makeRing();else if(kind==='shield')m=makeShield();else m=makeObstacle(kind);
+ m.position.set(kind==='gate'||kind==='sgate'?0:LANES[lane],kind==='honey'?1.1:(PUY[kind]||0),z);scene.add(m);ITEMS.push({kind,lane,m,hit:false})}
 function clearItems(){ITEMS.forEach(o=>scene.remove(o.m));ITEMS.length=0}
+
+/* ============ Chapter 2 challenges: 🔤 Letter Bubbles, ☁️ Word Clouds, 📜 Sentence Gate ============ */
+let CH=null,SG=null;const FX=[];
+function hesc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function levD(a,b){a=a.toLowerCase();b=b.toLowerCase();const m=[];for(let i=0;i<=a.length;i++){m[i]=[i];for(let j=1;j<=b.length;j++)m[i][j]=i?Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1)):j}return m[a.length][b.length]}
+function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function txtSprite(t,o){o=o||{};const big=!!o.big,c=document.createElement('canvas'),x=c.getContext('2d'),fs=o.fs||(big?150:66);x.font=`900 ${fs}px "Trebuchet MS",sans-serif`;
+ const w=big?256:Math.max(210,Math.ceil(x.measureText(t).width)+80);c.width=w;c.height=big?256:128;
+ if(big){const g=x.createRadialGradient(110,96,10,128,128,124);g.addColorStop(0,'#ffffff');g.addColorStop(.35,o.c1||'#fff4c4');g.addColorStop(1,o.c2||'#ffc72c');x.fillStyle=g;x.beginPath();x.arc(128,128,118,0,7);x.fill();x.lineWidth=9;x.strokeStyle='rgba(255,255,255,.95)';x.stroke();
+  x.fillStyle='rgba(255,255,255,.75)';x.beginPath();x.ellipse(88,70,30,16,-.6,0,7);x.fill();x.fillStyle=o.ink||'#2a1a00'}
+ else{const r=58;x.fillStyle=o.bg||'rgba(255,255,255,.96)';x.beginPath();x.moveTo(r,6);x.arcTo(w-6,6,w-6,122,r);x.arcTo(w-6,122,6,122,r);x.arcTo(6,122,6,6,r);x.arcTo(6,6,w-6,6,r);x.closePath();x.fill();x.lineWidth=7;x.strokeStyle=o.edge||'#8ad8ff';x.stroke();x.fillStyle=o.ink||'#1b1338'}
+ x.font=`900 ${fs}px "Trebuchet MS",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(t,c.width/2,c.height/2+(big?10:5));
+ const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthWrite:false}));s.scale.set(big?2:c.width/128*1.15,big?2:1.15,1);return s}
+function burstFX(p,col){for(let i=0;i<16;i++){const s=glow(col,.8,1);s.position.copy(p);scene.add(s);FX.push({s,v:new THREE.Vector3(rand(-4,4),rand(1,5),rand(-2,2)),life:.75})}}
+const CONF={a:'eiou',e:'aiy',i:'eya',o:'uae',u:'oa',b:'dp',d:'bt',p:'bq',q:'pg',m:'nw',n:'mh',c:'ks',k:'ct',s:'cz',z:'s',f:'vt',v:'fw',g:'jq',j:'g',t:'df',l:'ti',r:'w',w:'vr',h:'n',y:'ie',x:'ks'};
+function decoyLetters(L,n){const out=[];shuf((CONF[L]||'').split('')).concat(shuf('aeioubcdfgklmnprst'.split(''))).forEach(c=>{if(out.length<n&&c!==L&&!out.includes(c))out.push(c)});return out}
+function misspell(w){const s=w.toLowerCase(),c=[];[[/ie/,'ei'],[/ei/,'ie'],[/([a-z])\1/,'$1'],[/tion/,'sion'],[/ck/,'k'],[/ph/,'f'],[/ea/,'ee'],[/ou/,'ow'],[/le$/,'el'],[/([^aeiou])e$/,'$1'],[/ai/,'ay'],[/wh/,'w']].forEach(([r,p])=>{if(r.test(s)){const t=s.replace(r,p);if(t!==s&&t.length>1)c.push(t)}});
+ if(!c.length){const i=s.search(/[aeiou]/);if(i>=0){const sw={a:'e',e:'i',i:'e',o:'u',u:'o'};c.push(s.slice(0,i)+sw[s[i]]+s.slice(i+1))}}const r=c[Math.floor(Math.random()*c.length)];if(!r)return null;return /^[A-Z]/.test(w)?r[0].toUpperCase()+r.slice(1):r}
+function chPick(kind){for(let i=0;i<QUEUE.length;i++){const q=QUEUE[0];QUEUE.push(QUEUE.shift());if(kind!=='words')return q;const tk=(q[1]||'').split(/\s+/).filter(Boolean);if(tk.length>=3&&tk.length<=10)return q}return null}
+function chStart(kind){const q=chPick(kind);if(!q)return false;const [w,s]=q;G.tries++;seenAdd(w);
+ CH={kind,w,s,got:[],err:0,wid:0,next:3,gapD:5,pending:false,wrong:null};
+ if(kind==='letters'){CH.need=[...w.toLowerCase()].filter(c=>/[a-z]/.test(c));CH.opts=()=>{const L=CH.need[CH.got.length];return [L,...decoyLetters(L,2)]}}
+ else{CH.need=s.split(/\s+/).filter(Boolean);CH.opts=()=>{const i=CH.got.length,T=CH.need[i],tail=(T.match(/[.!?,;:”"’]+$/)||[''])[0],core=T.slice(0,T.length-tail.length);let ds=[];
+   if(core.replace(/[^A-Za-z']/g,'').toLowerCase()===w.toLowerCase()){const m=misspell(core);if(m)ds.push(m)}
+   shuf(CH.need.slice(i+1).map(x=>x.replace(/[.!?,;:”"’]+$/,''))).forEach(x=>{if(ds.length<2&&x.toLowerCase()!==core.toLowerCase()&&!ds.some(d=>d.toLowerCase()===x.toLowerCase()))ds.push(x)});
+   const fill=shuf(['the','a','was','went','very','then','is','they','with','on','it','big','and','to']);fill.forEach(x=>{if(ds.length<2&&x!==core.toLowerCase()&&!ds.includes(x))ds.push(x)});
+   ds=ds.slice(0,2).map(d=>{d=i===0?d[0].toUpperCase()+d.slice(1):(/^[A-Z]/.test(d)&&d!=='I'&&!/^[A-Z]/.test(core)?d.toLowerCase():d);return d+tail});return [T,...ds]}}
+ G.base=LV.speed*.82;chPanel();bigText(kind==='letters'?'🔤 LETTER BUBBLES!':'☁️ WORD CLOUDS!');tone(660,.2,'triangle',.1);tone(990,.25,'triangle',.1,.12);setTimeout(chSay,500);return true}
+function chSay(){if(!CH)return;vStop();if(CH.kind==='letters'){if(!clipPlay(CLIPW[CH.w]))say(CH.w,.8)}else{if(!clipPlay(CLIPS[CH.w]))say(CH.s,.85)}}
+function chPanel(){const p=$('#chal');if(!CH){p.classList.add('hidden');return}const L=CH.kind==='letters';
+ p.innerHTML=`<div><div class="lab">${L?'🔤 FLY THROUGH THE LETTERS TO SPELL THE WORD':'☁️ FLY THROUGH THE WORDS TO BUILD THE SENTENCE'}</div><div class="slots ${L?'':'wslots'}">${CH.need.map((c,i)=>`<span class="${i<CH.got.length?'in':''}">${i<CH.got.length?hesc(c):''}</span>`).join('')}</div></div><button id="chh" title="Hear it again">🔊</button>`;
+ p.classList.remove('hidden','done','fail');$('#chh').onpointerdown=e=>{e.preventDefault();e.stopPropagation();chSay()}}
+function chWave(){const opts=CH.opts(),lanes=shuf([0,1,2]);CH.wid++;const L=CH.kind==='letters';
+ opts.forEach((t,k)=>{const grp=new THREE.Group(),sp=L?txtSprite(t,{big:true,c2:['#ffc72c','#8ad8ff','#ff9ecf'][k%3]}):txtSprite(t,{edge:['#8ad8ff','#ff9ecf','#ffe27a'][k%3]});grp.add(sp,glow(L?0xfff0a0:0xbfe8ff,L?3:3.4,.5));
+  grp.position.set(LANES[lanes[k]],1.45,-40);scene.add(grp);ITEMS.push({kind:'ch',lane:lanes[k],m:grp,txt:t,ok:k===0,wid:CH.wid,hit:false,sp})});CH.pending=true}
+function chHit(o){if(!CH)return;ITEMS.forEach(x=>{if(x.kind==='ch'&&x.wid===o.wid){x.hit=true;if(x!==o){x.fade=1}}});o.m.visible=false;CH.pending=false;
+ if(o.ok){burstFX(o.m.position,0xffe27a);CH.got.push(o.txt);sfx.honey();tone(780+CH.got.length*70,.14,'triangle',.12);chPanel();if(CH.got.length>=CH.need.length)chDone(true);else CH.next=CH.gapD}
+ else{burstFX(o.m.position,0xff6a7a);CH.err++;G.wobble=.6;G.streak=0;G.gap=Math.min(100,G.gap+Math.ceil(LV.bump/2));hud();sfx.bonk();bigText(CH.kind==='letters'?'❌ Not '+o.txt.toUpperCase():'❌ Not that word!');
+  const p=$('#chal');p.classList.remove('bad');void p.offsetWidth;p.classList.add('bad');
+  if(!CH.wrong){if(CH.kind==='letters')CH.wrong=CH.got.join('')+o.txt+CH.need.slice(CH.got.length+1).join('');else{const c=o.txt.replace(/[^A-Za-z']/g,'');if(levD(c,CH.w)<=2&&c.toLowerCase()!==CH.w.toLowerCase())CH.wrong=c}}
+  if(CH.err>=3)chDone(false);else{CH.next=CH.gapD;setTimeout(chSay,400)}}}
+function chDone(ok){const c=CH;CH=null;G.base=LV.speed;ITEMS.forEach(x=>{if(x.kind==='ch'&&!x.hit){x.hit=true;x.fade=1}});const p=$('#chal');
+ if(ok){G.spelled++;p.classList.add('done');p.innerHTML=`<div><div class="lab">${c.kind==='letters'?'⚡ BRILLIANT SPELLING!':'⚡ SENTENCE COMPLETE!'}</div><div class="fin">${hesc(c.kind==='letters'?c.w:c.s)}</div></div>`;
+  if(c.kind==='letters')voice('brilliant','Brilliant!');else setTimeout(()=>{if(!clipPlay(CLIPS[c.w]))say(c.s,.9)},250);
+  turbo();if(c.kind==='words'){G.gap=Math.max(0,G.gap-6);G.boost+=1;hud();setTimeout(()=>bigText('☁️ MEGA TURBO!'),700)}}
+ else{G.combo=0;if(c.kind==='letters'||c.wrong)hcMiss(c.w,c.wrong||'');p.classList.add('fail');
+  p.innerHTML=`<div><div class="lab">${c.kind==='letters'?'NEARLY! THE WORD IS':'NEARLY! THE SENTENCE IS'}</div><div class="fin">${hesc(c.kind==='letters'?c.w:c.s)}</div><div class="lab">🔁 It will come back soon!</div></div>`;
+  if(c.kind==='letters'){if(!clipPlay(CLIPW[c.w]))say(c.w,.8)}}
+ setTimeout(()=>{if(!CH)p.classList.add('hidden')},ok?2000:3200);G.nextGate=rand(LV.gate[0],LV.gate[1])}
+function openSentGate(){const q=QUEUE.shift();QUEUE.push(q);const [w,s]=q;G.tries++;seenAdd(w);SG={w,s,done:false,ex:false,tries:0};G.mode='spell';showRun(false);
+ $('#ovc').innerHTML=`<div class="big">📜</div><h2 class="f">Sentence Gate!</h2><div class="small">Listen to the secret word, then write your OWN sentence with it for a ⚡ MEGA TURBO!</div>
+  <div class="row"><button class="gold" id="sgh">🔊 Hear the secret word</button><button class="ghost" id="sge">💬 Hear an example</button></div>
+  <textarea id="sgin" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Write your sentence here…"></textarea>
+  <div class="chk" id="sgchk"><span class="n">🐝 Secret word</span><span class="n">🔠 Capital letter</span><span class="n">⏹ Full stop, ? or !</span><span class="n">🔗 Joining word = BONUS</span></div>
+  <div class="fb" id="sgfb"></div><div class="row"><button class="gold" id="sgc" style="font-size:22px;padding:14px 30px">⚡ Cast the sentence</button></div>`;
+ $('#ov').classList.remove('hidden');const hear=()=>{vStop();if(!clipPlay(CLIPW[w]))say(w,.8)};$('#sgh').onclick=hear;
+ if(!s)$('#sge').style.display='none';$('#sge').onclick=()=>{if(SG.ex)return;SG.ex=true;$('#sge').disabled=true;$('#sge').style.opacity=.4;vStop();if(!clipPlay(CLIPS[w]))say(s,.85)};
+ $('#sgc').onclick=sgCheck;setTimeout(()=>{hear();$('#sgin').focus()},350)}
+function sgCheck(){if(!SG||SG.done)return;const t=($('#sgin').value||'').replace(/\s+/g,' ').trim();if(!t){$('#sgin').focus();return}const w=SG.w;
+ const has=new RegExp('\\b'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(s|es|ed|d|ing|er|est|ly)?\\b','i').test(t),cap=/^["'“‘(]*[A-Z]/.test(t)&&!/(^|\s)i(\s|'|’|$)/.test(t),end=/[.!?]["'”’)]*$/.test(t),nw=t.split(' ').filter(x=>/[a-z]/i.test(x)).length,join=/\b(and|but|so|because|when|if|although|while|after|before|until|since|or)\b/i.test(t);
+ let bad=[];try{if(window.SPELL&&SPELL.checkText)bad=SPELL.checkText(t,QUEUE.map(x=>x[0])).filter(x=>!x.ok&&x.w.toLowerCase()!==w.toLowerCase())}catch(e){}
+ $('#sgchk').innerHTML=[['🐝 Secret word',has],['🔠 Capital letter',cap],['⏹ Full stop, ? or !',end],['🔗 Joining word',join]].map(m=>`<span class="${m[1]?'y':'n'}">${m[1]?'✓ ':''}${m[0]}</span>`).join('');
+ if(!has||!cap||!end||nw<3){SG.tries++;const tip=!has?'Use the secret word in your sentence, and check its spelling! Tap 🔊 to hear it.':nw<3?'Write a longer sentence.':!cap?'Start with a capital letter.':'End with a full stop, ? or !';
+  if(SG.tries<3){$('#sgfb').innerHTML=`${tip} <span class="small">(${3-SG.tries} ${3-SG.tries===1?'try':'tries'} left)</span>`;sfx.no();return}
+  SG.done=true;G.combo=0;sfx.no();let near='';if(!has){const tk=t.split(/[^A-Za-z']+/).filter(Boolean).map(x=>[x,levD(x,w)]).sort((a,b)=>a[1]-b[1])[0];if(tk&&tk[1]<=Math.max(2,Math.floor(w.length/3)))near=tk[0]}
+  hcMiss(w,near);$('#sgfb').innerHTML=`Good try! The secret word was <span style="color:#FFE08A;font-size:26px">${hesc(w)}</span>`;
+  $('#sgc').outerHTML='<button class="gold" id="kc" style="font-size:20px;padding:14px 26px">🐝 Keep chasing!</button>';$('#kc').onclick=()=>{closeOv();resume()};return}
+ SG.done=true;G.spelled++;sfx.yes();if(!PREVIEW&&ME&&ME.code)rpc('sb_sentence_save',{p_code:ME.code,p_word:w,p_text:t});
+ $('#sgfb').innerHTML=`🌟 Brilliant sentence!${join?' 🔗 Joining word BONUS!':''}${bad.length?`<div class="small" style="margin-top:6px">Check the spelling of: <b>${bad.map(b=>hesc(b.w)).join(', ')}</b></div>`:''}`;voice('brilliant','Brilliant!');
+ setTimeout(()=>{closeOv();turbo();if(join){G.boost+=1.2;G.gap=Math.max(0,G.gap-6);hud();setTimeout(()=>bigText('🔗 MEGA TURBO!'),700)}},bad.length?2200:1200)}
+const keysGot=p=>Object.keys(p.st||{}).filter(k=>+k>=7).length;
+function keysHTML(n){return `<div class="keys">${[1,2,3,4].map(i=>`<span class="${i<=n?'on':''}">🗝</span>`).join('')}</div>`}
+
 
 /* ============ input: 3 lanes ============ */
 const G={mode:'title',t:0,lane:1,x:0,speed:0,base:LV.speed,combo:0,streak:0,shield:false,bumps:0,jt:0,dk:0,hy:0,boost:0,wobble:0,gap:100,honey:0,spelled:0,tries:0,clues:[],nextSpawn:0,nextGate:9,dist:0,caught:false,pend:null};
@@ -460,42 +563,42 @@ function closeOv(){$('#ov').classList.add('hidden');$('#ovc').innerHTML='';SP=nu
 function resume(){G.mode='run';showRun(true)}
 function boostBy(sec,cut,txt){G.boost=Math.max(G.boost,sec);G.gap=Math.max(0,G.gap-cut);hud();bigText(txt);sfx.magic()}
 function turbo(){G.combo++;const c=G.combo;boostBy(2.6+.4*(c-1),LV.turbo+Math.min(12,5*(c-1)),c>1?`🔥 COMBO x${c}!`:'⚡ TURBO!');resume();
- if(G.spelled<=CLUES.length)setTimeout(()=>clueToast(G.spelled-1),900)}
+ if(!LV.chap&&G.spelled<=CLUES.length)setTimeout(()=>clueToast(G.spelled-1),900)}
 
 /* ============ catching M ============ */
-function catchM(){G.mode='end';G.caught=true;showRun(false);G.cutT=0;sfx.open()}
+function catchM(){if(CH){CH=null;G.base=LV.speed;$('#chal').classList.add('hidden')}G.mode='end';G.caught=true;showRun(false);G.cutT=0;sfx.open()}
 function endCard(){G.mode='card';const acc=G.tries?G.spelled/G.tries:1,st=acc>=.8&&G.bumps<=2?3:acc>=.5?2:1;
- const p=progGet();p.st[LVN]=Math.max(p.st[LVN]||0,st);if(EXPERT){p.xs=p.xs||{};p.xs[LVN]=Math.max(p.xs[LVN]||0,st)}p.un=Math.max(p.un,Math.min(LEVELS.length,LVN+1));progPut(p);const got=piecesGot(p),last=LVN===5,bon=!!LV.bonus;
- $('#ovc').innerHTML=`<div class="small" style="letter-spacing:3px">${bon?'BONUS LEVEL COMPLETE':'LEVEL '+LVN+' COMPLETE'}</div><img src="bee.png" alt="" style="width:110px;margin:6px 0"><h2 class="f">${last?'You won back the Golden Honeycomb!':bon?'You caught the Honey Express!':'You caught M!'}</h2>
+ const p=progGet();p.st[LVN]=Math.max(p.st[LVN]||0,st);if(EXPERT){p.xs=p.xs||{};p.xs[LVN]=Math.max(p.xs[LVN]||0,st)}p.un=Math.max(p.un,Math.min(LEVELS.length,LVN+1));if(LVN===5)p.un=Math.max(p.un,7);progPut(p);const got=piecesGot(p),last=LVN===5,bon=!!LV.bonus,ch2=!!LV.chap,last2=LVN===10,kg=keysGot(p);
+ $('#ovc').innerHTML=`<div class="small" style="letter-spacing:3px">${bon?'BONUS LEVEL COMPLETE':'LEVEL '+LVN+' COMPLETE'}</div><img src="bee.png" alt="" style="width:110px;margin:6px 0"><h2 class="f">${last2?'You found the whole Secret Key!':last?'You won back the Golden Honeycomb!':bon?'You caught the Honey Express!':'You caught M!'}</h2>
   <div class="stars" style="font-size:44px">${[0,1,2].map(i=>`<span class="spop" style="animation-delay:${.3+i*.3}s">${i<st?'★':'☆'}</span>`).join('')}</div>${EXPERT?'<div><span class="xbadge">⚡ EXPERT</span></div>':''}
-  <p style="font-size:18px;margin:4px 0">${last?'All 5 pieces are home in the Royal Hive. 🎉 Now try the ⭐ Bonus level: the Honey Express!':bon?'What a ride! M jumped off the train and vanished… who is M? The mystery continues!':`M dropped <b style="color:#FFE08A">a piece</b> of the Golden Honeycomb!`}</p>${bon?'':piecesHTML(got)}
+  <p style="font-size:18px;margin:4px 0">${ch2?(last2?'All 4 pieces of the Secret Key are yours! 🗝 But what does the key open? Chapter 3 is coming soon…':'M dropped <b style="color:#FFE08A">a piece of the Secret Key</b>!'):last?'All 5 pieces are home in the Royal Hive. 🎉 ☁️ Chapter 2 and the ⭐ Bonus level are now open!':bon?'What a ride! M jumped off the train and vanished… who is M? The mystery continues!':`M dropped <b style="color:#FFE08A">a piece</b> of the Golden Honeycomb!`}</p>${ch2?keysHTML(kg):bon?'':piecesHTML(got)}
   <div class="stat"><span style="font-size:30px">✨</span><div><b>${G.spelled} word${G.spelled===1?'':'s'} spelt</b> out of ${G.tries}</div></div>
   <div class="stat"><span style="font-size:30px">🍯</span><div><b>${G.honey} honey drops</b> · ${G.bumps} bump${G.bumps===1?'':'s'}</div></div>
   ${st<3?`<div class="small">⭐ Tip: spell more words right and dodge more to get 3 stars!</div>`:''}
-  ${last?`<div style="position:relative;margin-top:10px;border-radius:16px;overflow:hidden;border:2px solid rgba(203,184,255,.45)"><img src="chapter2.jpg" alt="" style="display:block;width:100%"><div style="position:absolute;left:0;right:0;bottom:0;padding:8px;background:linear-gradient(transparent,rgba(10,6,30,.9));font-weight:800">🔒 The next adventure is coming soon…</div></div>`:''}
+  ${last?`<div style="position:relative;margin-top:10px;border-radius:16px;overflow:hidden;border:2px solid rgba(203,184,255,.45)"><img src="chapter2.jpg" alt="" style="display:block;width:100%"><div style="position:absolute;left:0;right:0;bottom:0;padding:8px;background:linear-gradient(transparent,rgba(10,6,30,.9));font-weight:800">☁️ Chapter 2: The Secret Key is now open!</div></div>`:''}
   <div class="row"><button class="ghost" id="again">🔁 Play again</button><button class="ghost" id="map">🗺 Levels</button>${LVN>=LEVELS.length?'':`<button class="gold" id="next" style="font-size:22px">${LEVELS[LVN].bonus?'⭐ Bonus level':'▶ Level '+(LVN+1)}</button>`}</div>`;
- $('#ov').classList.remove('hidden');confetti(st===3?120:60);voice(last?'final':bon?'bonus-win':'win',last?'Amazing! You won back the Golden Honeycomb! But who is M? The mystery continues!':bon?'What a ride! You caught the Honey Express!':'Level complete! You caught M!');
+ $('#ov').classList.remove('hidden');confetti(st===3?120:60);voice(last2?'ch2-final':last?'final':bon?'bonus-win':'win',last2?'Incredible! You found the whole Secret Key! What will it open? Find out in Chapter 3!':last?'Amazing! You won back the Golden Honeycomb! But who is M? The mystery continues!':bon?'What a ride! You caught the Honey Express!':'Level complete! You caught M!');
  $('#again').onclick=()=>goLevel(LVN);$('#map').onclick=()=>showMap();if($('#next'))$('#next').onclick=()=>goLevel(LVN+1)}
 
 /* ============ levels: map, intro, results ============ */
-const PU={jump:['⬆','Jump','Jump over the yellow barriers (⬆ button, Space or swipe up)'],duck:['⬇','Duck','Duck under the red beams (⬇ button or swipe down)'],train:['🚃','Trains','Switch lanes to dodge the honey trains'],combo:['🔥','Combo','Spell words right in a row for a BIGGER turbo'],flower:['🌸','Speed Flower','Fly over it for a quick dash'],ring:['🌀','Wind Ring','Fly through it to WHOOSH forward'],rush:['🍯','Honey Rush','Grab 15 honey without a bump'],shield:['🫧','Bubble Shield','Saves you from one bump']};
+const PU={letters:['🔤','Letter Bubbles','Hear the word, then fly through its letters in the right order'],words:['☁️','Word Clouds','Hear the sentence, then fly through its words in the right order'],sgate:['📜','Sentence Gate','Write your own sentence with the secret word for a MEGA turbo'],jump:['⬆','Jump','Jump over the yellow barriers (⬆ button, Space or swipe up)'],duck:['⬇','Duck','Duck under the red beams (⬇ button or swipe down)'],train:['🚃','Trains','Switch lanes to dodge the honey trains'],combo:['🔥','Combo','Spell words right in a row for a BIGGER turbo'],flower:['🌸','Speed Flower','Fly over it for a quick dash'],ring:['🌀','Wind Ring','Fly through it to WHOOSH forward'],rush:['🍯','Honey Rush','Grab 15 honey without a bump'],shield:['🫧','Bubble Shield','Saves you from one bump']};
 function powerList(){return ['combo',...LV.feats].map(k=>`<div><b>${PU[k][0]}</b><span style="font-weight:800;color:#FFE08A">${PU[k][1]}</span><br>${PU[k][2]}</div>`).join('')}
 function piecesHTML(n){return `<div class="pcs">${[1,2,3,4,5].map(i=>`<span class="${i<=n?'on':''}"></span>`).join('')}</div>`}
 function showMap(){const p=progGet(),got=piecesGot(p);G.mode='card';
- $('#ovc').innerHTML=`<h2 class="f">Choose a level</h2><div class="small">Catch M in every level to win back the Golden Honeycomb!</div>${piecesHTML(got)}<div class="small">${got} of 5 honeycomb pieces</div>${(PREVIEW||(p.st[5]||0)>0)?`<button class="ghost xpbtn" id="xp">⚡ Expert mode: <b>${xOn()?'ON':'OFF'}</b></button><div class="small">Faster flying, a 30-second spell timer and only 2 listens. ⚡ Expert stars: ${Object.values(p.xs||{}).reduce((a,b)=>a+b,0)}</div>`:'<div class="small">🔒 Finish Level 5 to unlock ⚡ Expert mode</div>'}
-  <div class="lv">${LEVELS.map((l,i)=>{const n=i+1,st=p.st[n]||0,open=n<=p.un;return `<button data-lv="${n}" ${open?'':'disabled'} class="${open&&!st?'now':''}"><b>${open?l.e:'🔒'}</b>${l.bonus?'⭐ Bonus':'Level '+n}<br><span style="font-weight:800">${l.name}</span><div class="stars">${open?'★'.repeat(st)+'☆'.repeat(3-st):'&nbsp;'}</div>${open&&xOn()?`<div class="small">⚡ ${'★'.repeat((p.xs||{})[n]||0)}${'☆'.repeat(3-((p.xs||{})[n]||0))}</div>`:''}</button>`}).join('')}</div>`;
+ $('#ovc').innerHTML=`<h2 class="f">Choose a level</h2><div class="small">Catch M in every level to win back the Golden Honeycomb!</div>${piecesHTML(got)}<div class="small">${got} of 5 honeycomb pieces</div>${keysGot(p)?keysHTML(keysGot(p))+`<div class="small">${keysGot(p)} of 4 Secret Key pieces</div>`:''}${(PREVIEW||(p.st[5]||0)>0)?`<button class="ghost xpbtn" id="xp">⚡ Expert mode: <b>${xOn()?'ON':'OFF'}</b></button><div class="small">Faster flying, a 30-second spell timer and only 2 listens. ⚡ Expert stars: ${Object.values(p.xs||{}).reduce((a,b)=>a+b,0)}</div>`:'<div class="small">🔒 Finish Level 5 to unlock ⚡ Expert mode</div>'}
+  <div class="lv">${LEVELS.map((l,i)=>{const n=i+1,st=p.st[n]||0,open=n<=p.un;return (n===1?'<div class="chap">📖 Chapter 1 · The Golden Honeycomb</div>':n===7?`<div class="chap">☁️ Chapter 2 · The Secret Key ${open?'':'<span class="small">🔒 Catch M in Level 5 to unlock</span>'}</div>`:'')+`<button data-lv="${n}" ${open?'':'disabled'} class="${open&&!st?'now':''}"><b>${open?l.e:'🔒'}</b>${l.bonus?'⭐ Bonus':'Level '+n}<br><span style="font-weight:800">${l.name}</span><div class="stars">${open?'★'.repeat(st)+'☆'.repeat(3-st):'&nbsp;'}</div>${open&&xOn()?`<div class="small">⚡ ${'★'.repeat((p.xs||{})[n]||0)}${'☆'.repeat(3-((p.xs||{})[n]||0))}</div>`:''}</button>`}).join('')}</div>`;
  $('#ov').classList.remove('hidden');document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>goLevel(+b.dataset.lv));if($('#xp'))$('#xp').onclick=()=>{try{localStorage.setItem('hc-expert',xOn()?'0':'1')}catch(e){}showMap()}}
 function xOn(){try{return localStorage.getItem('hc-expert')==='1'}catch(e){return false}}
 function confetti(n){const C=['#FFC72C','#FFE08A','#FF7AD9','#7DFFB2','#8AD8FF','#B77DFF'];for(let i=0;i<n;i++){const d=document.createElement('div');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.width=(6+Math.random()*8)+'px';d.style.height=(8+Math.random()*10)+'px';d.style.background=C[i%C.length];d.style.animationDuration=(1.8+Math.random()*1.8)+'s';d.style.animationDelay=(Math.random()*.6)+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),4200)}}
 function levelIntro(){G.mode='card';$('#hud').classList.remove('hidden');hud();
- $('#ovc').innerHTML=`<div class="small" style="letter-spacing:3px">${LV.bonus?'⭐ BONUS LEVEL':'LEVEL '+LVN+' OF 5'}${EXPERT?'<span class="xbadge">⚡ EXPERT</span>':''}</div><div class="big" style="margin:6px 0">${LV.e}</div><h2 class="f">${LV.name}</h2><p style="font-size:18px;margin:4px 0">${LV.intro}</p>
-  ${LVN>1&&(LV.moves||LV.feats.length>LEVELS[LVN-2].feats.length)?`<div class="small" style="margin-top:8px">✨ NEW!</div><div class="how" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))">${(LV.moves?['jump','duck','train']:LV.feats.filter(f=>!LEVELS[LVN-2].feats.includes(f))).map(k=>`<div><b>${PU[k][0]}</b><span style="font-weight:800;color:#FFE08A">${PU[k][1]}</span><br>${PU[k][2]}</div>`).join('')}</div>`:''}
+ $('#ovc').innerHTML=`<div class="small" style="letter-spacing:3px">${LV.chap?'☁️ CHAPTER 2 · LEVEL '+(LVN-6)+' OF 4':LV.bonus?'⭐ BONUS LEVEL':'LEVEL '+LVN+' OF 5'}${EXPERT?'<span class="xbadge">⚡ EXPERT</span>':''}</div><div class="big" style="margin:6px 0">${LV.e}</div><h2 class="f">${LV.name}</h2><p style="font-size:18px;margin:4px 0">${LV.intro}</p>
+  ${LVN>1&&(LV.moves||(LV.newm&&LV.newm.length)||(!LV.chap&&LV.feats.length>LEVELS[LVN-2].feats.length))?`<div class="small" style="margin-top:8px">✨ NEW!</div><div class="how" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))">${(LV.moves?['jump','duck','train']:LV.newm&&LV.newm.length?LV.newm:LV.feats.filter(f=>!LEVELS[LVN-2].feats.includes(f))).map(k=>`<div><b>${PU[k][0]}</b><span style="font-weight:800;color:#FFE08A">${PU[k][1]}</span><br>${PU[k][2]}</div>`).join('')}</div>`:''}
   <div class="row"><button class="ghost" id="lvhow">❓ How to play</button><button class="gold" id="lvgo" style="font-size:24px;padding:14px 36px">▶ Go!</button></div>`;
  $('#ov').classList.remove('hidden');
  const start=()=>{audioStart();try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch(e){}$('#ov').classList.add('hidden')};
  $('#lvhow').onclick=()=>{start();howTo()};
  $('#lvgo').onclick=()=>{start();if(LVN===1)talk([{v:'l1-1',t:(ME&&ME.first_name&&!PREVIEW?`Hoo! Quick, Detective ${ME.first_name}!`:'Hoo! Quick, little detective!')+' The sneaky thief M has stolen the Golden Honeycomb!',say:'Hoo! Quick, little detective! The sneaky thief M has stolen the Golden Honeycomb!'},{v:'l1-2',t:'Chase M through the woods. Spell words at the Spell Gates to zoom faster!'},{w:'m',v:'l1-3',t:'Hee hee! You’ll never catch me!'}],howTo);
-  else talk([{v:'l'+LVN+'-1',t:LV.intro},{w:'m',v:'l'+LVN+'-2',t:['','','Catch me if you can, little bee!','You’re getting closer… but not close enough! Hee hee!','Sparkle, sparkle! You’ll never catch me in here!','This is your last chance, little bee!','All aboard the Honey Express! Bye bye, little bee!'][LVN]}],countdown)}}
+  else talk([{v:'l'+LVN+'-1',t:LV.intro},{w:'m',v:'l'+LVN+'-2',t:LV.mline||['','','Catch me if you can, little bee!','You’re getting closer… but not close enough! Hee hee!','Sparkle, sparkle! You’ll never catch me in here!','This is your last chance, little bee!','All aboard the Honey Express! Bye bye, little bee!'][LVN]}],countdown)}}
 const M_LINES_6='Choo choo! You really are the best detective… maybe I’ll tell you who I am next time! Hee hee!';
 const M_LINES=['','Oh no! Fine… take this piece. But I’m off to the Mushroom Glen! Hee hee!','Grr! Another piece gone! See you at the Moonlit Lake!','Splash! You’re fast… but the Crystal Caves will stop you!','Oh, my sparkly crystals! Fine! Meet me at the Royal Hive for the final chase!','Oh no… you caught me fair and square! Here is the last piece of the Golden Honeycomb.'];
 /* ============ start ============ */
@@ -519,31 +622,35 @@ function update(dt){G.t+=dt;const t=G.t,ud=bee.userData;
  ud.lan.rotation.z=Math.sin(t*3)*.3;ud.light.intensity=13+Math.sin(t*9);ud.shadow.position.set(bee.position.x,.03,bee.position.z);
  bub.material.opacity=.18+Math.sin(t*5)*.06;
  // thief ahead
- const tz=-7-G.gap*.24;thief.position.z=lerp(thief.position.z||tz,tz,Math.min(1,dt*2));thief.position.x=Math.sin(t*.7)*2.2;thief.position.y=.25+Math.sin(t*3)*.15;thief.rotation.y=Math.PI+Math.sin(t*.7)*.3;thief.userData.hc.rotation.z+=dt*3;
+ const tz=-7-G.gap*.24;thief.position.z=lerp(thief.position.z||tz,tz,Math.min(1,dt*2));thief.position.x=Math.sin(t*.7)*2.2;thief.position.y=lerp(thief.position.y,(CH?3.6:.25),Math.min(1,dt*3))+Math.sin(t*3)*.02;thief.rotation.y=Math.PI+Math.sin(t*.7)*.3;thief.userData.hc.rotation.z+=dt*3;
  // spawning
- if(run){G.nextSpawn-=mv;G.nextGate-=dt;
-  if(G.nextGate<=0&&!ITEMS.some(o=>o.kind==='gate')){spawn('gate',1,-78);G.nextGate=rand(LV.gate[0],LV.gate[1])}
-  if(G.nextSpawn<=0){const gateNear=ITEMS.some(o=>o.kind==='gate'&&o.m.position.z<-30);if(!gateNear){const free=Math.floor(Math.random()*3),kinds=LV.moves?['low','high','train']:['log','rock','bush'];
-    const n=G.dist<120?1:(Math.random()<LV.dbl?2:1);const lanes=[0,1,2].filter(l=>l!==free).sort(()=>Math.random()-.5).slice(0,n);lanes.forEach(l=>spawn(kinds[Math.floor(Math.random()*3)],l,-72));
+ if(run){G.nextSpawn-=mv;if(!CH)G.nextGate-=dt;
+  if(G.nextGate<=0&&!CH&&!ITEMS.some(o=>o.kind==='gate'||o.kind==='sgate')){const M=LV.mech||['gate'],ix=G.mi||0,mk=M[ix%M.length];G.mi=ix+1;if(mk==='letters'||mk==='words'){if(!chStart(mk))spawn('gate',1,-78)}else spawn(mk,1,-78);G.nextGate=rand(LV.gate[0],LV.gate[1])}
+  if(G.nextSpawn<=0&&!CH){const gateNear=ITEMS.some(o=>(o.kind==='gate'||o.kind==='sgate')&&o.m.position.z<-30);if(!gateNear){const free=Math.floor(Math.random()*3),kinds=LV.moves?['low','high','train']:LV.obs||['log','rock','bush'];
+    const n=G.dist<120?1:(Math.random()<LV.dbl?2:1);const lanes=[0,1,2].filter(l=>l!==free).sort(()=>Math.random()-.5).slice(0,n);lanes.forEach(l=>spawn(kinds[Math.floor(Math.random()*kinds.length)],l,-72));
     const r=Math.random(),pu=r<.22&&LV.feats.includes('flower')?'flower':r<.36&&LV.feats.includes('ring')?'ring':r<.44&&LV.feats.includes('shield')&&!G.shield?'shield':null;
     if(pu)spawn(pu,free,-72);else if(Math.random()<.8)for(let k=0;k<5;k++)spawn('honey',free,-72-k*2.2)}G.nextSpawn=rand(LV.sp[0],LV.sp[1])}}
+ if(run&&CH&&!CH.pending){CH.next-=mv;if(CH.next<=0)chWave()}
  // move items & collisions
  for(let i=ITEMS.length-1;i>=0;i--){const o=ITEMS[i];o.m.position.z+=mv;const z=o.m.position.z;
   if(o.kind==='honey'){o.m.rotation.y+=dt*3;if(!o.hit&&Math.abs(z)<.9&&Math.abs(o.m.position.x-G.x)<1.1){o.hit=true;G.honey++;G.streak++;sfx.honey();if(G.honey%10===0){G.gap=Math.max(0,G.gap-3)}if(G.streak>=15&&LV.feats.includes('rush')){G.streak=0;boostBy(2,6,'🍯 HONEY RUSH!')}hud()}if(o.hit){o.m.scale.multiplyScalar(.8);o.m.position.lerp(bee.position,.3)}}
   else if(PUY[o.kind]){o.m.rotation.y+=o.kind==='ring'?0:dt*2;o.m.position.y=PUY[o.kind]+Math.sin(t*3+i)*.12;
    if(!o.hit&&Math.abs(z)<.9&&o.lane===G.lane&&run){o.hit=true;o.m.visible=false;if(o.kind==='flower')boostBy(1.4,4,'🌸 SPEED FLOWER!');else if(o.kind==='ring')boostBy(1.6,6,'💨 WHOOSH!');else{G.shield=true;bub.visible=true;bigText('🫧 SHIELD!');sfx.clue()}}}
-  else if(o.kind==='gate'){o.m.userData.film.material.opacity=.22+Math.sin(t*4)*.08;if(!o.hit&&z>-7&&run){o.hit=true;o.m.visible=false;openSpell()}}
-  else{o.m.userData.warn.material.opacity=z>-25&&z<-3&&o.lane===G.lane?.35+Math.sin(t*12)*.2:0;
+  else if(o.kind==='gate'||o.kind==='sgate'){o.m.userData.film.material.opacity=.22+Math.sin(t*4)*.08;if(!o.hit&&z>-7&&run){o.hit=true;o.m.visible=false;o.kind==='sgate'?openSentGate():openSpell()}}
+  else if(o.kind==='ch'){o.m.position.y=1.45+Math.sin(t*3+o.lane*2)*.15;o.sp.material.rotation=Math.sin(t*2+o.lane)*.07;if(o.fade){o.m.scale.multiplyScalar(.86);if(o.m.scale.x<.05)o.m.visible=false}
+   if(!o.hit&&Math.abs(z)<.9&&o.lane===G.lane&&run)chHit(o)}
+  else{if(o.m.userData.spin)o.m.userData.spin.rotation.x+=dt*2.5;if(o.m.userData.bolt)o.m.userData.bolt.material.opacity=Math.random()<.07?1:.12;o.m.userData.warn.material.opacity=z>-25&&z<-3&&o.lane===G.lane?.35+Math.sin(t*12)*.2:0;
    const near=o.kind==='train'?Math.abs(z)<4.9:Math.abs(z)<.85,cleared=(o.kind==='low'&&G.hy>.75)||(o.kind==='high'&&G.dk>0);
    if(near&&cleared&&!o.ok&&o.lane===G.lane&&run){o.ok=true;tone(1046,.1,'sine',.06)}
    if(!o.hit&&!o.ok&&near&&o.lane===Math.round((G.x+2.6)/2.6)&&run){o.hit=true;if(G.boost>0){o.m.visible=false;tone(880,.1,'sine',.08)}else if(G.shield){G.shield=false;bub.visible=false;o.m.visible=false;bigText('🫧 POP! Saved!');tone(990,.15,'sine',.1)}else{G.wobble=1;G.bumps++;G.streak=0;G.gap=Math.min(100,G.gap+LV.bump);hud();sfx.bonk();bigText('💫 Bonk!')}}}
-  if(z>NEAR){scene.remove(o.m);ITEMS.splice(i,1)}}
+  if(z>NEAR){scene.remove(o.m);if(o.kind==='ch'&&o.sp){o.sp.material.map.dispose();o.sp.material.dispose()}ITEMS.splice(i,1)}}
+ for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.life-=dt;f.s.position.addScaledVector(f.v,dt);f.s.position.z+=mv;f.s.material.opacity=Math.max(0,f.life/.75);if(f.life<=0){scene.remove(f.s);FX.splice(i,1)}}
  if(run&&G.gap<=0)catchM();
  // camera
  const shake=G.wobble>.7?Math.sin(t*40)*.06:0;camera.position.set(G.x*.55+shake,3.7,7);camera.lookAt(G.x*.3,1.1,-11);camera.fov=lerp(camera.fov,G.boost>0?72:60,dt*3);camera.updateProjectionMatrix();
  // catching cutscene
  if(G.mode==='end'){G.cutT+=dt;const k=G.cutT;thief.position.z=lerp(thief.position.z,-3.2,dt*2);thief.position.x=lerp(thief.position.x,G.x,dt*2);
-  if(k>1.2&&!G.c1){G.c1=1;bigText('🎉 GOT YOU!');showRun(false);$('#dlgw').innerHTML='<img src="m.png" alt="">';$('#dlgn').textContent='???';$('#dlgt').textContent=LVN===6?M_LINES_6:M_LINES[LVN];$('#dlg').classList.remove('hidden');$('#dlg').style.pointerEvents='none';voice('catch'+LVN,(LVN===6?M_LINES_6:M_LINES[LVN]).replace(/[…]/g,','))}
+  if(k>1.2&&!G.c1){G.c1=1;bigText('🎉 GOT YOU!');showRun(false);$('#dlgw').innerHTML='<img src="m.png" alt="">';$('#dlgn').textContent='???';$('#dlgt').textContent=(LV.catch||(LVN===6?M_LINES_6:M_LINES[LVN]));$('#dlg').classList.remove('hidden');$('#dlg').style.pointerEvents='none';voice('catch'+LVN,((LV.catch||(LVN===6?M_LINES_6:M_LINES[LVN]))).replace(/[…]/g,','))}
   if(k>2.5){thief.position.y+=dt*(2+(k-2.5)*4);thief.position.z-=dt*6}
   if(k>6&&!G.c2){G.c2=1;$('#dlg').classList.add('hidden');$('#dlg').style.pointerEvents='';thief.visible=false;endCard()}}
 }
