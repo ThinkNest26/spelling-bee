@@ -210,6 +210,36 @@ button.mv{font-size:28px;padding:10px 34px}
 .result .e{font-size:80px}
 .party{position:fixed;inset:0;z-index:25;display:grid;place-items:center;pointer-events:auto;background:rgba(255,251,239,.35);animation:pin .25s ease-out}
 .party.out{animation:pout .4s ease-in forwards}
+
+/* ❄️ level 2: winter challenges */
+.icecard{background:linear-gradient(135deg,#0E2A4F,#1D5A8C);border-color:#5FA8DA}.icecard .rkbee{background:radial-gradient(circle,#2E6FA8,#0E2A4F 70%)}
+.icecard .rkbar i{background:linear-gradient(90deg,#38BDF8,#E0F7FF);box-shadow:0 0 12px #38BDF8}.chev.ice i.on{background:#7DD3FC}
+.wpanel{background:linear-gradient(135deg,#0C1C42,#1D3F7A);border-radius:28px;padding:20px 24px;margin:0 0 18px;color:#fff;text-align:left;border:3px solid #3B6FB6;position:relative;overflow:hidden}
+.wpanel.locked{display:flex;gap:18px;align-items:center;opacity:.95}.wplock{font-size:44px}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.wtile{background:rgba(255,255,255,.08);border:2px solid rgba(165,243,252,.35);border-radius:20px;padding:16px;text-align:left;color:#fff;cursor:pointer;display:flex;flex-direction:column;gap:4px;font:inherit;transition:transform .12s,background .12s}
+.wtile:hover{transform:translateY(-3px);background:rgba(255,255,255,.14)}.wtile .we{font-size:34px}.wtile b{font:700 20px Fredoka,Nunito,sans-serif}.wtile span{font-size:14px;color:#CFE6FA}.wtile em{font-style:normal;font-size:13px;font-weight:800;color:#FFD54A}
+.wstat{background:rgba(255,255,255,.12);border-radius:999px;padding:6px 14px;font-weight:800;font-size:18px}
+.wpanel .ans{max-width:480px}.wpanel .fb{max-width:520px;margin:12px auto 0}
+/* ❄️ winter-break opening screen */
+#champ.winter{background:radial-gradient(circle at 50% 30%,#3B6FB6 0%,#1D3F7A 50%,#0C1C42 100%)!important}
+#champ.winter .chrays{opacity:.35}
+#champ.winter .chtro{width:min(170px,34vw,22vh)}
+#champ.winter .chmsg{font-size:clamp(28px,4.6vw,54px);margin:10px 0 6px}
+#champ.winter .chmsg span{display:block;font-size:.62em;margin-top:4px}
+#champ.winter .chsub{font-size:clamp(16px,2.1vw,22px)}
+#champ.winter .chenter{margin-top:16px}
+#champ.winter .chmsg{color:#fff;text-shadow:0 4px 0 #2B5FA8,0 0 28px rgba(165,215,255,.9),0 10px 30px rgba(0,0,0,.45)}
+#champ.winter .chmsg span{color:#FFD54A;text-shadow:0 4px 0 #9A5F0E,0 10px 30px rgba(0,0,0,.45)}
+#champ.winter .chsub{color:#E3F1FF;max-width:760px;margin:0 auto}
+#champ.winter .chtro{filter:drop-shadow(0 0 30px rgba(190,230,255,.9)) drop-shadow(0 14px 20px rgba(0,0,0,.45))}
+#champ.winter .chenter{background:linear-gradient(180deg,#FFFFFF,#CFE9FF);color:#1D3F7A;border-color:#fff;box-shadow:0 7px 0 #5B8FCB,0 0 36px rgba(190,230,255,.85)}
+#champ .wcount{display:inline-block;margin-top:14px;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 18px;color:#fff;font-weight:800;font-size:clamp(15px,2vw,19px);animation:chrise .9s ease-out 1.2s both}
+.snowf{position:absolute;top:-40px;color:#fff;pointer-events:none;user-select:none;text-shadow:0 0 8px rgba(200,235,255,.9);animation:snowfall linear infinite}
+@keyframes snowfall{0%{transform:translate(0,-40px) rotate(0)}50%{transform:translate(var(--sx),50vh) rotate(180deg)}100%{transform:translate(0,105vh) rotate(360deg)}}
+.snowdrift{position:absolute;left:0;right:0;bottom:-2px;width:100%;height:70px;pointer-events:none;z-index:1}
+@media (prefers-reduced-motion:reduce){.snowf{animation-duration:30s!important}}
+
 @keyframes pin{from{opacity:0}}@keyframes pout{to{opacity:0}}
 .party .cf{position:absolute;top:-30px;width:12px;height:16px;border-radius:3px;font-style:normal;font-size:26px;line-height:1;animation:cfall 2s linear forwards}
 .party .cf:not(:empty){width:auto;height:auto;background:none}
@@ -1347,7 +1377,7 @@ function render(){
  const a=$('#app');
  if(V.screen==='home')a.innerHTML=home();
  else if(!ME){V={screen:'home',team:null};a.innerHTML=home()}
- else a.innerHTML=top()+`<main>${({team:teamView,learn:learnView,lcwc:lcwcView,test:testView,miss:missView,done:doneView,gap:gapView,games:gamesView,avatar:avatarView,realbee:rbView,wod:wodView,gballoon:balloonView,gdetect:detView,gbuild:buildView,gsilly:sillyView,gbrill:brillView,gfriend:friendView,ghive:hiveView,gcatch:catchView,ggarden:gardenView,grace:raceView,gl:glView,xdrill:xDrillView,xrules:xRulesView,xsent:xSentView,xweekly:xWeeklyView,xfamily:xFamilyView,xhtest:xHomeTestView,xsemi:xSemiView,lboard:lbGradeView})[V.screen]()}</main>`;
+ else a.innerHTML=top()+`<main>${({team:teamView,winter:winterView,learn:learnView,lcwc:lcwcView,test:testView,miss:missView,done:doneView,gap:gapView,games:gamesView,avatar:avatarView,realbee:rbView,wod:wodView,gballoon:balloonView,gdetect:detView,gbuild:buildView,gsilly:sillyView,gbrill:brillView,gfriend:friendView,ghive:hiveView,gcatch:catchView,ggarden:gardenView,grace:raceView,gl:glView,xdrill:xDrillView,xrules:xRulesView,xsent:xSentView,xweekly:xWeeklyView,xfamily:xFamilyView,xhtest:xHomeTestView,xsemi:xSemiView,lboard:lbGradeView})[V.screen]()}</main>`;
  after();if(V.screen==='team')setTimeout(()=>{try{rankCheck()}catch(e){}},400);if(V.screen==='ghive')hiveAfter();if(V.screen==='grace')raceAfter();
  try{actAfterRender()}catch(e){}
  try{tickerSync()}catch(e){}
@@ -1372,6 +1402,15 @@ const TROPHY=`<svg viewBox="0 0 240 290" aria-hidden="true"><defs><linearGradien
 <text x="120" y="252" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-weight="700" font-size="15" fill="#5A360C">2027</text></svg>`;
 function champMsg(sc){const S=sc.settings||{};if(S.champion&&String(S.champion).trim())return String(S.champion).trim();
  if(/ajman/i.test(sc.name||''))return 'Who will be the AJAC 2027 Spelling Bee Champion?';const n=String(sc.name||'').replace(/spelling bee/i,'').trim();return `Who will be the ${n?n+' ':''}2027 Spelling Bee Champion?`}
+/* ❄️ winter break: snow instead of fireworks on the opening screen (until school starts again) */
+const WINTER_FROM='2026-12-15',WINTER_TO='2027-01-04';
+function winterNow(){const d=dubaiDay();return d>=WINTER_FROM&&d<=WINTER_TO}
+function snowFall(box,n,fast){let h='';const F=['❄','❅','❆','•','❄','•'];
+ for(let i=0;i<n;i++){const f=F[i%F.length],dot=f==='•',size=dot?(6+Math.random()*8):(14+Math.random()*26),dur=fast?(3+Math.random()*3):(7+Math.random()*9);
+  h+=`<i class="snowf" style="left:${(Math.random()*100).toFixed(1)}vw;font-size:${size.toFixed(0)}px;opacity:${(dot?.6:.55+Math.random()*.45).toFixed(2)};--sx:${(Math.random()*80-40).toFixed(0)}px;animation-duration:${dur.toFixed(1)}s;animation-delay:-${(Math.random()*dur).toFixed(1)}s">${f}</i>`}
+ const w=document.createElement('div');w.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden';w.innerHTML=h;box.appendChild(w);return w}
+function sleighBells(){try{[0,.12,.24,.36,.6,.72,.84].forEach((t,i)=>bell(i%2?2637:3136,t,.5,.045));[1046.5,1318.5,1568,2093].forEach((f,i)=>bell(f,1.05+i*.11,1.3,.08))}catch(e){}}
+function winterDays(){try{const a=new Date(dubaiDay()+'T12:00:00'),b=new Date('2027-01-14T12:00:00');return Math.round((b-a)/864e5)}catch(e){return 0}}
 let CHAMP_DONE=false;
 function champSplash(){if(CHAMP_DONE||document.getElementById('champ'))return;const sc=curSchool();if(!sc)return;CHAMP_DONE=true;
  const o=document.createElement('div');o.id='champ';o.className='party';o.setAttribute('role','dialog');o.setAttribute('aria-label',champMsg(sc));
@@ -1383,16 +1422,24 @@ function champSplash(){if(CHAMP_DONE||document.getElementById('champ'))return;co
   <h1 class="chmsg">${esc(champMsg(sc))}</h1>
   <p class="chsub">Practise every day. It could be <b>YOU!</b> 🐝</p>
   <button class="chenter" id="chenter">🏆 Enter the Spelling Bee</button></div>`;
- document.body.appendChild(o);const sky=o.querySelector('.chsky');
+ const WIN=winterNow();
+ if(WIN){o.classList.add('winter');const nm=ME&&ME.first_name?', '+esc(ME.first_name):'',dl=winterDays();o.setAttribute('aria-label','Happy winter break! Keep practising!');
+  o.querySelector('.chmsg').innerHTML=`❄️ Happy Winter Break${nm}! ❄️<br><span>Keep those spellings sparkling!</span>`;
+  o.querySelector('.chsub').innerHTML=`Snow way you’re stopping now! 😄 A few words a day keeps your brain bee-utifully sharp. The <b>AJAC 2027 Spelling Bee Champion</b> could be <b>YOU!</b> 🐝`;
+  if(dl>0)o.querySelector('.chsub').insertAdjacentHTML('afterend',`<div class="wcount">⏳ Semi-finals in <b>${dl}</b> days. Let’s get ready!</div>`);
+  o.querySelector('#chenter').textContent='❄️ Let’s go, snow champion!';
+  o.insertAdjacentHTML('beforeend',`<svg class="snowdrift" viewBox="0 0 1200 90" preserveAspectRatio="none"><path d="M0 50 Q150 10 300 45 T600 40 T900 48 T1200 35 V90 H0Z" fill="#EAF5FF"/><path d="M0 70 Q200 40 400 66 T800 60 T1200 62 V90 H0Z" fill="#FFFFFF"/></svg>`)}
+ document.body.appendChild(o);const sky=o.querySelector('.chsky');if(WIN)snowFall(sky,70);
  /* browsers (Safari on Mac and iPhone above all) only allow sound after a tap, so the fireworks start when Enter is tapped:
     then the sound always plays. The tap also plays a tiny silent clip so iPhones play it even with the silent switch on. */
  const end=()=>{if(!o.isConnected)return;o.classList.add('out');setTimeout(()=>{o.remove();try{say("Hello! Let's practise your spellings!")}catch(x){}},450)};
  o.querySelector('#chskip').onclick=end;const btn=o.querySelector('#chenter');
- btn.onclick=()=>{if(btn.dataset.go)return;btn.dataset.go='1';
+ btn.onclick=e=>{if(e)e.stopPropagation();if(btn.dataset.started)return;btn.dataset.started='1';
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(x){}
   try{const el=new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=');el.play().catch(()=>{})}catch(x){}
   try{if(AC&&AC.state!=='running'){try{AC.close()}catch(x){}AC=null;ROOM=null}const a=ac();if(a&&a.resume)a.resume()}catch(x){}
   btn.classList.add('gone');setTimeout(()=>btn.remove(),400);
+  if(WIN){sleighBells();setTimeout(()=>{try{clapSound(true)}catch(x){}},900);const b=snowFall(sky,90,true);setTimeout(()=>b.remove(),6500);setTimeout(end,6500);return}
   try{happySound(true);setTimeout(()=>clapSound(true),250)}catch(x){}
   confettiWave(sky,60);for(let t=0;t<9200;t+=Math.random()<.5?380:700)fwLaunch(sky,t+100);setTimeout(()=>{if(o.isConnected)confettiWave(sky,45)},5000);setTimeout(end,10000)};
  setTimeout(()=>{try{btn.focus({preventScroll:true})}catch(x){}},900)}
@@ -1520,35 +1567,37 @@ function rankNeed(r,n){return r<=0?0:Math.max(1,Math.ceil(RANKS[r].p*n))}
 function rankOf(m,n){let r=0;for(let i=1;i<RANKS.length;i++)if(n&&m>=rankNeed(i,n))r=i;return r}
 function hiveLevel(h){if(!h||!h.kids)return 0;const avg=h.total/h.kids;let l=0;HIVE_LV.forEach((v,i)=>{if(avg>=v)l=i+1});return l}
 function hiveNeed(l,h){return Math.ceil(HIVE_LV[l]*(h.kids||1))}
-function beeHero(r,f,s){f=FINISH[f]||FINISH[0];const id='bh'+Math.random().toString(36).slice(2,7),F=f.c,D=f.d;
+function beeHero(r,f,s,x){f=FINISH[f]||FINISH[0];x=typeof x==='number'?x:-1;const id='bh'+Math.random().toString(36).slice(2,7),F=x>=1?'#D6F3FF':f.c,D=x>=1?'#4A9BD1':f.d,WS=x>=2?'#F0FBFF':(r>=2?'#22D3EE':'#B9D6E6'),FL=x>=6?'#7DD3FC':'#FB923C';
  return `<svg viewBox="0 0 200 200" width="${s}" height="${s}" aria-hidden="true" class="beehero"><defs>
  <linearGradient id="${id}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD54A"/><stop offset="1" stop-color="#E59A00"/></linearGradient>
  <linearGradient id="${id}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${F}"/><stop offset="1" stop-color="${D}"/></linearGradient>
  <linearGradient id="${id}v" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#22D3EE"/><stop offset=".5" stop-color="#A5F3FC"/><stop offset="1" stop-color="#0891B2"/></linearGradient>
  <radialGradient id="${id}g"><stop offset="0" stop-color="#FFE27A" stop-opacity=".75"/><stop offset="1" stop-color="#FFE27A" stop-opacity="0"/></radialGradient>
  <linearGradient id="${id}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E0F7FF" stop-opacity=".85"/><stop offset="1" stop-color="#9AD7F0" stop-opacity=".25"/></linearGradient></defs>
- ${r>=7?`<circle cx="100" cy="104" r="96" fill="url(#${id}g)"><animate attributeName="r" values="90;98;90" dur="2.4s" repeatCount="indefinite"/></circle>`:''}
+ ${x>=7?`<circle cx="100" cy="104" r="96" fill="#7DD3FC" opacity=".22"><animate attributeName="r" values="88;98;88" dur="2.4s" repeatCount="indefinite"/></circle><text x="22" y="40" font-size="16" fill="#fff">❄</text><text x="168" y="60" font-size="12" fill="#fff">❄</text><text x="30" y="170" font-size="12" fill="#fff">❄</text><text x="164" y="160" font-size="16" fill="#fff">❄</text>`:r>=7?`<circle cx="100" cy="104" r="96" fill="url(#${id}g)"><animate attributeName="r" values="90;98;90" dur="2.4s" repeatCount="indefinite"/></circle>`:''}
  <g class="bwing" style="transform-origin:100px 90px">
-  <path d="M92 86 L28 40 L14 70 L40 98 Z" fill="url(#${id}w)" stroke="${r>=2?'#22D3EE':'#B9D6E6'}" stroke-width="${r>=2?3:2}"/>
-  <path d="M108 86 L172 40 L186 70 L160 98 Z" fill="url(#${id}w)" stroke="${r>=2?'#22D3EE':'#B9D6E6'}" stroke-width="${r>=2?3:2}"/>
-  <path d="M92 100 L36 112 L44 134 L88 114 Z" fill="url(#${id}w)" stroke="${r>=2?'#22D3EE':'#B9D6E6'}" stroke-width="${r>=2?2.5:1.5}"/>
-  <path d="M108 100 L164 112 L156 134 L112 114 Z" fill="url(#${id}w)" stroke="${r>=2?'#22D3EE':'#B9D6E6'}" stroke-width="${r>=2?2.5:1.5}"/>
-  ${r>=2?`<path d="M30 46 L22 66 M170 46 L178 66" stroke="#A5F3FC" stroke-width="2" opacity=".9"/>`:''}</g>
- ${r>=6?`<g><path d="M80 168 l-6 22 l6 -6 l6 6 z" fill="#FB923C"><animate attributeName="opacity" values="1;.55;1" dur=".35s" repeatCount="indefinite"/></path><path d="M120 168 l-6 22 l6 -6 l6 6 z" fill="#FB923C"><animate attributeName="opacity" values=".55;1;.55" dur=".35s" repeatCount="indefinite"/></path>
+  <path d="M92 86 L28 40 L14 70 L40 98 Z" fill="url(#${id}w)" stroke="${WS}" stroke-width="${r>=2?3:2}"/>
+  <path d="M108 86 L172 40 L186 70 L160 98 Z" fill="url(#${id}w)" stroke="${WS}" stroke-width="${r>=2?3:2}"/>
+  <path d="M92 100 L36 112 L44 134 L88 114 Z" fill="url(#${id}w)" stroke="${WS}" stroke-width="${r>=2?2.5:1.5}"/>
+  <path d="M108 100 L164 112 L156 134 L112 114 Z" fill="url(#${id}w)" stroke="${WS}" stroke-width="${r>=2?2.5:1.5}"/>
+  ${r>=2?`<path d="M30 46 L22 66 M170 46 L178 66" stroke="#A5F3FC" stroke-width="2" opacity=".9"/>`:''}
+  ${x>=2?`<path d="M40 62 l12 8 m-6 -10 l-2 14 M160 62 l-12 8 m6 -10 l2 14 M56 118 l10 -4 M144 118 l-10 -4" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".9"/>`:''}</g>
+ ${r>=6?`<g><path d="M80 168 l-6 22 l6 -6 l6 6 z" fill="${FL}"><animate attributeName="opacity" values="1;.55;1" dur=".35s" repeatCount="indefinite"/></path><path d="M120 168 l-6 22 l6 -6 l6 6 z" fill="${FL}"><animate attributeName="opacity" values=".55;1;.55" dur=".35s" repeatCount="indefinite"/></path>
   <rect x="72" y="150" width="16" height="20" rx="4" fill="url(#${id}m)" stroke="#1F2333" stroke-width="2"/><rect x="112" y="150" width="16" height="20" rx="4" fill="url(#${id}m)" stroke="#1F2333" stroke-width="2"/></g>`:''}
  <path d="M100 178 L94 166 L106 166 Z" fill="#1F2333"/>
  <ellipse cx="100" cy="140" rx="30" ry="32" fill="url(#${id}a)" stroke="#1F2333" stroke-width="3"/>
  <path d="M72 130 Q100 138 128 130 L129 142 Q100 150 71 142 Z M75 154 Q100 161 125 154 L121 164 Q100 170 79 164 Z" fill="#1F2333"/>
  <ellipse cx="100" cy="100" rx="25" ry="20" fill="#2A3045" stroke="#1F2333" stroke-width="3"/>
- ${r>=3?`<path d="M80 92 L120 92 L124 106 L100 118 L76 106 Z" fill="url(#${id}m)" stroke="#1F2333" stroke-width="2.5"/><path d="M100 97 l6 3.5 v7 l-6 3.5 l-6 -3.5 v-7 z" fill="#1F2333" stroke="#FFD54A" stroke-width="1.6"/>`:''}
+ ${r>=3?`<path d="M80 92 L120 92 L124 106 L100 118 L76 106 Z" fill="url(#${id}m)" stroke="#1F2333" stroke-width="2.5"/>${x>=3?`<path d="M100 95 v16 M93 99 l14 8 M107 99 l-14 8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="100" cy="103" r="2.6" fill="#7DD3FC"/>`:`<path d="M100 97 l6 3.5 v7 l-6 3.5 l-6 -3.5 v-7 z" fill="#1F2333" stroke="#FFD54A" stroke-width="1.6"/>`}`:''}
  ${r>=4?`<path d="M70 90 Q66 80 78 82 L86 96 L74 102 Z" fill="url(#${id}m)" stroke="#1F2333" stroke-width="2.5"/><path d="M130 90 Q134 80 122 82 L114 96 L126 102 Z" fill="url(#${id}m)" stroke="#1F2333" stroke-width="2.5"/>`:''}
- ${r>=5?`<path d="M100 36 L112 50 L100 46 L88 50 Z" fill="url(#${id}m)" stroke="#1F2333" stroke-width="2"/>`:`<path d="M90 50 Q82 30 70 26 M110 50 Q118 30 130 26" stroke="#8C97AD" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="70" cy="26" r="4" fill="#FFD54A" stroke="#1F2333" stroke-width="2"/><circle cx="130" cy="26" r="4" fill="#FFD54A" stroke="#1F2333" stroke-width="2"/>`}
+ ${x>=4?`<path d="M70 100 l3 12 l3 -11 l3 8 l2 -9 Z M130 100 l-3 12 l-3 -11 l-3 8 l-2 -9 Z" fill="#E0F7FF" stroke="#4A9BD1" stroke-width="1.2"/>`:''}
+ ${r>=5?`<path d="M100 36 L112 50 L100 46 L88 50 Z" fill="url(#${id}m)" stroke="#1F2333" stroke-width="2"/>${x>=5?`<path d="M84 46 l-6 -12 l10 8 Z M116 46 l6 -12 l-10 8 Z" fill="#E0F7FF" stroke="#4A9BD1" stroke-width="1.5"/>`:''}`:`<path d="M90 50 Q82 30 70 26 M110 50 Q118 30 130 26" stroke="#8C97AD" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="70" cy="26" r="4" fill="#FFD54A" stroke="#1F2333" stroke-width="2"/><circle cx="130" cy="26" r="4" fill="#FFD54A" stroke="#1F2333" stroke-width="2"/>`}
  <circle cx="100" cy="64" r="24" fill="${r>=5?`url(#${id}m)`:'#2A3045'}" stroke="#1F2333" stroke-width="3"/>
  ${r>=5?`<path d="M78 58 Q100 44 122 58" stroke="#1F2333" stroke-width="2" fill="none"/><path d="M76 62 l-8 -4 M124 62 l8 -4" stroke="#1F2333" stroke-width="3"/>`:''}
  ${r>=1?`<path d="M80 60 Q100 52 120 60 L118 72 Q100 78 82 72 Z" fill="url(#${id}v)" stroke="#1F2333" stroke-width="2.5"/><path d="M86 62 L96 60" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".9"/>`
    :`<path d="M82 58 L96 62 L94 72 L84 70 Z M118 58 L104 62 L106 72 L116 70 Z" fill="#0F1220"/><path d="M86 61 l4 1" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M114 61 l-4 1" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`}
  <path d="M92 80 Q100 84 108 80" stroke="#FFD54A" stroke-width="2.5" fill="none" stroke-linecap="round"/>
- ${r>=7?`<g><path d="M80 34 L86 18 L94 28 L100 12 L106 28 L114 18 L120 34 Z" fill="#FFD54A" stroke="#C9921A" stroke-width="2"/><circle cx="100" cy="26" r="3" fill="#F472B6"/></g>`:''}
+ ${r>=7?`<g><path d="M80 34 L86 18 L94 28 L100 12 L106 28 L114 18 L120 34 Z" fill="${x>=7?'#E0F7FF':'#FFD54A'}" stroke="${x>=7?'#38BDF8':'#C9921A'}" stroke-width="2"/><circle cx="100" cy="26" r="3" fill="${x>=7?'#38BDF8':'#F472B6'}"/></g>`:''}
  </svg>`}
 function chevrons(r){return `<span class="chev">${RANKS.map((x,i)=>`<i class="${i<=r?'on':''}"></i>`).join('')}</span>`}
 /* the child's rank card (replaces the "I have learnt" panel on their own list) */
@@ -1565,7 +1614,7 @@ function rankCard(t){const m=mastered(t.id),n=WORDS[t.id].length,r=rankOf(m,n),f
 let GH={d:null,busy:false,at:0,code:null};
 function ghKick(){if(GH.code!==ME.code)GH={d:null,busy:false,at:0,code:ME.code};if(!GH.busy&&(!GH.d||Date.now()-GH.at>60000))setTimeout(ghLoad,0)}
 async function ghLoad(){if(!ME||GH.busy)return;GH.busy=true;const d=await xRun('sb_grade_hive',{p_code:ME.code});GH.busy=false;if(GH.code!==ME.code)return;GH.at=Date.now();
- GH.d=(d&&typeof d.total==='number')?d:{error:1};if(V.screen==='team'){const el=document.getElementById('ghbox');if(el)el.outerHTML=hivePanel();const rc=document.querySelector('.rankcard');if(rc&&V.team===ME.team)rc.outerHTML=rankCard(T(V.team))}rankCheck()}
+ GH.d=(d&&typeof d.total==='number')?d:{error:1};if(V.screen==='team'){const el=document.getElementById('ghbox');if(el)el.outerHTML=hivePanel();const rc=document.querySelector('.rankcard');if(rc&&V.team===ME.team)rc.outerHTML=lvl2(ME.team)?iceCard(T(V.team)):rankCard(T(V.team))}rankCheck()}
 function hexGrid(fill,cells){let h='',i=0;const cols=15,rows=Math.ceil(cells/cols),w=26,hh=22.5;
  for(let r=0;r<rows;r++)for(let c=0;c<cols&&i<cells;c++,i++){const x=c*w+(r%2?w/2:0)+14,y=r*hh+15,on=i<fill;
   h+=`<path d="M${x} ${y-13} l11.3 6.5 v13 l-11.3 6.5 l-11.3 -6.5 v-13 z" class="${on?'hx on':'hx'}" style="${on?`animation-delay:${(i*0.012).toFixed(2)}s`:''}"/>`}
@@ -1586,22 +1635,111 @@ function rankCheck(){if(!ME||V.screen!=='team'||V.team!==ME.team)return;
  if(newsDue||document.querySelector('#champ,#newsx,#sbbreak,.smodal,.vback,.party,.kspov,#lvup')){clearTimeout(rankCheck.t);rankCheck.t=setTimeout(rankCheck,1500);return}let seen={};try{seen=JSON.parse(localStorage.getItem(rankKey())||'null')}catch(e){}
  const m=mastered(ME.team),n=(WORDS[ME.team]||[]).length,r=rankOf(m,n),fl=GH.d&&!GH.d.error?hiveLevel(GH.d):null;
  const save=o=>{try{localStorage.setItem(rankKey(),JSON.stringify(o))}catch(e){}};
- if(!seen){save({r,f:fl});return}
- if(r>seen.r){save({r,f:fl==null?seen.f:fl});return levelUp('RANK UP!',RANKS[r].n,'New gear unlocked: '+RANKS[r].g,r,fl==null?(seen.f||0):fl)}
- if(fl!=null&&seen.f!=null&&fl>seen.f){save({r,f:fl});return levelUp(gradeName(ME.grade).toUpperCase()+' HIVE · LEVEL '+fl,FINISH[fl].n+' armour','Your whole grade built the next level of the hive together!',r,fl)}
+ const L2=lvl2(ME.team),ir=L2?iceRank(ME.team):0;
+ if(!seen){save({r,f:fl,l2:L2,ir});return}
+ if(L2&&!seen.l2){save(Object.assign(seen,{r,l2:true,ir}));return levelUp('LEVEL 2 UNLOCKED!','Winter Challenges','Every word secure! Now freeze them all in 4 new challenges and climb the ice ranks.',7,fl==null?(seen.f||0):fl,0)}
+ if(L2&&ir>(seen.ir||0)){save(Object.assign(seen,{ir}));return levelUp('ICE RANK UP!',ICE_RANKS[ir].n,'New ice gear: '+ICE_RANKS[ir].g,7,fl==null?(seen.f||0):fl,ir)}
+ if(r>seen.r){save(Object.assign(seen,{r,f:fl==null?seen.f:fl}));return levelUp('RANK UP!',RANKS[r].n,'New gear unlocked: '+RANKS[r].g,r,fl==null?(seen.f||0):fl)}
+ if(fl!=null&&seen.f!=null&&fl>seen.f){save(Object.assign(seen,{r,f:fl}));return levelUp(gradeName(ME.grade).toUpperCase()+' HIVE · LEVEL '+fl,FINISH[fl].n+' armour','Your whole grade built the next level of the hive together!',r,fl,L2?ir:undefined)}
  if(fl!=null&&seen.f==null){seen.f=fl;save(seen)}else if(r<seen.r){seen.r=r;save(seen)}}
-function levelUp(top,big,sub,r,fl){const o=document.getElementById('lvup');if(o)o.remove();const d=document.createElement('div');d.id='lvup';d.className='lvup';
- d.innerHTML=`<div class="lvbox"><div class="rkl" style="font-size:15px">${esc(top)}</div><div class="lvbee">${beeHero(r,fl,190)}</div><div class="f lvn">${esc(big)}</div><p>${esc(sub)}</p><button class="y" id="lvok">Awesome →</button></div>`;
+function levelUp(top,big,sub,r,fl,x){const o=document.getElementById('lvup');if(o)o.remove();const d=document.createElement('div');d.id='lvup';d.className='lvup';
+ d.innerHTML=`<div class="lvbox"><div class="rkl" style="font-size:15px">${esc(top)}</div><div class="lvbee">${beeHero(r,fl,190,x)}</div><div class="f lvn">${esc(big)}</div><p>${esc(sub)}</p><button class="y" id="lvok">Awesome →</button></div>`;
  document.body.appendChild(d);try{confettiWave(d,70)}catch(e){}try{fwPop(0,true);fwPop(.5);crowdCheer(.2,2.6)}catch(e){}
  d.querySelector('#lvok').onclick=()=>d.remove()}
+
+/* ===================== ❄️ LEVEL 2 · WINTER CHALLENGES (unlocked when every word is secure) ===================== */
+const ICE_RANKS=[
+ {n:'Frost Recruit',g:'Your Legend bee, ready for the ice'},
+ {n:'Frost Scout',g:'Frost armour'},
+ {n:'Snow Forager',g:'Ice-crystal wings'},
+ {n:'Ice Pilot',g:'Snowflake chest emblem'},
+ {n:'Glacier Guardian',g:'Icicle shoulder spikes'},
+ {n:'Blizzard Commander',g:'Frost helmet'},
+ {n:'Arctic Elite',g:'Ice-blue jet boosters'},
+ {n:'Ice Legend',g:'Crystal crown and snow aura'}];
+const ICE_P=[0,.05,.15,.30,.45,.60,.80,1],ICE_RUN=3;/* a word is "frozen" after 3 correct answers in the challenges */
+const WCH=[
+ {k:'sprint',e:'🌨️',n:'Blizzard Sprint',d:'60 seconds. Spell as many words as you can before the blizzard hits!'},
+ {k:'once',e:'🧊',n:'Frozen Ears',d:'You can hear each word only ONCE. Listen carefully!'},
+ {k:'back',e:'🔄',n:'Backwards Bee',d:'Hear the word, then spell it backwards. Brain freeze!'},
+ {k:'boss',e:'👑',n:'Ice Boss',d:'3 lives. The timer gets shorter with every word. Can you beat the boss?'}];
+function lvl2(t){const n=(WORDS[t]||[]).length;return !!n&&mastered(t)>=n}
+function iceMap(t){const p=prog(t);p.ice=p.ice||{};return p.ice}
+function iceCount(t){const m=iceMap(t);return (WORDS[t]||[]).filter(w=>(+m[w]||0)>=ICE_RUN).length}
+function iceRank(t){const n=(WORDS[t]||[]).length,m=iceCount(t);let r=0;for(let i=1;i<ICE_P.length;i++)if(n&&m>=Math.max(1,Math.ceil(ICE_P[i]*n)))r=i;return r}
+function iceNeed(r,n){return r<=0?0:Math.max(1,Math.ceil(ICE_P[r]*n))}
+let ICEL={code:null,busy:false};
+async function iceLoad(){if(!ME||ICEL.busy||ICEL.code===ME.code)return;ICEL.busy=true;const d=await xRun('sb_ice_get',{p_code:ME.code});ICEL.busy=false;ICEL.code=ME.code;
+ if(d&&typeof d==='object'){const m=iceMap(ME.team);let ch=false;Object.entries(d).forEach(([w,c])=>{c=Math.min(ICE_RUN,+c||0);if(c>(+m[w]||0)){m[w]=c;ch=true}});if(ch){savePR();if(V.screen==='team')render()}}}
+function iceAdd(t,w){const m=iceMap(t);if((+m[w]||0)<ICE_RUN){m[w]=(+m[w]||0)+1;savePR();if(ME&&t===ME.team)xRun('sb_ice_add',{p_code:ME.code,p_word:w})}}
+function iceCard(t){const n=WORDS[t.id].length,m=iceCount(t.id),r=iceRank(t.id),nx=ICE_RANKS[r+1],fl=hiveLevel(GH.d);
+ const need=nx?iceNeed(r+1,n):n,prev=iceNeed(r,n),pct=nx?Math.round((m-prev)/Math.max(1,need-prev)*100):100;
+ return `<div class="rankcard icecard"><div class="rkbee">${beeHero(7,fl,150,r)}</div><div class="rkinfo">
+  <div class="rkl" style="color:#A5F3FC">LEVEL 2 · WINTER CHALLENGES · ICE RANK ${r+1} OF 8</div>
+  <div class="rkn f">${ICE_RANKS[r].n}</div><span class="chev ice">${ICE_RANKS.map((x,i)=>`<i class="${i<=r?'on':''}"></i>`).join('')}</span>
+  <div class="rkbar"><i style="width:${Math.max(3,Math.min(100,pct))}%"></i></div>
+  <div class="rkt">${nx?`<b>${m}</b> frozen words · <b>${need-m}</b> more to <b>${nx.n}</b>`:`All <b>${n}</b> words frozen. You are an <b>Ice Legend</b>!`}</div>
+  ${nx?`<div class="rkg">Next ice gear: <b>${nx.g}</b></div>`:''}
+  <div class="rkg" style="opacity:.75">A word freezes 🧊 when you spell it right ${ICE_RUN} times in the Winter Challenges · ⭐ ${totalStars()} stars to spend</div></div></div>`}
+function winterPanel(t){const n=WORDS[t.id].length,m=mastered(t.id);
+ if(!lvl2(t.id))return `<div class="wpanel locked"><div class="wplock">🔒</div><div><div class="rkl" style="color:#A5F3FC">LEVEL 2 · WINTER CHALLENGES</div><div class="f" style="font-size:24px;color:#fff">Secure all ${n} words to unlock Level 2</div><div class="rkbar" style="margin-top:8px"><i style="width:${Math.round(m/n*100)}%"></i></div><div class="rkg">${m} of ${n} secure · ${n-m} to go</div></div></div>`;
+ iceLoad();
+ return `<div class="wpanel"><div class="rkl" style="color:#A5F3FC">LEVEL 2 UNLOCKED</div><div class="f" style="font-size:30px;color:#fff;margin:2px 0 12px">❄️ Winter Challenges</div>
+ <div class="wgrid">${WCH.map(c=>`<button class="wtile" data-wcgo="${c.k}"><div class="we">${c.e}</div><b>${c.n}</b><span>${c.d}</span>${WCB[c.k]?`<em>Best: ${WCB[c.k]}</em>`:''}</button>`).join('')}</div></div>`}
+let WCB={};try{WCB=JSON.parse(localStorage.getItem('sb-wcbest')||'{}')||{}}catch(e){}
+/* ---------- the challenge games ---------- */
+let WC=null,WCT=null;
+function wcStart(k){if(!ME)return;const t=ME.team,words=shuffle(WORDS[t]);
+ WC={k,t,list:k==='sprint'||k==='boss'?words:words.slice(0,10),i:0,val:'',fb:null,score:0,lives:3,heard:0,gained:0,done:false,missed:[]};
+ if(k==='sprint')WC.end=Date.now()+60000;if(k==='boss')WC.wend=Date.now()+wcBossSecs()*1000;
+ V.screen='winter';render();window.scrollTo(0,0);wcTick();setTimeout(()=>wcHear(),350)}
+function wcBossSecs(){return Math.max(7,20-WC.i)}
+function wcTarget(w){return WC.k==='back'?[...w].reverse().join(''):w}
+function wcHear(){if(!WC||WC.done||WC.fb)return;const w=WC.list[WC.i];if(WC.k==='once'&&WC.heard>=1)return;WC.heard++;say(w);const b=document.getElementById('wchear');if(b&&WC.k==='once'){b.disabled=true;b.textContent='🔇 No more listens'}document.getElementById('ans')?.focus()}
+function wcTick(){clearInterval(WCT);WCT=setInterval(()=>{if(!WC||V.screen!=='winter'){clearInterval(WCT);return}if(WC.done)return;const now=Date.now();
+ if(WC.k==='sprint'){const left=Math.max(0,Math.ceil((WC.end-now)/1000));const el=document.getElementById('wctime');if(el)el.textContent=left+'s';if(left<=0){wcFinish()}}
+ if(WC.k==='boss'&&!WC.fb){const left=Math.max(0,Math.ceil((WC.wend-now)/1000));const el=document.getElementById('wctime');if(el)el.textContent=left+'s';if(left<=0)wcCheck(true)}},250)}
+function wcCheck(timeUp){if(!WC||WC.done||WC.fb)return;const v=timeUp?(readAns()||''):readAns();if(!v&&!timeUp)return;const w=WC.list[WC.i],ok=!!v&&same(v,wcTarget(w));
+ WC.val=v;WC.fb=ok?'ok':(timeUp&&!v?'time':'bad');award(WC.t,w,ok);
+ if(ok){WC.score++;iceAdd(WC.t,w);WC.gained++;gGood()}else{WC.missed.push(w);oops();if(WC.k==='boss')WC.lives--}
+ render();const fast=WC.k==='sprint';setTimeout(()=>{if(fast&&WC&&WC.fb)wcNext()},ok?650:1400)}
+function wcNext(){if(!WC)return;WC.fb=null;WC.val='';WC.heard=0;WC.i++;
+ if((WC.k==='boss'&&WC.lives<=0)||WC.i>=WC.list.length){if(WC.k==='sprint'&&WC.i>=WC.list.length){WC.list=WC.list.concat(shuffle(WORDS[WC.t]))}else return wcFinish()}
+ if(WC.k==='boss')WC.wend=Date.now()+wcBossSecs()*1000;render();setTimeout(()=>wcHear(),250)}
+function wcFinish(){if(!WC||WC.done)return;WC.done=true;WC.fb=null;clearInterval(WCT);if(!WCB[WC.k]||WC.score>WCB[WC.k]){WCB[WC.k]=WC.score;WC.best=true;try{localStorage.setItem('sb-wcbest',JSON.stringify(WCB))}catch(e){}}
+ render();try{if(WC.score>=5){happySound(true);setTimeout(()=>clapSound(true),200)}}catch(e){}}
+function winterView(){if(!WC)return `<div class="panel"><p>Choose a Winter Challenge.</p><button class="y" data-go="team">Back</button></div>`;
+ const c=WCH.find(x=>x.k===WC.k),w=WC.list[WC.i];
+ const head=`<div class="row" style="justify-content:space-between;margin-bottom:12px"><button class="back" data-wcquit="1">← Back</button><div class="f" style="font-size:22px">${c.e} ${c.n}</div></div>`;
+ if(WC.done)return head+`<div class="wpanel" style="text-align:center"><div style="font-size:70px">${WC.score>=8?'🏆':WC.score>=4?'❄️':'⛄'}</div><div class="f" style="font-size:36px;color:#fff">${WC.score} ${WC.score===1?'word':'words'}${WC.k==='sprint'?' in 60 seconds':''}!</div>
+  ${WC.best?`<div class="rkl" style="color:#FFD54A;font-size:15px;margin-top:6px">NEW PERSONAL BEST!</div>`:''}<p class="rkt">You gave your bee <b>${WC.gained}</b> ice point${WC.gained===1?'':'s'} 🧊</p>
+  ${WC.missed.length?`<p class="rkg">Practise these again: <b>${[...new Set(WC.missed)].slice(0,8).map(esc).join(', ')}</b></p>`:''}
+  <div class="row" style="justify-content:center;margin-top:16px"><button class="y" data-wcgo="${WC.k}">Play again ❄️</button><button class="w" data-wcquit="1">Back to my bee</button></div></div>`;
+ const stat=WC.k==='sprint'?`<span class="wstat">⏱ <b id="wctime">${Math.max(0,Math.ceil((WC.end-Date.now())/1000))}s</b></span><span class="wstat">✅ ${WC.score}</span>`
+  :WC.k==='boss'?`<span class="wstat">${'❤️'.repeat(Math.max(0,WC.lives))}${'🤍'.repeat(3-Math.max(0,WC.lives))}</span><span class="wstat">⏱ <b id="wctime">${wcBossSecs()}s</b></span><span class="wstat">✅ ${WC.score}</span>`
+  :`<span class="wstat">Word ${WC.i+1} of ${WC.list.length}</span><span class="wstat">✅ ${WC.score}</span>`;
+ const fbtxt=WC.fb==='ok'?pick(PRAISE)+' 🧊':WC.fb==='time'?'Time’s up! It was <b>'+esc(wcTarget(w))+'</b>':'Not quite! It was <b>'+esc(wcTarget(w))+'</b>';
+ return head+`<div class="wpanel" style="text-align:center"><div class="row" style="justify-content:center;gap:10px;margin-bottom:12px">${stat}</div>
+  <p class="rkt" style="margin:0 0 12px">${WC.k==='back'?'Spell the word <b>backwards</b>! (cat → tac)':WC.k==='once'?'You can only listen <b>once</b>!':'Listen and spell it!'}</p>
+  <button class="y hear" id="wchear" data-wchear="1" ${WC.k==='once'&&WC.heard>=1?'disabled':''}>${WC.k==='once'&&WC.heard>=1?'🔇 No more listens':'🔊 Hear the word'}</button>
+  <div style="margin-top:16px"><input class="ans" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${WC.k==='back'?'spell it backwards':'spell it here'}" value="${esc(WC.val)}" ${WC.fb?'disabled':''}></div>
+  ${WC.fb?`<div class="fb ${WC.fb==='ok'?'ok':'bad'}">${fbtxt}</div>${WC.k==='sprint'?'':`<div class="row" style="justify-content:center;margin-top:14px"><button class="y" data-wcnext="1">${(WC.k==='boss'&&WC.lives<=0)||WC.i+1>=WC.list.length?'See my score 🏁':'Next word →'}</button></div>`}`
+   :`${kb()}<div class="row" style="justify-content:center;margin-top:16px"><button class="y" data-wccheck="1">Check ✔</button></div>`}</div>`}
+document.addEventListener('click',e=>{const t=e.target;
+ const g=t.closest('[data-wcgo]');if(g){e.stopPropagation();wcStart(g.dataset.wcgo);return}
+ if(t.closest('[data-wchear]')){wcHear();return}
+ if(t.closest('[data-wccheck]')){wcCheck(false);return}
+ if(t.closest('[data-wcnext]')){wcNext();return}
+ if(t.closest('[data-wcquit]')){clearInterval(WCT);WC=null;V.screen='team';V.team=ME?ME.team:V.team;render();window.scrollTo(0,0)}},true);
+document.addEventListener('keydown',e=>{if(V.screen==='winter'&&e.key==='Enter'&&e.target.id==='ans'){e.preventDefault();if(WC&&!WC.fb)wcCheck(false);else if(WC&&WC.fb&&WC.k!=='sprint')wcNext()}});
 
 function teamView(){
  const t=T(V.team);const m=mastered(t.id),n=WORDS[t.id].length;
  return `<div class="row" style="justify-content:space-between;margin-bottom:14px"><button class="back" data-go="home">← Home</button><div class="f" style="font-size:22px">${t.e} ${t.name} · ${t.label}</div></div>
- ${ME&&t.id===ME.team?(ghKick(),rankCard(t)):`<div class="panel" style="margin-bottom:18px"><div class="f" style="font-size:22px">I have learnt ${m} of ${n} words</div><div class="prog"><i style="width:${Math.round(m/n*100)}%"></i></div><div class="muted">Spell a word correctly 3 times in a row to make it secure 🔵. ⭐ ${totalStars()} stars to spend</div></div>`}
+ ${ME&&t.id===ME.team?(ghKick(),lvl2(t.id)?iceCard(t)+winterPanel(t):rankCard(t)):`<div class="panel" style="margin-bottom:18px"><div class="f" style="font-size:22px">I have learnt ${m} of ${n} words</div><div class="prog"><i style="width:${Math.round(m/n*100)}%"></i></div><div class="muted">Spell a word correctly 3 times in a row to make it secure 🔵. ⭐ ${totalStars()} stars to spend</div></div>`}
  ${ME&&t.id===ME.team?launchBanner()+todayPanel(t):''}
  ${xTeamPanel(t)}
- ${ME&&t.id===ME.team?hivePanel()+lbGradePanel():''}
+ ${ME&&t.id===ME.team?(lvl2(t.id)?'':winterPanel(t))+hivePanel()+lbGradePanel():''}
  ${ME&&t.id===ME.team&&!hasAvatar()?`<div class="avbanner" data-go="avatar">${avatarSVG({},70)}<div><b class="f" style="font-size:24px">Create your own avatar! 🎨</b><div>Choose a cute character, then dress it up with your stars in the Bee Shop!</div></div><button class="y">Let’s go →</button></div>`:''}
  <div class="acts">
   <div class="act" data-go="test"><div class="e">🎧</div><h3>Spelling test</h3><p>Listen to 10 words and spell them.</p></div>
