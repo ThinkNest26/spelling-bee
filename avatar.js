@@ -10,6 +10,43 @@ const ANIMALS={
  frog:{name:'Frog',c:'#7ED87E',d:'#4FAF59'},lion:{name:'Lion',c:'#FFCB57',d:'#E58A2E'},koala:{name:'Koala',c:'#B8C0CC',d:'#8C96A6'},
  unicorn:{name:'Unicorn',c:'#FFFFFF',d:'#F2A7D0'},
  zib:{name:'Alien Zib',c:'#9BE58A',d:'#5DBB63'},pip:{name:'Alien Pip',c:'#C9A7F5',d:'#9B6BE0'},blu:{name:'Alien Blu',c:'#8FD3F5',d:'#3FA3D8'}};
+/* 🤪 silly characters (Dec 2026) */
+const SILLY={gloop:{name:'Gloop the Monster',c:'#B388EB',d:'#7C4DCC'},toast:{name:'Toasty',c:'#F7D9A4',d:'#B97A3C'},avo:{name:'Avo the Avocado',c:'#7CB342',d:'#3E6B1F'},cupcake:{name:'Cupcake',c:'#F7D9A4',d:'#F48FB1'},
+ spud:{name:'Spud the Potato',c:'#C9A26B',d:'#8B6B3E'},pina:{name:'Pineapple',c:'#FFCE3A',d:'#3E8E41'},boo:{name:'Boo the Ghost',c:'#FFFFFF',d:'#C9D3E6'},sloth:{name:'Sleepy Sloth',c:'#B59A7A',d:'#6B533D'},
+ shark:{name:'Chomp the Shark',c:'#8FA9C4',d:'#5F7C99'},octo:{name:'Inky Octopus',c:'#F48FB1',d:'#E05D8F'},rexy:{name:'Rexy the Dino',c:'#5CC28B',d:'#2F8F5B'},robo:{name:'Robo',c:'#CBD5E1',d:'#64748B'},
+ cactus:{name:'Spike the Cactus',c:'#6CC24A',d:'#3E8E2F'},llama:{name:'Lolly Llama',c:'#F5ECDD',d:'#C8A982'},pizza:{name:'Pizza Pal',c:'#FFD27A',d:'#E25555'}};
+Object.assign(ANIMALS,SILLY);
+const SILLY_NOSE=['sloth','llama','rexy'];
+function sillyBack(k,c,d,O){
+ if(k==='gloop')return `<path d="M38 36 Q28 14 40 6 Q40 20 50 30Z M82 36 Q92 14 80 6 Q80 20 70 30Z" fill="#FFF3C4" ${O}/>`;
+ if(k==='pina')return `<path d="M60 30 L48 4 L58 18 L60 0 L64 18 L74 4 L66 30 Z M50 32 L34 12 L52 24Z M70 32 L86 12 L68 24Z" fill="${d}" ${O} stroke-linejoin="round"/>`;
+ if(k==='shark')return `<path d="M50 32 L68 2 L76 32Z" fill="${d}" ${O} stroke-linejoin="round"/>`;
+ if(k==='octo')return [[24,82,-1],[34,94,-1],[96,82,1],[86,94,1]].map(([x,y,s])=>`<path d="M${x} ${y-14} Q${x-10*s} ${y} ${x-4*s} ${y+10} Q${x+6*s} ${y+12} ${x+2*s} ${y+4}" fill="none" stroke="${c}" stroke-width="10" stroke-linecap="round"/><path d="M${x} ${y-14} Q${x-10*s} ${y} ${x-4*s} ${y+10}" fill="none" stroke="#3B2F2F" stroke-width="1.6" opacity=".35"/>`).join('');
+ if(k==='rexy')return [[34,36],[44,28],[56,24],[68,24],[80,28],[88,36]].map(([x,y])=>`<path d="M${x-7} ${y+6} L${x} ${y-10} L${x+7} ${y+6}Z" fill="#FFD54A" ${O} stroke-linejoin="round"/>`).join('');
+ if(k==='robo')return `<path d="M60 28 V10" stroke="#3B2F2F" stroke-width="3"/><circle cx="60" cy="8" r="6" fill="#E25555" ${O}/><rect x="14" y="50" width="12" height="20" rx="3" fill="${d}" ${O}/><rect x="94" y="50" width="12" height="20" rx="3" fill="${d}" ${O}/>`;
+ if(k==='cactus')return `<path d="M24 64 Q12 62 12 48 Q12 40 18 40 Q22 40 22 48 V58Z M96 60 Q108 58 108 44 Q108 36 102 36 Q98 36 98 44 V54Z" fill="${c}" ${O}/>`;
+ if(k==='llama')return `<ellipse cx="38" cy="24" rx="7" ry="16" transform="rotate(-18 38 24)" fill="${c}" ${O}/><ellipse cx="82" cy="24" rx="7" ry="16" transform="rotate(18 82 24)" fill="${c}" ${O}/><ellipse cx="38" cy="26" rx="3" ry="10" transform="rotate(-18 38 26)" fill="#F4B6C2"/><ellipse cx="82" cy="26" rx="3" ry="10" transform="rotate(18 82 26)" fill="#F4B6C2"/>`;
+ if(k==='boo')return `<path d="M24 60 Q8 64 12 78 Q20 70 28 72Z M96 60 Q112 64 108 78 Q100 70 92 72Z" fill="#fff" ${O}/>`;
+ if(k==='spud')return `<path d="M58 28 Q56 14 64 10 Q62 20 70 22" fill="none" stroke="#3E8E41" stroke-width="3" stroke-linecap="round"/><ellipse cx="70" cy="18" rx="6" ry="3" transform="rotate(-30 70 18)" fill="#5DBB63"/>`;
+ return ''}
+function sillyFront(k,c,d,O){
+ if(k==='gloop')return `<circle cx="60" cy="40" r="8" fill="#fff" ${O}/><circle cx="61" cy="41" r="4" fill="#2A2230"/><circle cx="62.5" cy="39" r="1.5" fill="#fff"/><circle cx="34" cy="52" r="3" fill="${d}"/><circle cx="88" cy="50" r="4" fill="${d}"/><circle cx="82" cy="80" r="3" fill="${d}"/><path d="M54 77 l2 5 l2 -5Z M62 77 l2 5 l2 -5Z" fill="#fff"/>`;
+ if(k==='toast')return `<path d="M24 93 V54 Q14 26 40 24 Q60 14 80 24 Q106 26 96 54 V93Z" fill="${d}" ${O}/><path d="M30 88 V54 Q22 32 42 30 Q60 21 78 30 Q98 32 90 54 V88Z" fill="${c}"/><rect x="66" y="34" width="14" height="10" rx="2" fill="#FFE680" stroke="#E0B800" stroke-width="1.2" transform="rotate(-10 73 39)"/>`;
+ if(k==='avo')return `<ellipse cx="60" cy="62" rx="28" ry="27" fill="#E6F0A3"/><path d="M60 29 Q70 14 82 18 Q74 28 60 29Z" fill="#5A8F2A"/>`;
+ if(k==='cupcake')return `<path d="M22 54 Q18 30 40 26 Q50 10 66 16 Q90 14 96 34 Q102 44 98 54 Q86 46 74 52 Q60 44 48 52 Q34 46 22 54Z" fill="${d}" ${O}/><circle cx="64" cy="10" r="6" fill="#D62839" ${O}/><path d="M64 4 Q66 -2 72 -2" stroke="#3E8E41" stroke-width="2" fill="none"/>${[[36,40,'#60A5FA'],[50,30,'#FFD54A'],[74,30,'#34D399'],[86,40,'#fff'],[62,38,'#A78BFA']].map(([x,y,col])=>`<rect x="${x}" y="${y}" width="6" height="2.6" rx="1.3" fill="${col}" transform="rotate(${x%3*30-30} ${x} ${y})"/>`).join('')}`;
+ if(k==='spud')return [[36,44,3],[84,52,2.5],[78,86,2],[40,84,2.4],[66,36,2]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${d}" opacity=".7"/>`).join('');
+ if(k==='pina')return [[32,46],[88,46],[30,80],[90,80],[60,36],[44,90],[76,90]].map(([x,y])=>`<path d="M${x-4} ${y} l4 -4 l4 4 l-4 4z" fill="none" stroke="#C98A00" stroke-width="1.5"/>`).join('');
+ if(k==='boo')return `<ellipse cx="60" cy="60" rx="36" ry="33" fill="#fff" opacity=".2"/><path d="M50 86 Q60 92 70 86" stroke="#C9D3E6" stroke-width="2" fill="none"/>`;
+ if(k==='sloth')return `<ellipse cx="60" cy="64" rx="27" ry="23" fill="#EADBC4"/><ellipse cx="45" cy="62" rx="10" ry="6.5" transform="rotate(28 45 62)" fill="#A38665"/><ellipse cx="75" cy="62" rx="10" ry="6.5" transform="rotate(-28 75 62)" fill="#A38665"/><path d="M40 44 Q60 36 80 44" stroke="${d}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+ if(k==='shark')return `<path d="M28 72 Q60 102 92 72 Q60 86 28 72Z" fill="#fff"/><path d="M48 80 l3 5 l3 -5 l3 5 l3 -5 l3 5 l3 -5 l3 5 l3 -5" fill="none" stroke="#fff" stroke-width="2"/><path d="M30 52 l4 -3 M30 58 l4 -3 M90 52 l-4 -3 M90 58 l-4 -3" stroke="${d}" stroke-width="2" stroke-linecap="round"/>`;
+ if(k==='octo')return `<circle cx="40" cy="40" r="4" fill="${d}"/><circle cx="54" cy="34" r="3" fill="${d}"/><circle cx="80" cy="42" r="4.5" fill="${d}"/><circle cx="70" cy="32" r="2.5" fill="${d}"/>`;
+ if(k==='rexy')return `<circle cx="54" cy="70" r="1.6" fill="#2A2230"/><circle cx="66" cy="70" r="1.6" fill="#2A2230"/><path d="M56 78 l2 4 l2 -4Z" fill="#fff"/>`;
+ if(k==='robo')return `<rect x="24" y="28" width="72" height="64" rx="14" fill="${c}" ${O}/><rect x="32" y="48" width="56" height="26" rx="10" fill="#A5F3FC" stroke="#1F2333" stroke-width="2"/>${[[30,34],[90,34],[30,86],[90,86]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="${d}"/>`).join('')}<rect x="50" y="80" width="20" height="6" rx="2" fill="${d}"/>`;
+ if(k==='cactus')return [[36,40],[48,32],[72,32],[84,40],[30,70],[90,68],[40,86],[80,86]].map(([x,y])=>`<path d="M${x} ${y} l-3 -3 M${x} ${y} l3 -3" stroke="#FFF8E1" stroke-width="1.5" stroke-linecap="round"/>`).join('')+`<circle cx="60" cy="26" r="7" fill="#F472B6" ${O}/><circle cx="60" cy="26" r="2.5" fill="#FFD54A"/>`;
+ if(k==='llama')return [[42,30,9],[52,24,10],[64,23,10],[76,28,9],[60,32,9]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#FFF8EE" ${O}/>`).join('')+`<ellipse cx="60" cy="74" rx="14" ry="10" fill="#FFF8EE"/>`;
+ if(k==='pizza')return `<path d="M22 50 Q60 14 98 50" stroke="#D29B4F" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M22 50 Q60 14 98 50" stroke="#3B2F2F" stroke-width="1.5" fill="none" opacity=".4"/>${[[34,72],[86,70],[60,42],[42,48]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5.5" fill="${d}"/><circle cx="${x-1.5}" cy="${y-1.5}" r="1.2" fill="#fff" opacity=".5"/>`).join('')}<path d="M80 90 Q82 100 78 104" stroke="#FFD27A" stroke-width="5" stroke-linecap="round" fill="none"/>`;
+ return ''}
+
 const PEOPLE={
  princess:{name:'Princess',hair:'wavy',hc:'brown',skin:'s2'},snowpr:{name:'Snow princess',hair:'long',hc:'dbrown',skin:'s1'},
  fairy:{name:'Fairy',hair:'bob',hc:'blonde',skin:'s3'},mermaid:{name:'Mermaid',hair:'vlong',hc:'dbrown',skin:'s4'},
@@ -45,7 +82,7 @@ function faceKit(a,kind,eyeY,ex1,ex2,my){let o='';const pandaE=kind==='panda';
  else o+=[ex1,ex2].map(x=>`<ellipse cx="${x}" cy="${eyeY}" rx="5.5" ry="6.5" fill="#2A2230"${pandaE?' stroke="#fff" stroke-width="1.5"':''}/><circle cx="${x+2}" cy="${eyeY-2.5}" r="2.4" fill="#fff"/><circle cx="${x-2}" cy="${eyeY+2.5}" r="1" fill="#fff"/>`).join('');
  const beak=kind==='owl'||kind==='penguin';
  if(beak)o+=`<path d="M55 68 L65 68 L60 76 Z" fill="#FFA62B" stroke="#3B2F2F" stroke-width="1.5" stroke-linejoin="round"/>`;
- else if(ANIMALS[kind]&&!['koala','zib','pip','blu'].includes(kind))o+=`<ellipse cx="60" cy="${my-4}" rx="4" ry="3" fill="${['bunny','kitten','unicorn'].includes(kind)?'#F48FA8':'#3B2F2F'}"/>`;
+ else if(ANIMALS[kind]&&!['koala','zib','pip','blu'].includes(kind)&&(!SILLY[kind]||SILLY_NOSE.includes(kind)))o+=`<ellipse cx="60" cy="${my-4}" rx="4" ry="3" fill="${['bunny','kitten','unicorn'].includes(kind)?'#F48FA8':'#3B2F2F'}"/>`;
  if(!beak){if(a.mouth==='open')o+=`<path d="M53 ${my} Q60 ${my+10} 67 ${my} Z" fill="#B23A48"/><path d="M56 ${my+4} Q60 ${my+8} 64 ${my+4}" fill="#F48FA8"/>`;
   else o+=PEOPLE[kind]?`<path d="M54 ${my} Q60 ${my+6} 66 ${my}" fill="none" stroke="#7A2E3A" stroke-width="2.6" stroke-linecap="round"/>`:`<path d="M53 ${my} Q56.5 ${my+4} 60 ${my} Q63.5 ${my+4} 67 ${my}" fill="none" stroke="#3B2F2F" stroke-width="2.4" stroke-linecap="round"/>`}
  if(kind==='kitten')o+=`<path d="M28 68 H40 M28 74 H40 M80 68 H92 M80 74 H92" stroke="#3B2F2F" stroke-width="1.6" stroke-linecap="round"/>`;
@@ -64,7 +101,9 @@ function animalHead(kind,a){const A=ANIMALS[kind],c=A.c,d=A.d;let o='';
  if(kind==='zib')o+=`<path d="M46 32 L40 10" stroke="#3B2F2F" stroke-width="2.5"/><path d="M74 32 L80 10" stroke="#3B2F2F" stroke-width="2.5"/><circle cx="40" cy="9" r="6" fill="#FFD54A" ${OL}/><circle cx="80" cy="9" r="6" fill="#FFD54A" ${OL}/>`;
  if(kind==='pip')o+=`${[[40,30,-25],[60,22,0],[80,30,25]].map(([x,y,r])=>`<path d="M${x-6} ${y+8} Q${x} ${y-14} ${x+6} ${y+8}Z" fill="${d}" ${OL} transform="rotate(${r} ${x} ${y})"/>`).join('')}`;
  if(kind==='blu')o+=`<ellipse cx="22" cy="58" rx="12" ry="7" transform="rotate(-20 22 58)" fill="${c}" ${OL}/><ellipse cx="98" cy="58" rx="12" ry="7" transform="rotate(20 98 58)" fill="${c}" ${OL}/><path d="M60 28 Q54 14 62 10 Q60 18 68 20 Q62 22 60 28Z" fill="${d}" ${OL}/>`;
+ o+=sillyBack(kind,c,d,OL);
  o+=`<ellipse cx="60" cy="60" rx="36" ry="33" fill="${c}" ${OL}/>`;
+ o+=sillyFront(kind,c,d,OL);
  if(kind==='zib')o+=`<circle cx="40" cy="44" r="3" fill="${d}"/><circle cx="82" cy="48" r="4" fill="${d}"/><circle cx="76" cy="38" r="2.5" fill="${d}"/>`;
  if(kind==='pip')o+=`<circle cx="36" cy="50" r="3.5" fill="#fff" opacity=".6"/><circle cx="84" cy="46" r="2.5" fill="#fff" opacity=".6"/>`;
  if(kind==='blu')o+=`<path d="M40 44 l1.5 3 3 .5 -2.2 2 .5 3 -2.8 -1.5 -2.8 1.5 .5 -3 -2.2 -2 3 -.5z" fill="#fff" opacity=".7"/>`;
@@ -115,6 +154,7 @@ const AVX_NEW={
  pet:[{id:'pet-butterfly',name:'Pet butterfly',price:80},{id:'pet-fish',name:'Goldfish bowl',price:90},{id:'pet-puppy',name:'Pet puppy',price:120},{id:'pet-bunny',name:'Pet bunny',price:120},{id:'pet-owl',name:'Pet owl',price:130},{id:'pet-penguin',name:'Pet penguin',price:150},{id:'pet-robot',name:'Robot buddy',price:200},{id:'pet-dino',name:'Baby dino',price:220},{id:'pet-unicorn',name:'Baby unicorn',price:250},{id:'pet-dragon',name:'Baby dragon',price:300}],
  medal:[{id:'medal-star',name:'Star badge',price:100},{id:'medal-bee',name:'Super Speller badge',price:150},{id:'medal-diamond',name:'Diamond medal',price:400}],
  bg:[{id:'bg-snow',name:'Snowy hills',price:60},{id:'bg-jungle',name:'Jungle',price:60},{id:'bg-desert',name:'Desert dunes',price:60},{id:'bg-ocean',name:'Under the sea',price:70},{id:'bg-city',name:'City lights',price:70},{id:'bg-stadium',name:'Stadium',price:70},{id:'bg-candy',name:'Candy land',price:80},{id:'bg-volcano',name:'Volcano',price:80},{id:'bg-aurora',name:'Northern lights',price:90}]};
+AV_PARTS.forEach(p=>{if(p.k==='char')p.opts.forEach(o=>{if(SILLY[o.id])o.n=1})});
 AV_PARTS.forEach(p=>{const add=AVX_NEW[p.k];if(add)add.forEach(o=>{if(!p.opts.some(x=>x.id===o.id))p.opts.push(Object.assign({n:1},o))})});
 function isNewItem(id){const o=avOpt(id);return !!(o&&o.n)}
 const L2='stroke="#3B2F2F" stroke-width="1.6"';
