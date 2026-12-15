@@ -211,6 +211,17 @@ button.mv{font-size:28px;padding:10px 34px}
 .party{position:fixed;inset:0;z-index:25;display:grid;place-items:center;pointer-events:auto;background:rgba(255,251,239,.35);animation:pin .25s ease-out}
 .party.out{animation:pout .4s ease-in forwards}
 
+
+/* ⛄ snowman + ❄️ snowball fight */
+.snowpanel{display:flex;gap:20px;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,#0C1C42,#2E5E9E);border-radius:28px;padding:18px 24px;margin:0 0 18px;color:#fff;text-align:left;border:3px solid #5FA8DA}
+.smpic{flex:none;background:radial-gradient(circle at 50% 40%,#3B6FB6,#0C1C42 75%);border-radius:24px;padding:6px 10px}
+.smdots{display:flex;gap:6px;flex-wrap:wrap}.smdots i{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(165,243,252,.4)}.smdots i.on{background:#fff;border-color:#fff;box-shadow:0 0 10px #A5F3FC}
+.fightpanel{background:linear-gradient(135deg,#102A54,#1C4E86);border-radius:28px;padding:20px 24px;margin:0 0 18px;color:#fff;text-align:left;border:3px solid #5FA8DA}
+.forts{display:flex;flex-direction:column;gap:8px}.fort{display:grid;grid-template-columns:minmax(120px,1.1fr) 2fr auto;gap:12px;align-items:center;background:rgba(255,255,255,.07);border-radius:14px;padding:8px 12px}
+.fort.me{background:rgba(255,213,74,.16);outline:2px solid #FFD54A}.fn{font-weight:800}.fbar{height:16px;border-radius:99px;background:#0C1C42;overflow:hidden;border:2px solid #3B6FB6}.fbar i{display:block;height:100%;background:linear-gradient(90deg,#BFE9FF,#FFFFFF);border-radius:99px}
+.fs{font-size:14px;color:#CFE6FA;white-space:nowrap}.fs b{color:#fff}
+.sbfly{position:fixed;bottom:12vh;font-size:34px;z-index:9997;pointer-events:none;filter:drop-shadow(0 0 8px #BFE9FF)}
+@media(max-width:620px){.fort{grid-template-columns:1fr}.fs{white-space:normal}}
 /* ❄️ level 2: winter challenges */
 .icecard{background:linear-gradient(135deg,#0E2A4F,#1D5A8C);border-color:#5FA8DA}.icecard .rkbee{background:radial-gradient(circle,#2E6FA8,#0E2A4F 70%)}
 .icecard .rkbar i{background:linear-gradient(90deg,#38BDF8,#E0F7FF);box-shadow:0 0 12px #38BDF8}.chev.ice i.on{background:#7DD3FC}
@@ -659,7 +670,7 @@ setInterval(tSend,60000);document.addEventListener('visibilitychange',()=>{if(do
 window.addEventListener('online',flush);
 let LASTSTAR=true;function dubaiDay(){return new Date(Date.now()+4*3600e3).toISOString().slice(0,10)}
 function award(team,w,ok){const p=prog(team);p.sday=p.sday||{};bumpStreak(p,team);p.run=p.run||{};p.sec=p.sec||{};if(ok){const sec=!!p.sec[w],td=dubaiDay();p.run[w]=(p.run[w]||0)+1;p.lrun=p.lrun||{};if(td>=LAUNCH)p.lrun[w]=(p.lrun[w]||0)+1;const lr=p.lrun[w]||0;if(p.sec[w]){if(td>=LAUNCH&&secDate(team,w)<LAUNCH&&lr>=SEC_RUN){p.sec[w]=td}}else if(p.run[w]>=SEC_RUN)p.sec[w]=(td<LAUNCH||lr>=SEC_RUN)?td:PRE_LAUNCH;if(sec&&p.sday[w]===td)LASTSTAR=false;else{p.stars++;LASTSTAR=true;if(sec)p.sday[w]=td}p.ok[w]=(p.ok[w]||0)+1}else{p.bad[w]=(p.bad[w]||0)+1;p.run[w]=0;if(p.lrun)p.lrun[w]=0}p.last[w]=!!ok;savePR();
- if(ME){const q=readQ();q.push({id:Date.now()+'-'+Math.random().toString(36).slice(2,7),w,ok,a:V.screen});writeQ(q.slice(-500));flush()}xHook(team,w,ok)}
+ if(ME){const q=readQ();q.push({id:Date.now()+'-'+Math.random().toString(36).slice(2,7),w,ok,a:V.screen});writeQ(q.slice(-500));flush()}xHook(team,w,ok);try{snowHit(team,ok)}catch(e){}}
 function mastered(team){const p=prog(team);return WORDS[team].filter(w=>wordLevel(team,w)==='secure').length}
 function totalStars(){return Math.max(0,TEAMS.reduce((n,t)=>n+(PR[t.id]?.stars||0)-(PR[t.id]?.spent||0),0))}
 
@@ -1378,7 +1389,7 @@ function render(){
  if(V.screen==='home')a.innerHTML=home();
  else if(!ME){V={screen:'home',team:null};a.innerHTML=home()}
  else a.innerHTML=top()+`<main>${({team:teamView,winter:winterView,learn:learnView,lcwc:lcwcView,test:testView,miss:missView,done:doneView,gap:gapView,games:gamesView,avatar:avatarView,realbee:rbView,wod:wodView,gballoon:balloonView,gdetect:detView,gbuild:buildView,gsilly:sillyView,gbrill:brillView,gfriend:friendView,ghive:hiveView,gcatch:catchView,ggarden:gardenView,grace:raceView,gl:glView,xdrill:xDrillView,xrules:xRulesView,xsent:xSentView,xweekly:xWeeklyView,xfamily:xFamilyView,xhtest:xHomeTestView,xsemi:xSemiView,lboard:lbGradeView})[V.screen]()}</main>`;
- after();if(V.screen==='team')setTimeout(()=>{try{rankCheck()}catch(e){}},400);if(V.screen==='ghive')hiveAfter();if(V.screen==='grace')raceAfter();
+ after();if(V.screen==='team')setTimeout(()=>{try{rankCheck()}catch(e){}setTimeout(()=>{try{snowCheck()}catch(e){}},300)},400);if(V.screen==='ghive')hiveAfter();if(V.screen==='grace')raceAfter();
  try{actAfterRender()}catch(e){}
  try{tickerSync()}catch(e){}
  try{newsPop()}catch(e){}
@@ -1733,13 +1744,66 @@ document.addEventListener('click',e=>{const t=e.target;
  if(t.closest('[data-wcquit]')){clearInterval(WCT);WC=null;V.screen='team';V.team=ME?ME.team:V.team;render();window.scrollTo(0,0)}},true);
 document.addEventListener('keydown',e=>{if(V.screen==='winter'&&e.key==='Enter'&&e.target.id==='ans'){e.preventDefault();if(WC&&!WC.fb)wcCheck(false);else if(WC&&WC.fb&&WC.k!=='sprint')wcNext()}});
 
+/* ===================== ⛄ BUILD A SNOWMAN (one new piece for every practice day of the break) ===================== */
+const SNOW_PARTS=['Bottom snowball','Middle snowball','Head','Coal eyes and smile','Carrot nose','Stick arms','Bee-striped scarf','Winter beanie','Buttons and mittens','Cool shades and winter lights'];
+function snowDays(){if(!ME)return 0;const p=prog(ME.team);const td=dubaiDay();return [...new Set((p.sDays||[]).concat(p.streakDay===td?[td]:[]))].filter(d=>d>=WINTER_FROM&&d<=WINTER_TO).length}
+function snowmanSVG(n,s){const id='sm'+Math.random().toString(36).slice(2,7);
+ return `<svg viewBox="0 0 220 240" width="${s}" height="${s*240/220}" aria-hidden="true"><defs><radialGradient id="${id}b" cx=".38" cy=".32"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".7" stop-color="#E7F3FF"/><stop offset="1" stop-color="#B8D4F0"/></radialGradient>
+ <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F5B700"/><stop offset=".5" stop-color="#FFD54A"/><stop offset="1" stop-color="#F5B700"/></linearGradient></defs>
+ ${n>=10?`<g>${[20,55,90,125,160,195].map((x,i)=>`<circle cx="${x}" cy="${18+(i%2)*10}" r="4" fill="${['#FFD54A','#7DD3FC','#F472B6'][i%3]}"><animate attributeName="opacity" values="1;.3;1" dur="${1.2+i*.2}s" repeatCount="indefinite"/></circle>`).join('')}<path d="M10 20 Q60 40 110 22 T210 24" stroke="#5B6B8C" stroke-width="1.5" fill="none"/></g>`:''}
+ <ellipse cx="110" cy="226" rx="90" ry="12" fill="#DCEBFA"/>
+ ${n>=1?`<circle cx="110" cy="182" r="46" fill="url(#${id}b)" stroke="#9DBCE0" stroke-width="2"/>`:`<circle cx="110" cy="182" r="46" fill="none" stroke="#7DA6D6" stroke-width="2.5" stroke-dasharray="6 6"/>`}
+ ${n>=6?`<path d="M74 118 L34 92 M44 98 L36 84 M44 98 L30 100 M146 118 L186 92 M176 98 L184 84 M176 98 L190 100" stroke="#6B4A2B" stroke-width="5" stroke-linecap="round"/>`:''}
+ ${n>=9?`<circle cx="30" cy="92" r="8" fill="#1D3F7A"/><circle cx="190" cy="92" r="8" fill="#1D3F7A"/>`:''}
+ ${n>=2?`<circle cx="110" cy="120" r="35" fill="url(#${id}b)" stroke="#9DBCE0" stroke-width="2"/>`:n>=1?`<circle cx="110" cy="120" r="35" fill="none" stroke="#7DA6D6" stroke-width="2.5" stroke-dasharray="6 6"/>`:''}
+ ${n>=9?`<circle cx="110" cy="110" r="4" fill="#1F2333"/><circle cx="110" cy="126" r="4" fill="#1F2333"/><circle cx="110" cy="168" r="4.5" fill="#1F2333"/><circle cx="110" cy="186" r="4.5" fill="#1F2333"/>`:''}
+ ${n>=3?`<circle cx="110" cy="70" r="27" fill="url(#${id}b)" stroke="#9DBCE0" stroke-width="2"/>`:n>=2?`<circle cx="110" cy="70" r="27" fill="none" stroke="#7DA6D6" stroke-width="2.5" stroke-dasharray="6 6"/>`:''}
+ ${n>=7?`<path d="M84 92 Q110 104 136 92 L138 100 Q110 112 82 100 Z" fill="url(#${id}s)" stroke="#1F2333" stroke-width="1.5"/><path d="M126 98 L134 132 L122 130 L118 100 Z" fill="url(#${id}s)" stroke="#1F2333" stroke-width="1.5"/><path d="M92 95 l0 8 M104 98 l0 9 M116 98 l0 9 M128 95 l0 8 M121 110 l10 -2 M123 120 l9 -2" stroke="#1F2333" stroke-width="3"/>`:''}
+ ${n>=4?(n>=10?`<path d="M90 62 h16 l2 8 h4 l2 -8 h16 l-2 10 q-8 6 -14 0 h-4 q-6 6 -14 0 z" fill="#1F2333"/><path d="M95 64 l6 0" stroke="#7DD3FC" stroke-width="2"/>`:`<circle cx="100" cy="64" r="3.6" fill="#1F2333"/><circle cx="120" cy="64" r="3.6" fill="#1F2333"/>`)+`<path d="M98 82 q12 8 24 0" stroke="#1F2333" stroke-width="3" fill="none" stroke-linecap="round"/>`:''}
+ ${n>=5?`<path d="M110 70 L136 76 L110 76 Z" fill="#F97316" stroke="#C2410C" stroke-width="1.2"/>`:''}
+ ${n>=8?`<path d="M84 52 Q110 22 136 52 Z" fill="#1D3F7A" stroke="#1F2333" stroke-width="1.5"/><rect x="82" y="48" width="56" height="10" rx="4" fill="#F5B700" stroke="#1F2333" stroke-width="1.5"/><circle cx="110" cy="30" r="7" fill="#FFD54A" stroke="#1F2333" stroke-width="1.5"/>`:''}
+ </svg>`}
+function snowmanPanel(){if(!ME||!winterNow())return '';const n=Math.min(10,snowDays()),next=SNOW_PARTS[n];
+ return `<div class="snowpanel"><div class="smpic">${snowmanSVG(n,150)}</div><div style="flex:1;min-width:220px">
+  <div class="rkl" style="color:#A5F3FC">WINTER BREAK · BUILD A SNOWMAN</div><div class="f" style="font-size:28px;color:#fff;margin:2px 0 6px">${n>=10?'Your snowman is finished! ⛄':`Day ${n} of 10`}</div>
+  <div class="smdots">${SNOW_PARTS.map((x,i)=>`<i class="${i<n?'on':''}" title="${x}"></i>`).join('')}</div>
+  <p class="rkt" style="margin:8px 0 0">${n>=10?'Snow Champion! You practised on 10 days of the break. Legendary!':`Practise <b>${goalFor(ME.team)} words</b> on any day of the break to add the next piece${n?'':' and start your snowman'}.`}</p>
+  ${n<10?`<p class="rkg">Next piece: <b>${next}</b></p>`:''}</div></div>`}
+function snowCheck(){if(!ME||!winterNow()||V.screen!=='team')return;if(document.querySelector('#champ,#newsx,#sbbreak,.smodal,.vback,.party,.kspov,#lvup'))return;let nd=false;try{nd=localStorage.getItem(newsKey())!=='1'}catch(e){}if(nd)return;const k='sb-snowman-'+ME.code,n=Math.min(10,snowDays());let seen=null;try{seen=localStorage.getItem(k)}catch(e){}
+ try{localStorage.setItem(k,String(n))}catch(e){}if(seen===null||n<=+seen)return;
+ const o=document.getElementById('lvup');if(o)o.remove();const d=document.createElement('div');d.id='lvup';d.className='lvup';
+ d.innerHTML=`<div class="lvbox" style="border-color:#A5F3FC;box-shadow:0 0 60px rgba(125,211,252,.5)"><div class="rkl" style="font-size:15px;color:#A5F3FC">${n>=10?'SNOWMAN FINISHED!':'NEW SNOWMAN PIECE!'}</div><div class="lvbee">${snowmanSVG(n,190)}</div><div class="f lvn" style="color:#fff">${n>=10?'Snow Champion!':SNOW_PARTS[n-1]}</div><p>${n>=10?'10 days of practice. Your snowman is complete!':'Day '+n+' of 10. Come back tomorrow for the next piece!'}</p><button class="y" id="lvok">Cool! →</button></div>`;
+ document.body.appendChild(d);try{snowFall(d,50,true)}catch(e){}try{sleighBells()}catch(e){}d.querySelector('#lvok').onclick=()=>d.remove()}
+
+/* ===================== ❄️ CLASS SNOWBALL FIGHT (classes in the same grade, every week) ===================== */
+const FIGHT_TO='2027-01-31';
+function fightOn(){const d=dubaiDay();return d>=WINTER_FROM&&d<=FIGHT_TO}
+let SNQ=0,SNSEND=false,SB_F={d:null,busy:false,at:0,code:null};
+function snowHit(team,ok){if(!ok||!ME||team!==ME.team||!fightOn())return;SNQ++;snowFly();clearTimeout(snowHit.t);snowHit.t=setTimeout(snowSend,1500)}
+async function snowSend(){if(SNSEND||!SNQ||!ME)return;SNSEND=true;try{while(SNQ>0){const n=Math.min(5,SNQ);SNQ-=n;const r=await xRun('sb_snow_hit',{p_code:ME.code,p_n:n});if(!r){SNQ+=n;break}}}finally{SNSEND=false}SB_F.at=0}
+function snowFly(){try{const b=document.createElement('div');b.className='sbfly';b.textContent='❄️';const x=20+Math.random()*60;b.style.left=x+'vw';document.body.appendChild(b);
+ b.animate([{transform:'translate(0,0) scale(.6) rotate(0)',opacity:1},{transform:`translate(${Math.random()*30-15}vw,-70vh) scale(1.4) rotate(540deg)`,opacity:0}],{duration:1100,easing:'cubic-bezier(.2,.8,.4,1)'}).onfinish=()=>b.remove()}catch(e){}}
+function fightKick(){if(SB_F.code!==ME.code)SB_F={d:null,busy:false,at:0,code:ME.code};if(!SB_F.busy&&(!SB_F.d||Date.now()-SB_F.at>45000))setTimeout(fightLoad,0)}
+async function fightLoad(){if(!ME||SB_F.busy)return;SB_F.busy=true;const d=await xRun('sb_snow_battle',{p_code:ME.code});SB_F.busy=false;SB_F.at=Date.now();
+ SB_F.d=(d&&Array.isArray(d.classes))?d:{error:1};const el=document.getElementById('fightbox');if(el)el.outerHTML=fightPanel()}
+function fightPanel(){if(!ME||!fightOn())return '';fightKick();const d=SB_F.d,g=gradeName(ME.grade);
+ if(!d)return `<div class="fightpanel" id="fightbox"><div class="f" style="font-size:24px;color:#fff">❄️ ${esc(g)} Class Snowball Fight</div><p class="rkt">Loading…</p></div>`;
+ if(d.error)return `<div id="fightbox"></div>`;
+ const C=d.classes.slice().sort((a,b)=>b.avg-a.avg||b.hits-a.hits),top=Math.max(1,...C.map(c=>c.avg)),mine=C.findIndex(c=>c.me),medal=['🥇','🥈','🥉'];
+ const left=(()=>{const day=new Date(dubaiDay()+'T12:00:00').getDay();return day===0?0:7-day})();
+ return `<div class="fightpanel" id="fightbox"><div class="hvtop"><div><div class="rkl" style="color:#A5F3FC">THIS WEEK · ${esc(g).toUpperCase()} · CLASS VS CLASS</div><div class="f" style="font-size:28px;color:#fff">❄️ Class Snowball Fight</div></div>
+  <div class="hvbig"><b style="color:#E0F7FF">${(d.mine||0).toLocaleString()}</b><span style="color:#CFE6FA">snowballs you threw</span></div></div>
+  <p class="rkg" style="margin:0 0 10px">Every word you spell right throws a snowball for your class! Ranked by snowballs per child, so every class has a fair chance.</p>
+  ${C.length?`<div class="forts">${C.map((c,i)=>`<div class="fort ${c.me?'me':''}"><span class="fn">${medal[i]||(i+1)} ${esc(c.cls||'Class')}${c.me?' (your class)':''}</span><span class="fbar"><i style="width:${Math.max(3,Math.round(c.avg/top*100))}%"></i></span><span class="fs"><b>${c.avg}</b> each · ${c.hits.toLocaleString()} total</span></div>`).join('')}</div>`:'<p class="rkt">No snowballs yet this week. Spell a word right to throw the first one!</p>'}
+  <div class="hvs" style="margin-top:10px">${mine>=0?`<span>${mine===0&&C[0].hits>0?'🏆 Your class is winning!':'Your class is <b>'+(mine+1)+(['st','nd','rd'][mine]||'th')+'</b>. Keep throwing!'}</span>`:''}<span>⏳ ${left?left+' day'+(left===1?'':'s')+' left this week':'Last day of the week!'}</span>${d.last?`<span>Last week's champions: <b>${esc(d.last)}</b> 🏆</span>`:''}</div></div>`}
+
 function teamView(){
  const t=T(V.team);const m=mastered(t.id),n=WORDS[t.id].length;
  return `<div class="row" style="justify-content:space-between;margin-bottom:14px"><button class="back" data-go="home">← Home</button><div class="f" style="font-size:22px">${t.e} ${t.name} · ${t.label}</div></div>
- ${ME&&t.id===ME.team?(ghKick(),lvl2(t.id)?iceCard(t)+winterPanel(t):rankCard(t)):`<div class="panel" style="margin-bottom:18px"><div class="f" style="font-size:22px">I have learnt ${m} of ${n} words</div><div class="prog"><i style="width:${Math.round(m/n*100)}%"></i></div><div class="muted">Spell a word correctly 3 times in a row to make it secure 🔵. ⭐ ${totalStars()} stars to spend</div></div>`}
+ ${ME&&t.id===ME.team?(ghKick(),(lvl2(t.id)?iceCard(t)+winterPanel(t):rankCard(t))+snowmanPanel()):`<div class="panel" style="margin-bottom:18px"><div class="f" style="font-size:22px">I have learnt ${m} of ${n} words</div><div class="prog"><i style="width:${Math.round(m/n*100)}%"></i></div><div class="muted">Spell a word correctly 3 times in a row to make it secure 🔵. ⭐ ${totalStars()} stars to spend</div></div>`}
  ${ME&&t.id===ME.team?launchBanner()+todayPanel(t):''}
  ${xTeamPanel(t)}
- ${ME&&t.id===ME.team?(lvl2(t.id)?'':winterPanel(t))+hivePanel()+lbGradePanel():''}
+ ${ME&&t.id===ME.team?(lvl2(t.id)?'':winterPanel(t))+fightPanel()+hivePanel()+lbGradePanel():''}
  ${ME&&t.id===ME.team&&!hasAvatar()?`<div class="avbanner" data-go="avatar">${avatarSVG({},70)}<div><b class="f" style="font-size:24px">Create your own avatar! 🎨</b><div>Choose a cute character, then dress it up with your stars in the Bee Shop!</div></div><button class="y">Let’s go →</button></div>`:''}
  <div class="acts">
   <div class="act" data-go="test"><div class="e">🎧</div><h3>Spelling test</h3><p>Listen to 10 words and spell them.</p></div>
