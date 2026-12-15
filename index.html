@@ -1658,6 +1658,8 @@ function levelUp(top,big,sub,r,fl,x){const o=document.getElementById('lvup');if(
  document.body.appendChild(d);try{confettiWave(d,70)}catch(e){}try{fwPop(0,true);fwPop(.5);crowdCheer(.2,2.6)}catch(e){}
  d.querySelector('#lvok').onclick=()=>d.remove()}
 
+/* 👀 preview: Level 2, the snowman and the snowball fight show ONLY on a device opened once with ?preview=on (turn off with ?preview=off) */
+const PREVIEW=(()=>{try{const q=new URLSearchParams(location.search).get('preview');if(q==='on')localStorage.setItem('sb-preview','1');if(q==='off')localStorage.removeItem('sb-preview');return localStorage.getItem('sb-preview')==='1'}catch(e){return false}})();
 /* ===================== ❄️ LEVEL 2 · WINTER CHALLENGES (unlocked when every word is secure) ===================== */
 const ICE_RANKS=[
  {n:'Frost Recruit',g:'Your Legend bee, ready for the ice'},
@@ -1674,7 +1676,7 @@ const WCH=[
  {k:'once',e:'🧊',n:'Frozen Ears',d:'You can hear each word only ONCE. Listen carefully!'},
  {k:'back',e:'🔄',n:'Backwards Bee',d:'Hear the word, then spell it backwards. Brain freeze!'},
  {k:'boss',e:'👑',n:'Ice Boss',d:'3 lives. The timer gets shorter with every word. Can you beat the boss?'}];
-function lvl2(t){const n=(WORDS[t]||[]).length;return !!n&&mastered(t)>=n}
+function lvl2(t){const n=(WORDS[t]||[]).length;return PREVIEW&&!!n&&mastered(t)>=n}
 function iceMap(t){const p=prog(t);p.ice=p.ice||{};return p.ice}
 function iceCount(t){const m=iceMap(t);return (WORDS[t]||[]).filter(w=>(+m[w]||0)>=ICE_RUN).length}
 function iceRank(t){const n=(WORDS[t]||[]).length,m=iceCount(t);let r=0;for(let i=1;i<ICE_P.length;i++)if(n&&m>=Math.max(1,Math.ceil(ICE_P[i]*n)))r=i;return r}
@@ -1692,7 +1694,7 @@ function iceCard(t){const n=WORDS[t.id].length,m=iceCount(t.id),r=iceRank(t.id),
   <div class="rkt">${nx?`<b>${m}</b> frozen words · <b>${need-m}</b> more to <b>${nx.n}</b>`:`All <b>${n}</b> words frozen. You are an <b>Ice Legend</b>!`}</div>
   ${nx?`<div class="rkg">Next ice gear: <b>${nx.g}</b></div>`:''}
   <div class="rkg" style="opacity:.75">A word freezes 🧊 when you spell it right ${ICE_RUN} times in the Winter Challenges · ⭐ ${totalStars()} stars to spend</div></div></div>`}
-function winterPanel(t){const n=WORDS[t.id].length,m=mastered(t.id);
+function winterPanel(t){if(!PREVIEW)return '';const n=WORDS[t.id].length,m=mastered(t.id);
  if(!lvl2(t.id))return `<div class="wpanel locked"><div class="wplock">🔒</div><div><div class="rkl" style="color:#A5F3FC">LEVEL 2 · WINTER CHALLENGES</div><div class="f" style="font-size:24px;color:#fff">Secure all ${n} words to unlock Level 2</div><div class="rkbar" style="margin-top:8px"><i style="width:${Math.round(m/n*100)}%"></i></div><div class="rkg">${m} of ${n} secure · ${n-m} to go</div></div></div>`;
  iceLoad();
  return `<div class="wpanel"><div class="rkl" style="color:#A5F3FC">LEVEL 2 UNLOCKED</div><div class="f" style="font-size:30px;color:#fff;margin:2px 0 12px">❄️ Winter Challenges</div>
@@ -1742,11 +1744,12 @@ document.addEventListener('click',e=>{const t=e.target;
  if(t.closest('[data-wccheck]')){wcCheck(false);return}
  if(t.closest('[data-wcnext]')){wcNext();return}
  if(t.closest('[data-wcquit]')){clearInterval(WCT);WC=null;V.screen='team';V.team=ME?ME.team:V.team;render();window.scrollTo(0,0)}},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-snowprev]');if(!b)return;e.stopPropagation();let x=0;try{x=+localStorage.getItem('sb-snow-extra')||0}catch(er){}x=b.dataset.snowprev==='1'?x+1:0;try{localStorage.setItem('sb-snow-extra',String(x));if(!x)localStorage.removeItem('sb-snowman-'+ME.code)}catch(er){}render()},true);
 document.addEventListener('keydown',e=>{if(V.screen==='winter'&&e.key==='Enter'&&e.target.id==='ans'){e.preventDefault();if(WC&&!WC.fb)wcCheck(false);else if(WC&&WC.fb&&WC.k!=='sprint')wcNext()}});
 
 /* ===================== ⛄ BUILD A SNOWMAN (one new piece for every practice day of the break) ===================== */
 const SNOW_PARTS=['Bottom snowball','Middle snowball','Head','Coal eyes and smile','Carrot nose','Stick arms','Bee-striped scarf','Winter beanie','Buttons and mittens','Cool shades and winter lights'];
-function snowDays(){if(!ME)return 0;const p=prog(ME.team);const td=dubaiDay();return [...new Set((p.sDays||[]).concat(p.streakDay===td?[td]:[]))].filter(d=>d>=WINTER_FROM&&d<=WINTER_TO).length}
+function snowDays(){if(!ME)return 0;let ex=0;try{ex=+localStorage.getItem('sb-snow-extra')||0}catch(e){}const p=prog(ME.team);const td=dubaiDay();return [...new Set((p.sDays||[]).concat(p.streakDay===td?[td]:[]))].filter(d=>d>=WINTER_FROM&&d<=WINTER_TO).length+ex}
 function snowmanSVG(n,s){const id='sm'+Math.random().toString(36).slice(2,7);
  return `<svg viewBox="0 0 220 240" width="${s}" height="${s*240/220}" aria-hidden="true"><defs><radialGradient id="${id}b" cx=".38" cy=".32"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".7" stop-color="#E7F3FF"/><stop offset="1" stop-color="#B8D4F0"/></radialGradient>
  <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F5B700"/><stop offset=".5" stop-color="#FFD54A"/><stop offset="1" stop-color="#F5B700"/></linearGradient></defs>
@@ -1763,13 +1766,13 @@ function snowmanSVG(n,s){const id='sm'+Math.random().toString(36).slice(2,7);
  ${n>=5?`<path d="M110 70 L136 76 L110 76 Z" fill="#F97316" stroke="#C2410C" stroke-width="1.2"/>`:''}
  ${n>=8?`<path d="M84 52 Q110 22 136 52 Z" fill="#1D3F7A" stroke="#1F2333" stroke-width="1.5"/><rect x="82" y="48" width="56" height="10" rx="4" fill="#F5B700" stroke="#1F2333" stroke-width="1.5"/><circle cx="110" cy="30" r="7" fill="#FFD54A" stroke="#1F2333" stroke-width="1.5"/>`:''}
  </svg>`}
-function snowmanPanel(){if(!ME||!winterNow())return '';const n=Math.min(10,snowDays()),next=SNOW_PARTS[n];
+function snowmanPanel(){if(!ME||!winterNow()||!PREVIEW)return '';const n=Math.min(10,snowDays()),next=SNOW_PARTS[n];
  return `<div class="snowpanel"><div class="smpic">${snowmanSVG(n,150)}</div><div style="flex:1;min-width:220px">
   <div class="rkl" style="color:#A5F3FC">WINTER BREAK · BUILD A SNOWMAN</div><div class="f" style="font-size:28px;color:#fff;margin:2px 0 6px">${n>=10?'Your snowman is finished! ⛄':`Day ${n} of 10`}</div>
   <div class="smdots">${SNOW_PARTS.map((x,i)=>`<i class="${i<n?'on':''}" title="${x}"></i>`).join('')}</div>
   <p class="rkt" style="margin:8px 0 0">${n>=10?'Snow Champion! You practised on 10 days of the break. Legendary!':`Practise <b>${goalFor(ME.team)} words</b> on any day of the break to add the next piece${n?'':' and start your snowman'}.`}</p>
-  ${n<10?`<p class="rkg">Next piece: <b>${next}</b></p>`:''}</div></div>`}
-function snowCheck(){if(!ME||!winterNow()||V.screen!=='team')return;if(document.querySelector('#champ,#newsx,#sbbreak,.smodal,.vback,.party,.kspov,#lvup'))return;let nd=false;try{nd=localStorage.getItem(newsKey())!=='1'}catch(e){}if(nd)return;const k='sb-snowman-'+ME.code,n=Math.min(10,snowDays());let seen=null;try{seen=localStorage.getItem(k)}catch(e){}
+  ${n<10?`<p class="rkg">Next piece: <b>${next}</b></p>`:''}<div class="row" style="gap:8px;margin-top:10px"><button class="w" style="font-size:14px;padding:6px 14px" data-snowprev="1">Preview: add a day</button><button class="w" style="font-size:14px;padding:6px 14px" data-snowprev="0">Preview: reset</button></div></div></div>`}
+function snowCheck(){if(!ME||!winterNow()||V.screen!=='team'||!PREVIEW)return;if(document.querySelector('#champ,#newsx,#sbbreak,.smodal,.vback,.party,.kspov,#lvup'))return;let nd=false;try{nd=localStorage.getItem(newsKey())!=='1'}catch(e){}if(nd)return;const k='sb-snowman-'+ME.code,n=Math.min(10,snowDays());let seen=null;try{seen=localStorage.getItem(k)}catch(e){}
  try{localStorage.setItem(k,String(n))}catch(e){}if(seen===null||n<=+seen)return;
  const o=document.getElementById('lvup');if(o)o.remove();const d=document.createElement('div');d.id='lvup';d.className='lvup';
  d.innerHTML=`<div class="lvbox" style="border-color:#A5F3FC;box-shadow:0 0 60px rgba(125,211,252,.5)"><div class="rkl" style="font-size:15px;color:#A5F3FC">${n>=10?'SNOWMAN FINISHED!':'NEW SNOWMAN PIECE!'}</div><div class="lvbee">${snowmanSVG(n,190)}</div><div class="f lvn" style="color:#fff">${n>=10?'Snow Champion!':SNOW_PARTS[n-1]}</div><p>${n>=10?'10 days of practice. Your snowman is complete!':'Day '+n+' of 10. Come back tomorrow for the next piece!'}</p><button class="y" id="lvok">Cool! →</button></div>`;
@@ -1777,7 +1780,7 @@ function snowCheck(){if(!ME||!winterNow()||V.screen!=='team')return;if(document.
 
 /* ===================== ❄️ CLASS SNOWBALL FIGHT (classes in the same grade, every week) ===================== */
 const FIGHT_TO='2027-01-31';
-function fightOn(){const d=dubaiDay();return d>=WINTER_FROM&&d<=FIGHT_TO}
+function fightOn(){const d=dubaiDay();return PREVIEW&&d>=WINTER_FROM&&d<=FIGHT_TO}
 let SNQ=0,SNSEND=false,SB_F={d:null,busy:false,at:0,code:null};
 function snowHit(team,ok){if(!ok||!ME||team!==ME.team||!fightOn())return;SNQ++;snowFly();clearTimeout(snowHit.t);snowHit.t=setTimeout(snowSend,1500)}
 async function snowSend(){if(SNSEND||!SNQ||!ME)return;SNSEND=true;try{while(SNQ>0){const n=Math.min(5,SNQ);SNQ-=n;const r=await xRun('sb_snow_hit',{p_code:ME.code,p_n:n});if(!r){SNQ+=n;break}}}finally{SNSEND=false}SB_F.at=0}
