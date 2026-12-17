@@ -510,6 +510,28 @@ body.easyread .panel,body.easyread .act,body.easyread .sxfam{background:#FFFDF6}
 .nxtick{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0 10px;font-size:19px;font-weight:800;color:var(--ink);cursor:pointer}
 .nxtick input{width:26px;height:26px;accent-color:#1E9E5A}
 .nxcard .row button{margin:4px}
+
+/* plans (Individual, Family, School) */
+.sbp-sub{text-align:center;color:var(--ink2);margin:-4px 0 10px}
+.sbp-inc{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;padding:0;margin:0 0 16px}.sbp-inc li{font-weight:800}.sbp-inc li::before{content:"✓";color:#16A34A;margin-right:6px}
+.sbp-cur{display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:22px}.sbp-cur label{color:var(--ink2);font-weight:700}.sbp-cur select{font:inherit;font-weight:800;padding:8px 14px;border-radius:999px;border:3px solid var(--line);background:#fff;color:var(--ink)}
+.sbp-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;align-items:stretch}
+.sbp-card{position:relative;background:#fff;border:3px solid var(--line);border-radius:24px;padding:22px 12px 16px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.sbp-card.best{border-color:var(--honey);box-shadow:0 10px 30px rgba(245,183,0,.25)}.sbp-card.school{background:var(--honeyL)}
+.sbp-badge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--aa2);color:#fff;font-weight:800;font-size:13px;padding:4px 12px;border-radius:99px;white-space:nowrap}
+.sbp-tag{background:var(--honeyL);border-radius:99px;padding:3px 12px;font-weight:800;font-size:12px;margin-bottom:6px}.sbp-card.school .sbp-tag{background:#fff}
+.sbp-title{font-size:19px}.sbp-price{font-family:Fredoka;font-size:32px;margin:4px 0 0;line-height:1.2}.sbp-price small{font-size:14px;color:var(--ink2)}.sbp-price .cc{font-size:15px;margin-right:4px}
+.sbp-contact{font-size:26px;margin:4px 0 0;line-height:1.5}.sbp-per{font-size:13px;color:var(--ink2);min-height:18px}
+.sbp-extra{font-size:14px;flex:1;margin:8px 0 12px}.sbp-btn{width:100%;font-size:16px;padding:10px 8px}.sbp-trial{font-size:13px;margin-top:8px;color:var(--ink2)}
+.sbp-note{text-align:center;color:var(--ink2);font-size:14px;margin-top:16px}
+@media(max-width:1000px){.sbp-grid{grid-template-columns:repeat(3,1fr)}}@media(max-width:640px){.sbp-grid{grid-template-columns:1fr 1fr}}@media(max-width:420px){.sbp-grid{grid-template-columns:1fr}}
+.sbf-wrap{display:grid;grid-template-columns:.8fr 1.2fr;gap:30px;align-items:start}.sbf-copy p{color:var(--ink2)}.sbf-copy ul{color:var(--ink2);line-height:1.8}
+.sbf{background:#fff;border:3px solid var(--line);border-radius:26px;padding:24px}.sbf label{display:block;font-weight:800;font-size:15px;margin-bottom:12px}.sbf i{color:var(--aa2);font-style:normal}
+.sbf input[type=text],.sbf input[type=email],.sbf input[type=tel],.sbf select,.sbf textarea{display:block;width:100%;margin-top:5px;font:inherit;font-weight:600;padding:11px 13px;border:3px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);box-sizing:border-box}
+.sbf-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sbf-leg{display:block;font-weight:800;font-size:15px;margin-bottom:6px}
+.sbf-pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.sbf-pick label{display:flex;align-items:center;gap:6px;margin:0;border:3px solid var(--line);border-radius:99px;padding:6px 14px;cursor:pointer;font-size:14px}.sbf-pick label:has(input:checked){border-color:var(--honey);background:var(--honeyL)}
+.sbf-small{font-size:13px;color:var(--ink2)}.sbf-msg{display:none;margin-top:10px;padding:12px 14px;border-radius:14px;font-weight:800}.sbf-msg.ok{display:block;background:#DCFCE7;color:#166534}.sbf-msg.err{display:block;background:#FEE2E2;color:#991B1B}
+.sbhide{display:none!important}@media(max-width:800px){.sbf-wrap{grid-template-columns:1fr}.sbf-row{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1506,6 +1528,44 @@ function avParade(){return `<div class="avparade">${[{char:'princess',hat:'hat-t
 const TEACH_FEAT=[['📊','Teacher dashboard','See who practised this week, the trickiest words for each class, and progress for every child.'],['📚','Ready-made word lists','National Curriculum lists for KG2 to Grade 5 with sentences and meanings — edit them any time.'],['🎤','Bee rounds & Grand Final','Run class rounds and the final with Kate’s voice, a timer and a big projector screen.'],['🎓','Certificates & reports','Print certificates with each child’s avatar and one-page progress reports for parents.'],['✉️','Invitations','Design and print invitations for families, with your school logo.'],['🏫','Your own school page','Share one link with parents: your dates, your Grand Final and the children’s log-in.']];
 const FAQ=[['Which children is it for?','Primary children from KG2 (Year 1) to Grade 5 (Year 6). The word lists follow the National Curriculum for England, and you can change them.'],['Is it safe for children?','Children log in with a secret bee code — no emails or passwords. We only use first names, avatars are cartoons, and there are no adverts.'],['What devices does it work on?','Any device with a web browser: iPads, Chromebooks, laptops, tablets and phones, at school or at home.'],['How do we pay?','Choose a plan and we email your school an invoice for the year. No card details are needed.'],['What happens after the free trial?','Pick Standard or Premium. Everything your children and teachers have done is kept.'],['Can we use our own dates and logo?','Yes! In School settings you add your logo, your Grand Final date and place, and all your key dates.']];
 function kidLimit(p){const m=p.max_children!==undefined?p.max_children:({trial:50,standard:300}[p.id]||null);return m?'Up to '+Number(m).toLocaleString()+' children':'Unlimited children'}
+
+window.SB_CUR={
+ USD:{name:'US dollar',sym:'$',im:4.99,iy:39,fm:7.99,fy:65},
+ AED:{name:'UAE dirham',im:18,iy:145,fm:29,fy:240},
+ QAR:{name:'Qatari riyal',im:18,iy:145,fm:29,fy:235},
+ SAR:{name:'Saudi riyal',im:19,iy:145,fm:30,fy:245},
+ KWD:{name:'Kuwaiti dinar',im:1.6,iy:12,fm:2.5,fy:20},
+ OMR:{name:'Omani rial',im:1.9,iy:15,fm:3.1,fy:25},
+ BHD:{name:'Bahraini dinar',im:1.9,iy:14.5,fm:3,fy:24.5},
+ EGP:{name:'Egyptian pound',im:270,iy:2100,fm:430,fy:3500},
+ GBP:{name:'British pound',sym:'£',im:3.99,iy:29.99,fm:5.99,fy:49.99}};
+/* ---------- Plans: Individual, Family (monthly / yearly) and School, with local currencies ---------- */
+function sbPlansHTML(){
+ const card=(k,title,tag,unit,extra,plan,bill,best,badge)=>`<div class="sbp-card${best?' best':''}">${badge?`<span class="sbp-badge">${badge}</span>`:''}<span class="sbp-tag">${tag}</span><div class="f sbp-title">${title}</div><div class="sbp-price" data-k="${k}"></div><div class="sbp-per" ${k.endsWith('y')?`data-pm="${k}"`:''}>${k.endsWith('y')?'':'Cancel any time'}</div><p class="sbp-extra">${extra}</p><button class="${best?'y':'w'} sbp-btn" data-sbplan="${plan}" data-sbbill="${bill}">Subscribe</button></div>`;
+ return `<h2 class="h2">Choose your plan 💛</h2><p class="sbp-sub">KG2 to Grade 5. Every plan includes:</p>
+ <ul class="sbp-inc"><li>Daily spelling practice and games</li><li>Weekly spelling lists</li><li>Avatars, streaks and rewards</li><li>Progress for grown-ups</li></ul>
+ <div class="sbp-cur"><label for="sbcur">Show prices in</label><select id="sbcur" aria-label="Currency">${Object.keys(SB_CUR).map(c=>`<option value="${c}">${SB_CUR[c].name} (${c})</option>`).join('')}</select></div>
+ <div class="sbp-grid">
+ ${card('im','Individual Monthly','1 child','month','For one child','individual','month')}
+ ${card('iy','Individual Yearly','1 child','year','Save 35% with yearly','individual','year',true,'Save 35%')}
+ ${card('fm','Family Monthly','Up to 4 children','month','One grown-up account for all your children','family','month')}
+ ${card('fy','Family Yearly','Up to 4 children','year','Save 32% with yearly','family','year',true,'Best value')}
+ <div class="sbp-card school"><span class="sbp-tag">Whole school</span><div class="f sbp-title">School</div><div class="sbp-contact f">Contact us</div><div class="sbp-per">Pricing by number of students</div><p class="sbp-extra">Class rounds, Grand Final and teacher reports</p><button class="w sbp-btn" data-sbplan="school">Contact us</button><a class="sbp-trial" href="signup.html">or start a free 7-day trial</a></div>
+ </div><p class="sbp-note" id="sbcurnote">Prices in US dollars. Launch prices for early members.</p>`}
+function sbFormHTML(){
+ const g=['KG2','Grade 1','Grade 2','Grade 3','Grade 4','Grade 5'].map(n=>`<label><input type="checkbox" name="sbgrades" value="${n}"> ${n}</label>`).join('');
+ return `<div class="sbf-wrap"><div class="sbf-copy"><h2 class="h2" id="sbfTitle">Subscribe to the Spelling Bee</h2><p id="sbfIntro"></p><ul id="sbfPoints"></ul></div>
+ <form id="sbform" class="sbf" novalidate>
+  <span class="sbf-leg">I am interested in</span><div class="sbf-pick"><label><input type="radio" name="sbplan" value="individual"> Individual</label><label><input type="radio" name="sbplan" value="family" checked> Family</label><label><input type="radio" name="sbplan" value="school"> School</label></div>
+  <div class="sbf-home"><span class="sbf-leg">Billing</span><div class="sbf-pick"><label><input type="radio" name="sbbill" value="month"> Monthly</label><label><input type="radio" name="sbbill" value="year" checked> Yearly</label></div></div>
+  <div class="sbf-row"><label class="sbf-school">School name <i>*</i><input id="sbschool" type="text"></label><label>Country <i>*</i><input id="sbcountry" type="text"></label></div>
+  <div class="sbf-row"><label>Your name <i>*</i><input id="sbname" type="text"></label><label>Email <i>*</i><input id="sbemail" type="email"></label></div>
+  <div class="sbf-row"><label>Phone<input id="sbphone" type="tel"></label><label class="sbf-home">Number of children<select id="sbkids"><option value="">Choose…</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label><label class="sbf-school">Number of students<select id="sbstudents"><option value="">Choose…</option><option>Up to 150</option><option>151–300</option><option>301–600</option><option>More than 600</option></select></label></div>
+  <span class="sbf-leg" id="sbgradeslbl">Grades</span><div class="sbf-pick">${g}</div>
+  <label>Anything else we should know?<textarea id="sbmsg" rows="3"></textarea></label>
+  <button class="y" type="submit" id="sbsubmit">Subscribe</button>
+  <p class="sbf-small">We only use these details to contact you about the Spelling Bee.</p><div id="sbfmsg" class="sbf-msg" role="status"></div>
+ </form></div>`}
 function productHome(){const plans=PLANLIST||[{id:'trial',name:'Free trial',price:0,currency:'USD',blurb:'Try everything free for 7 days.',features:['Everything in Premium','7 days free','No payment details needed']},{id:'standard',name:'Standard',price:330,currency:'USD',blurb:'Everything children need to practise.',features:[]},{id:'premium',name:'Premium',price:550,currency:'USD',blurb:'Run the whole competition, start to finish.',features:[]}];
  return `${signBar(false)}<section class="hero phero">${HIVE}<div class="flybee">${BEE}</div><div style="position:relative;max-width:900px;margin:0 auto"><div class="chip">🏫 For primary schools · KG2 – Grade 5</div><h1><small>The Big</small>Spelling Bee</h1>
  <p>Run a brilliant school Spelling Bee — the fun way!</p><p style="font-size:18px;opacity:.9;margin-top:8px;font-family:inherit">Practice children love at home, games, avatars and streaks — plus everything teachers need for class rounds and a Grand Final.</p>
@@ -1519,10 +1579,8 @@ function productHome(){const plans=PLANLIST||[{id:'trial',name:'Free trial',pric
   <div class="hstep"><span>1</span><b>Start your free trial</b><p>Sign up your school in two minutes. Everything is unlocked for 7 days.</p></div>
   <div class="hstep"><span>2</span><b>Add your children</b><p>Paste your class lists and print a bee code card for every speller.</p></div>
   <div class="hstep"><span>3</span><b>Practise & compete</b><p>Children practise at home; you run class rounds and a Grand Final on the big screen.</p></div></div></section>
- <section id="plans" class="sec2"><h2 class="h2">Plans 💛</h2><div class="pplans">${plans.map(p=>`<div class="pplan ${p.id==='premium'?'pbest':''}">${p.id==='premium'?'<div class="ribbon">Most popular</div>':''}<div class="f" style="font-size:26px">${esc(p.name)}</div>
-  <div class="pprice">${p.price?`${esc(p.currency)} ${Number(p.price).toLocaleString()}<span> / school / year</span>`:'Free<span> for 7 days</span>'}</div><p class="muted">${esc(p.blurb||'')}</p>
-  <ul><li><b>${kidLimit(p)}</b></li>${(p.features||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul><a href="signup.html"><button class="${p.id==='premium'?'y':'w'}" style="width:100%">${p.price?'Start free, then choose '+esc(p.name):'Start free trial'}</button></a></div>`).join('')}</div>
-  <p style="text-align:center" class="muted">Prices are per school, per year, with unlimited teachers. We send an invoice — no card needed.</p></section>
+ <section id="plans" class="sec2">${sbPlansHTML()}</section>
+ <section id="subscribe" class="sec2">${sbFormHTML()}</section>
  <section id="faq" class="sec2"><h2 class="h2">Questions 🙋</h2><div class="faq">${FAQ.map(q=>`<details><summary>${esc(q[0])}</summary><p>${esc(q[1])}</p></details>`).join('')}</div>
   <div style="text-align:center;margin-top:24px"><a href="signup.html"><button class="y" style="font-size:20px;padding:14px 26px">🚀 Start your free trial</button></a></div></section>
  ${footer()}
@@ -2949,6 +3007,40 @@ if(ME){refreshMe();flush()}
 if(URLQ.get('demo')==='party'){const b=document.createElement('div');b.style.cssText='position:fixed;inset:0;z-index:9000;display:grid;place-items:center;background:rgba(20,34,66,.6)';
  b.innerHTML='<div class="panel" style="max-width:440px;text-align:center"><div style="font-size:64px">🏅</div><h2 class="f" style="font-size:28px">Semi-final celebration preview</h2><p class="muted">This is what a child sees when they reach the semi-final. Nothing is saved.</p><button class="y" style="font-size:22px;padding:14px 28px">▶ Play the celebration</button></div>';
  document.body.appendChild(b);b.querySelector('button').onclick=()=>{b.remove();semi85Party({first_name:(ME&&ME.first_name)||'Superstar',grade:ME?ME.grade:1})}}
+})();
+</script>
+<script>
+/* Spelling Bee plans: local currency prices (rounded by ThinkNest; final amount confirmed at checkout) and the subscribe form */
+
+(function(){
+ const TZ={'Asia/Dubai':'AED','Asia/Qatar':'QAR','Asia/Riyadh':'SAR','Asia/Kuwait':'KWD','Asia/Muscat':'OMR','Asia/Bahrain':'BHD','Africa/Cairo':'EGP','Europe/London':'GBP'};
+ function money(c,v,html){const d=SB_CUR[c],n=Number.isInteger(v)?v.toLocaleString('en-US'):v.toLocaleString('en-US',{minimumFractionDigits:(c==='USD'||c==='GBP')?2:1,maximumFractionDigits:2});return d.sym?d.sym+n:(html?'<span class="cc">'+c+'</span>'+n:c+' '+n)}
+ function curNow(){let c=null;try{c=localStorage.getItem('sb-cur')}catch(e){}if(!c){try{c=TZ[Intl.DateTimeFormat().resolvedOptions().timeZone]}catch(e){}}return SB_CUR[c]?c:'USD'}
+ function setCur(c){if(!SB_CUR[c])c='USD';try{localStorage.setItem('sb-cur',c)}catch(e){}
+  const sel=document.getElementById('sbcur');if(sel)sel.value=c;
+  document.querySelectorAll('.sbp-price[data-k]').forEach(el=>{const k=el.dataset.k;el.innerHTML=money(c,SB_CUR[c][k],true)+'<small> / '+(k.endsWith('y')?'year':'month')+'</small>'});
+  document.querySelectorAll('.sbp-per[data-pm]').forEach(el=>{const v=SB_CUR[c][el.dataset.pm]/12;el.textContent=money(c,Number(v.toFixed(c==='EGP'?0:2)),false)+' a month'});
+  const n=document.getElementById('sbcurnote');if(n)n.textContent=c==='USD'?'Prices in US dollars. Launch prices for early members.':'Prices shown in '+SB_CUR[c].name+'s are a guide. The final amount is confirmed at checkout. Launch prices for early members.'}
+ const TXT={home:['Subscribe to the Spelling Bee','Leave your details and we will email you a secure link to complete your subscription as soon as payments open.',['Your launch price is kept for you','No payment is taken today','Cancel any time'],'Subscribe'],
+  school:['Contact us about a school plan','Tell us about your school and we will contact you with pricing and a demonstration. You can also start a free 7-day trial straight away.',['Pricing based on your number of students','Class rounds and a Grand Final on the big screen','Unlimited teachers'],'Contact us']};
+ function setPlan(plan){const f=document.getElementById('sbform');if(!f)return;const r=f.querySelector(`input[name="sbplan"][value="${plan}"]`);if(r)r.checked=true;const sc=plan==='school',t=TXT[sc?'school':'home'];
+  f.querySelectorAll('.sbf-school').forEach(e=>e.classList.toggle('sbhide',!sc));f.querySelectorAll('.sbf-home').forEach(e=>e.classList.toggle('sbhide',sc));
+  document.getElementById('sbfTitle').textContent=t[0];document.getElementById('sbfIntro').textContent=t[1];document.getElementById('sbfPoints').innerHTML=t[2].map(x=>'<li>'+x+'</li>').join('');
+  document.getElementById('sbsubmit').textContent=t[3];document.getElementById('sbgradeslbl').textContent=sc?'Grades':"Your child's grade (or grades)";if(plan==='individual')document.getElementById('sbkids').value='1'}
+ function init(){const g=document.getElementById('plans');if(!g||!document.getElementById('sbcur')||g.dataset.sbinit)return;g.dataset.sbinit='1';setCur(curNow());setPlan('family')}
+ new MutationObserver(init).observe(document.body,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',init);init();
+ document.addEventListener('change',e=>{if(e.target.id==='sbcur')setCur(e.target.value);if(e.target.name==='sbplan')setPlan(e.target.value)});
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-sbplan]');if(!b)return;e.preventDefault();setPlan(b.dataset.sbplan);if(b.dataset.sbbill){const r=document.querySelector(`input[name="sbbill"][value="${b.dataset.sbbill}"]`);if(r)r.checked=true}document.getElementById('subscribe').scrollIntoView({behavior:'smooth'})});
+ document.addEventListener('submit',async e=>{if(e.target.id!=='sbform')return;e.preventDefault();const f=e.target,v=id=>(document.getElementById(id).value||'').trim(),m=document.getElementById('sbfmsg'),btn=document.getElementById('sbsubmit');
+  const show=(t,x)=>{m.className='sbf-msg '+t;m.textContent=x};const plan=(f.querySelector('input[name="sbplan"]:checked')||{}).value||'family',sc=plan==='school',bill=(f.querySelector('input[name="sbbill"]:checked')||{}).value||'year';
+  if((sc&&!v('sbschool'))||!v('sbcountry')||!v('sbname')||!v('sbemail')){show('err',sc?'Please fill in school name, country, your name and email.':'Please fill in country, your name and email.');return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('sbemail'))){show('err','Please check the email address.');return}
+  const cur=(document.getElementById('sbcur')||{}).value||'USD';
+  const row={school_name:sc?v('sbschool'):'Spelling Bee - '+(plan==='family'?'Family plan':'Individual plan'),country:v('sbcountry'),contact_name:v('sbname'),role:sc?'School':'Parent',email:v('sbemail'),phone:v('sbphone'),students:sc?v('sbstudents'):(v('sbkids')?v('sbkids')+' child(ren)':''),subjects:'Spelling Bee',grades:[...f.querySelectorAll('input[name="sbgrades"]:checked')].map(i=>i.value).join(', '),message:'[Spelling Bee] [Plan: '+plan+(sc?'':', '+(bill==='month'?'monthly':'yearly')+', '+cur)+'] '+v('sbmsg')};
+  btn.disabled=true;const lbl=btn.textContent;btn.textContent='Sending…';
+  try{const r=await fetch(SUPABASE_URL+'/rest/v1/skills_interest',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)});if(!r.ok)throw new Error(r.status);
+   f.reset();setPlan(plan);show('ok',sc?'Thank you. We will contact you about a school plan soon.':'Thank you. We will email you a secure link to complete your subscription as soon as payments open.')}
+  catch(err){show('err','Sorry, something went wrong. Please try again in a moment.')}finally{btn.disabled=false;btn.textContent=lbl}});
 })();
 </script>
 </body>
