@@ -1530,15 +1530,15 @@ const FAQ=[['Which children is it for?','Primary children from KG2 (Year 1) to G
 function kidLimit(p){const m=p.max_children!==undefined?p.max_children:({trial:50,standard:300}[p.id]||null);return m?'Up to '+Number(m).toLocaleString()+' children':'Unlimited children'}
 
 window.SB_CUR={
- USD:{name:'US dollar',sym:'$',im:4.99,iy:39,fm:7.99,fy:65},
- AED:{name:'UAE dirham',im:18,iy:145,fm:29,fy:240},
- QAR:{name:'Qatari riyal',im:18,iy:145,fm:29,fy:235},
- SAR:{name:'Saudi riyal',im:19,iy:145,fm:30,fy:245},
- KWD:{name:'Kuwaiti dinar',im:1.6,iy:12,fm:2.5,fy:20},
- OMR:{name:'Omani rial',im:1.9,iy:15,fm:3.1,fy:25},
- BHD:{name:'Bahraini dinar',im:1.9,iy:14.5,fm:3,fy:24.5},
- EGP:{name:'Egyptian pound',im:270,iy:2100,fm:430,fy:3500},
- GBP:{name:'British pound',sym:'£',im:3.99,iy:29.99,fm:5.99,fy:49.99}};
+ USD:{name:'US dollar',sym:'$',im:7.99,iy:59,fm:12.99,fy:99},
+ AED:{name:'UAE dirham',im:29,iy:215,fm:48,fy:365},
+ QAR:{name:'Qatari riyal',im:29,iy:215,fm:47,fy:360},
+ SAR:{name:'Saudi riyal',im:30,iy:220,fm:49,fy:370},
+ KWD:{name:'Kuwaiti dinar',im:2.5,iy:18.5,fm:4,fy:31},
+ OMR:{name:'Omani rial',im:3.1,iy:22.5,fm:5,fy:38},
+ BHD:{name:'Bahraini dinar',im:3,iy:22,fm:4.9,fy:37},
+ EGP:{name:'Egyptian pound',im:430,iy:3200,fm:700,fy:5400},
+ GBP:{name:'British pound',sym:'£',im:5.99,iy:45.99,fm:9.99,fy:76.99}};
 /* ---------- Plans: Individual, Family (monthly / yearly) and School, with local currencies ---------- */
 function sbPlansHTML(){
  const card=(k,title,tag,unit,extra,plan,bill,best,badge)=>`<div class="sbp-card${best?' best':''}">${badge?`<span class="sbp-badge">${badge}</span>`:''}<span class="sbp-tag">${tag}</span><div class="f sbp-title">${title}</div><div class="sbp-price" data-k="${k}"></div><div class="sbp-per" ${k.endsWith('y')?`data-pm="${k}"`:''}>${k.endsWith('y')?'':'Cancel any time'}</div><p class="sbp-extra">${extra}</p><button class="${best?'y':'w'} sbp-btn" data-sbplan="${plan}" data-sbbill="${bill}">Subscribe</button></div>`;
@@ -1547,9 +1547,9 @@ function sbPlansHTML(){
  <div class="sbp-cur"><label for="sbcur">Show prices in</label><select id="sbcur" aria-label="Currency">${Object.keys(SB_CUR).map(c=>`<option value="${c}">${SB_CUR[c].name} (${c})</option>`).join('')}</select></div>
  <div class="sbp-grid">
  ${card('im','Individual Monthly','1 child','month','For one child','individual','month')}
- ${card('iy','Individual Yearly','1 child','year','Save 35% with yearly','individual','year',true,'Save 35%')}
+ ${card('iy','Individual Yearly','1 child','year','Save 38% with yearly','individual','year',true,'Save 38%')}
  ${card('fm','Family Monthly','Up to 4 children','month','One grown-up account for all your children','family','month')}
- ${card('fy','Family Yearly','Up to 4 children','year','Save 32% with yearly','family','year',true,'Best value')}
+ ${card('fy','Family Yearly','Up to 4 children','year','Save 36% with yearly','family','year',true,'Best value')}
  <div class="sbp-card school"><span class="sbp-tag">Whole school</span><div class="f sbp-title">School</div><div class="sbp-contact f">Contact us</div><div class="sbp-per">Pricing by number of students</div><p class="sbp-extra">Class rounds, Grand Final and teacher reports</p><button class="w sbp-btn" data-sbplan="school">Contact us</button><a class="sbp-trial" href="signup.html">or start a free 7-day trial</a></div>
  </div><p class="sbp-note" id="sbcurnote">Prices in US dollars. Launch prices for early members.</p>`}
 function sbFormHTML(){
