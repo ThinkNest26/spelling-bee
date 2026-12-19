@@ -185,7 +185,7 @@ async function start(){
   if(r&&r.ok){({data:t}=await sb.from('teachers').select('email'));TAB='settings'}else if(r&&r.error==='taken'){await sb.rpc('create_school',{p_name:m.name,p_slug:m.slug+'-'+Math.floor(Math.random()*900+100),p_contact_name:m.contact||'',p_phone:m.phone||'',p_city:m.city||''});({data:t}=await sb.from('teachers').select('email'));TAB='settings'}}
  if(!t||!t.length){await sb.auth.signOut();renderLogin('This email isn’t on a school’s teacher list yet. Ask a teacher at your school to add you in ⚙️ School settings → Teachers.');return}
  $('#who').innerHTML=`<span>${esc(USER.email)}</span><button class="sm" id="so">Sign out</button>`;
- $('#so').onclick=async()=>{await sb.auth.signOut();renderLogin()};
+ $('#so').onclick=async()=>{await sb.auth.signOut();location.href='./'};
  await load();
 }
 async function load(){
