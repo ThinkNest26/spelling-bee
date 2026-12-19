@@ -336,6 +336,7 @@ button.mv{font-size:28px;padding:10px 34px}
  .avgrid{grid-template-columns:repeat(3,1fr)}
 }
 .signbar{display:flex;align-items:center;gap:10px;justify-content:flex-end;margin:8px 12px 10px;flex-wrap:wrap}
+.signbar .sblogo{height:52px;width:auto;margin-right:auto;display:block}
 .signbar .forsch{flex:1;min-width:220px;text-align:center;font-weight:800;font-size:14.5px;padding:9px 12px;border-radius:14px;background:#FFF3C4;color:var(--aa);text-decoration:none}
 .signbtn{font-weight:800;font-size:16px;padding:10px 20px;border-radius:999px;background:#fff;color:var(--aa);border:2px solid #F1E3B3;box-shadow:0 3px 0 #F1E3B3;cursor:pointer;white-space:nowrap}
 .signbtn:hover{background:#FFF8E1}
@@ -1479,7 +1480,7 @@ function champSplash(){if(CHAMP_DONE||document.getElementById('champ'))return;co
 function curSchool(){if(FOR_SCHOOLS)return null;if(ME&&ME.school)return ME.school;if(SCH&&!SCH.missing)return SCH;return null}
 async function loadPlans(){if(PLANLIST)return;const c=db();if(!c)return;try{const {data}=await c.from('plans').select('*').order('sort');if(Array.isArray(data)&&data.length){PLANLIST=data;if(V.screen==='home'&&!curSchool())render()}}catch(e){}}
 function fmtDay(d,opt){try{return new Date(d+'T12:00:00').toLocaleDateString('en-GB',opt||{weekday:'long',day:'numeric',month:'long',year:'numeric'})}catch(e){return d}}
-function signBar(forSchools){return `<div class="signbar">${forSchools===true?'<a class="forsch" href="./?for=schools">🏫 Are you a school? Try the Spelling Bee free for 7 days →</a>':''}${forSchools==='school'?'<span style="flex:1"></span><a class="signbtn" href="teacher.html" style="text-decoration:none">👩‍🏫 Teachers’ page</a>':''}${ME?`${clockChip()}<span class="signme">👋 ${esc(ME.first_name)} · ⭐ ${totalStars()}</span><button class="signbtn" data-logout="1">Sign out</button>`:''}<button class="signbtn" data-signin="1">🔑 Sign in</button></div>`}
+function signBar(forSchools){return `<div class="signbar"><img class="sblogo" src="spellingbee-logo.png" alt="The Big Spelling Bee">${forSchools===true?'<a class="forsch" href="./?for=schools">🏫 Are you a school? Try the Spelling Bee free for 7 days →</a>':''}${forSchools==='school'?'<span style="flex:1"></span><a class="signbtn" href="teacher.html" style="text-decoration:none">👩‍🏫 Teachers’ page</a>':''}${ME?`${clockChip()}<span class="signme">👋 ${esc(ME.first_name)} · ⭐ ${totalStars()}</span><button class="signbtn" data-logout="1">Sign out</button>`:''}<button class="signbtn" data-signin="1">🔑 Sign in</button></div>`}
 function signModal(){let m=document.getElementById('smodal');if(!m){m=document.createElement('div');m.id='smodal';document.body.appendChild(m)}
  m.innerHTML=`<div class="smodal" data-sclose="1"><div class="sbox"><div class="f" style="font-size:30px">Sign in 🐝</div><p class="muted" style="margin-top:4px">Who are you?</p>
  <div class="schoices"><button class="schoice" data-sstudent="1"><div class="e">🧒</div><div><b>Student</b><span>${ME?'Carry on as '+esc(ME.first_name):'Type your bee code'}</span></div></button>
