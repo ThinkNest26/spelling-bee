@@ -42,12 +42,13 @@ label{display:block;font-weight:800;font-size:14px;margin:12px 0 4px}
 .trial{background:linear-gradient(135deg,#FFF3C4,#FCE7F3);border-color:#F9A8D4}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1F2A44;color:#fff;padding:12px 18px;border-radius:14px;font-weight:800;display:none;z-index:9}
 .choice{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;background:#fff;border:3px solid var(--line);border-radius:20px;padding:16px;font-family:Nunito;font-weight:700;color:var(--ink)}
+.langpick{display:flex;flex-direction:column;align-items:center;gap:8px;padding:26px;border:3px solid var(--line);border-radius:22px;background:#fff;cursor:pointer;font-family:Nunito;color:var(--ink)}.langpick:hover{border-color:var(--honey)}
 .choice .e{font-size:38px}.choice b{font-family:Fredoka;font-size:20px;display:block;margin-bottom:4px}.choice span{font-weight:600;font-size:15px;color:var(--ink2)}
 footer{text-align:center;color:var(--ink2);font-size:13px;padding:10px 0 30px}
 </style>
 </head>
 <body>
-<header><div style="font-size:32px">🐝</div><div><div class="t">Spelling Bee — Parents</div><div class="s">Home words and progress</div></div><nav class="hnav"><a href="./">👧 Students’ page</a><a href="teacher.html">👩‍🏫 Teachers’ page</a><a href="parent.html" class="on">👪 Parents’ page</a></nav><div class="sp"></div><div id="who"></div></header>
+<header><div style="font-size:32px">🐝</div><div><div class="t">Spelling Bee — Parents</div><div class="s">Home words and progress</div></div><nav class="hnav"><a href="./">👧 Students’ page</a><a href="teacher.html">👩‍🏫 Teachers’ page</a><a href="parent.html" class="on">👪 Parents’ page</a><a href="parent-ar.html" id="toAr">🇦🇪 العربية</a></nav><div class="sp"></div><div id="who"></div></header>
 <main id="app"><div class="card muted">Loading…</div></main>
 <footer>Powered by ThinkNest · © 2026 ThinkNest LLC</footer>
 <div class="toast" id="toast"></div>
@@ -108,7 +109,14 @@ async function load(){const {data,error}=await sb.rpc('parent_me');if(error||!da
 async function start(){if(!sb){$('#app').innerHTML='<div class="card">Can’t connect. Please check the internet.</div>';return}
  if(RECOVERY||/type=recovery/.test(location.hash)){RECOVERY=false;newPassView();return}
  const {data:{session}}=await sb.auth.getSession();if(!session){loginView('in');return}
- $('#who').innerHTML=`<button class="sm" id="so">Sign out</button>`;$('#so').onclick=async()=>{await sb.auth.signOut();ME=null;loginView('in')};
+ $('#who').innerHTML=`<button class="sm" id="so">Sign out</button>`;$('#so').onclick=async()=>{await sb.auth.signOut();try{sessionStorage.removeItem('sb-plang')}catch(e){}ME=null;loginView('in')};
+ let lang='';try{lang=sessionStorage.getItem('sb-plang')||''}catch(e){}
+ if(lang==='ar'){location.href='parent-ar.html';return}
+ if(lang!=='en'){$('#app').innerHTML=`<div class="card" style="max-width:720px;margin:30px auto;text-align:center"><h2 style="font-size:26px">Which spelling would you like to open?</h2><p class="muted">ماذا تريد أن تفتح؟</p>
+   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:16px">
+    <button class="langpick" data-lang="en"><div style="font-size:54px">🇬🇧</div><b style="font-size:22px">English spelling</b><span class="muted">English home words and school spelling lists</span></button>
+    <button class="langpick" data-lang="ar" dir="rtl"><div style="font-size:54px">🇦🇪</div><b style="font-size:22px">الإملاء العربي</b><span class="muted">كلمات البيت وقوائم الإملاء العربية من المدرسة</span></button></div></div>`;
+  await new Promise(res=>document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{try{sessionStorage.setItem('sb-plang',b.dataset.lang)}catch(e){}if(b.dataset.lang==='ar'){location.href='parent-ar.html';return}res()}))}
  if(await load())render()}
 function trialCard(){const h=ME.home;if(!h)return '';const left=Math.round((Date.parse(h.until+'T12:00:00Z')-Date.parse(today()+'T12:00:00Z'))/864e5);
  const trial=h.plan==='trial';
@@ -134,7 +142,7 @@ function formHTML(k){const f=FORM,ws=parse(f.words),have=new Set(ws.map(x=>x.w.t
   <div class="row"><div class="sp"></div><button class="w" id="fcancel">Cancel</button><button id="fsave">${f.id?'Save changes':'Save home words'}</button></div></div>`}
 function render(){const kids=ME.kids||[];
  const hello=`<div class="card"><h1 style="font-size:28px">Hello${ME.name?' '+esc(ME.name):''}! 👋</h1><p class="muted" style="margin-bottom:0">Set home spelling words for your child, and see how they are doing with their school words.</p></div>`;
- const kidCards=kids.map(k=>{const L=k.lists||[];const sch=L.filter(l=>l.by==='teacher'),mine=L.filter(l=>l.by==='home');
+ const kidCards=kids.map(k=>{const L=(k.lists||[]).filter(l=>l.lang!=='ar');const sch=L.filter(l=>l.by==='teacher'),mine=L.filter(l=>l.by==='home');
   return `<div class="card kid"><div class="kidtop"><div class="av">🐝</div><div style="flex:1"><h2 style="font-size:24px">${esc(k.first_name)}</h2><div class="muted small">${k.home?'🏡 Home account':esc(k.school||'')+(k.class?' · '+esc(k.class):'')} · ${GL(k.grade)} · ⭐ ${k.stars} stars</div></div>
    ${k.home?'':`<button class="w sm" data-unlink="${k.id}" data-name="${esc(k.first_name)}">Unlink</button>`}</div>
    ${k.home?`<div style="margin-top:12px"><div class="small muted">${esc(k.first_name)}’s bee code: they type it on the Spelling Bee website to practise.</div><div class="row" style="margin-top:6px"><span class="code">${esc(k.code)}</span><a class="btn w" href="./" target="_blank">Open the Spelling Bee ↗</a></div></div>`:''}
@@ -178,6 +186,7 @@ function bind(){
   if(error||!data||data.error){toast(data&&data.error==='limit'?'That’s a lot of lists today. Please try again tomorrow.':'Couldn’t save. Please try again.');return}
   const was=!!f.id;FORM=null;await load();render();toast(was?'Saved ✓':'Home words saved ✓ Your child will see them under “My Spelling Words”.')}}
 try{sb&&sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){RECOVERY=true;start()}})}catch(e){}
+{const ta=$('#toAr');if(ta)ta.onclick=e=>{e.preventDefault();try{sessionStorage.setItem('sb-plang','ar')}catch(x){}location.href='parent-ar.html'}}
 start();
 })();
 </script>

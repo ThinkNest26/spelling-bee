@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أولياء الأمور · الإملاء العربي</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Naskh+Arabic:wght@500;700&family=Cairo:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--aa:#1B3A6B;--honey:#F5B700;--honey2:#FFD54A;--honeyL:#FFF3C4;--ink:#1F2A44;--ink2:#46506B;--bg:#FFFBEF;--line:#F1E7C8;--ok:#1E9E5A;--okL:#E3F6EA;--bad:#D64545;--badL:#FDE8E8;--pink:#FCE7F3}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;font-size:17px}
+h1,h2,h3,.f{font-family:Fredoka,Nunito,sans-serif;font-weight:600;margin:0}
+header{background:var(--aa);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:12px}
+header .t{font-family:Fredoka;font-size:22px}header .s{font-size:13px;opacity:.85}header .sp{flex:1}
+main{max-width:980px;margin:0 auto;padding:20px}
+.card{background:#fff;border:3px solid var(--line);border-radius:24px;padding:20px;margin-bottom:16px}
+.muted{color:var(--ink2)}.small{font-size:14px}
+button,.btn{font-family:Fredoka;font-weight:600;font-size:17px;border:0;border-radius:999px;padding:10px 18px;cursor:pointer;background:var(--honey);color:var(--ink);text-decoration:none;display:inline-block}
+button.w,.btn.w{background:#fff;border:2px solid var(--line)}button.sm{font-size:14px;padding:6px 12px}button.r{background:#fff;color:var(--bad);border:2px solid #F5C2C2}
+button:disabled{opacity:.5;cursor:default}
+header{flex-wrap:wrap}.hnav{display:flex;gap:6px;margin-left:18px;flex-wrap:wrap}.hnav a{color:#fff;text-decoration:none;font-weight:800;font-size:14px;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.12)}.hnav a:hover{background:rgba(255,255,255,.22)}.hnav a.on{background:var(--honey);color:var(--ink)}
+header button{background:rgba(255,255,255,.15);color:#fff;border:2px solid rgba(255,255,255,.35)}
+input,select,textarea{font:inherit;width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:#FFFDF6}
+label{display:block;font-weight:800;font-size:14px;margin:12px 0 4px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.login{max-width:440px;margin:30px auto}
+.msg{display:none;margin-top:12px;padding:10px 14px;border-radius:14px;font-weight:700}.msg.show{display:block}.msg.bad{background:var(--badL);color:#991B1B}.msg.ok{background:var(--okL);color:#14532D}
+.kid{border-color:#BFDBFE}
+.kidtop{display:flex;align-items:center;gap:14px}.av{width:56px;height:56px;border-radius:50%;background:var(--honeyL);display:flex;align-items:center;justify-content:center;font-size:30px;flex:none}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-weight:800;font-size:13px;background:#E0F2FE;color:#075985}.pill.home{background:var(--pink);color:#9D174D}
+.code{font-family:Fredoka;font-size:26px;letter-spacing:.08em;background:var(--honeyL);border:2px dashed var(--honey);border-radius:14px;padding:4px 14px;display:inline-block}
+.list{border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin-top:10px}.list.mine{border-color:#F9A8D4;background:#FFF7FB}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chip{font-family:Fredoka;font-size:16px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:2px 10px}
+.chip.sec{background:#DBEAFE;border-color:#93C5FD}
+.bar{height:10px;background:#F3EBD2;border-radius:99px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:#2563EB}
+.bank{display:flex;flex-wrap:wrap;gap:6px;max-height:220px;overflow:auto;padding:8px;border:2px solid var(--line);border-radius:14px;background:#FFFDF6}
+.bw{background:#fff;border:1.5px solid var(--line);padding:4px 10px;border-radius:999px;font-size:14px;font-family:Nunito;font-weight:700}.bw.on{background:var(--honey);border-color:var(--honey)}
+.trial{background:linear-gradient(135deg,#FFF3C4,#FCE7F3);border-color:#F9A8D4}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1F2A44;color:#fff;padding:12px 18px;border-radius:14px;font-weight:800;display:none;z-index:9}
+.choice{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;background:#fff;border:3px solid var(--line);border-radius:20px;padding:16px;font-family:Nunito;font-weight:700;color:var(--ink)}
+.langpick{display:flex;flex-direction:column;align-items:center;gap:8px;padding:26px;border:3px solid var(--line);border-radius:22px;background:#fff;cursor:pointer;font-family:Nunito;color:var(--ink)}.langpick:hover{border-color:var(--honey)}
+.choice .e{font-size:38px}.choice b{font-family:Fredoka;font-size:20px;display:block;margin-bottom:4px}.choice span{font-weight:600;font-size:15px;color:var(--ink2)}
+footer{text-align:center;color:var(--ink2);font-size:13px;padding:10px 0 30px}
+:root{--ar:#166534}
+html,body{font-family:Cairo,Nunito,system-ui,sans-serif}h1,h2,h3,.f,button,.btn{font-family:Cairo,Fredoka,sans-serif}
+header{background:#14532D}.hnav{margin-left:0;margin-right:18px}.choice{text-align:right;font-family:Cairo}
+.chip,.bw,.code-ar,textarea#fw{font-family:'Noto Naskh Arabic',Cairo,serif}.chip{font-size:19px}.bw{font-size:17px}
+.unit{border:2px solid var(--line);border-radius:16px;padding:10px 12px;background:#fff;margin-top:8px}.unit b{font-size:16px}.unit .ws{font-family:'Noto Naskh Arabic',serif;font-size:17px;margin-top:4px}
+.tag{display:inline-block;font-size:12px;background:#DCFCE7;color:#166534;border-radius:999px;padding:1px 8px;font-weight:800;direction:ltr}
+.toast{direction:rtl}
+</style>
+</head>
+<body>
+<header><div style="font-size:32px">🐝</div><div><div class="t">الإملاء العربي · أولياء الأمور</div><div class="s">كلمات البيت ومتابعة التقدّم</div></div><nav class="hnav"><a href="./">👧 صفحة الطلاب</a><a href="teacher.html">👩‍🏫 صفحة المعلمين</a><a href="parent-ar.html" class="on">👪 صفحة أولياء الأمور</a><a href="parent.html" id="toEn">🇬🇧 English</a></nav><div class="sp"></div><div id="who"></div></header>
+<main id="app"><div class="card muted">جارٍ التحميل…</div></main>
+<footer>Powered by ThinkNest · © 2026 ThinkNest LLC</footer>
+<div class="toast" id="toast"></div>
+<script src="ar-bank.js"></script>
+<script>
+(function(){"use strict";
+const SUPABASE_URL='https://xpbkdnkfufkahaszfycd.supabase.co',SUPABASE_KEY='sb_publishable_QIAV_9tLUBbDCu7FHqaTEw_zYQ0teEG';
+const $=s=>document.querySelector(s);const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let sb=null;try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){}
+let ME=null,FORM=null,ADD=null,RECOVERY=false;
+const GL=g=>(window.AR_GNAME?window.AR_GNAME(g):(+g===0?'الروضة الثانية':'الصف '+g));
+let tT;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tT);tT=setTimeout(()=>t.style.display='none',3500)}
+function today(){return new Date(Date.now()+4*3600e3).toISOString().slice(0,10)}
+function addDays(d,n){return new Date(Date.parse(d+'T12:00:00Z')+n*864e5).toISOString().slice(0,10)}
+function fd(d){try{return new Date(String(d).slice(0,10)+'T12:00:00Z').toLocaleDateString('ar-AE-u-nu-latn',{weekday:'long',day:'numeric',month:'long'})}catch(e){return d}}
+const strip=w=>String(w||'').replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/\s+/g,' ').trim();
+const sameAr=(a,b)=>strip(a)===strip(b);
+const GRADES=()=>window.AR_GRADES||[];
+const gradeFor=g=>{const x=GRADES().find(y=>y.g===+g);return x?x.g:(GRADES()[0]||{g:0}).g};
+function parse(t){const out=[],seen=new Set();String(t||'').split(/\n+/).forEach(line=>{let [w,...s]=line.split('|');w=(w||'').trim().replace(/\s+/g,' ');s=s.join('|').trim();if(!w||w.length>40)return;const k=strip(w);if(seen.has(k))return;seen.add(k);out.push(s?{w,s:s.slice(0,200)}:{w})});return out}
+const unparse=ws=>(ws||[]).map(x=>x.s?x.w+' | '+x.s:x.w).join('\n');
+const nWords=n=>n===1?'كلمة واحدة':n===2?'كلمتان':n>=3&&n<=10?n+' كلمات':n+' كلمة';
+
+/* ---------- تسجيل الدخول ---------- */
+function loginView(mode,note){const m=mode||'in';
+ $('#who').innerHTML='';
+ $('#app').innerHTML=`<div class="card login"><h1 style="font-size:28px">${m==='up'?'أنشئ حساب وليّ الأمر':m==='forgot'?'استعادة كلمة المرور':'دخول أولياء الأمور'}</h1>
+  <p class="muted">${m==='up'?'ضع كلمات إملاء للبيت لطفلك وتابع تقدّمه.':m==='forgot'?'سنرسل إليك رابطًا لاختيار كلمة مرور جديدة.':'استخدم بريدك الإلكتروني وكلمة المرور.'}</p>
+  ${m==='up'?'<label>اسمك</label><input id="lname" autocomplete="name" maxlength="60">':''}
+  <label>البريد الإلكتروني</label><input id="lemail" type="email" autocomplete="email" dir="ltr">
+  ${m==='forgot'?'':`<label>كلمة المرور</label><input id="lpass" type="password" dir="ltr" autocomplete="${m==='up'?'new-password':'current-password'}" placeholder="${m==='up'?'٨ أحرف أو أكثر':''}">`}
+  <button id="lgo" style="width:100%;margin-top:14px">${m==='up'?'أنشئ حسابي':m==='forgot'?'أرسل لي الرابط':'دخول'}</button>
+  <div class="msg ${note&&note.ok?'ok show':note?'bad show':''}" id="lmsg">${note?note.t:''}</div>
+  <p class="small" style="text-align:center;margin-top:14px">${m==='in'?'<a href="#" data-m="up">جديد هنا؟ أنشئ حسابًا</a> · <a href="#" data-m="forgot">نسيت كلمة المرور؟</a>':'<a href="#" data-m="in">لديّ حساب بالفعل</a>'}</p>
+  <p class="small muted" style="text-align:center">هل أنت معلّم؟ <a href="teacher.html">اذهب إلى صفحة المعلمين ←</a></p></div>`;
+ document.querySelectorAll('[data-m]').forEach(a=>a.onclick=e=>{e.preventDefault();loginView(a.dataset.m)});
+ const show=(t,ok)=>{const x=$('#lmsg');x.textContent=t;x.className='msg show '+(ok?'ok':'bad')};
+ $('#lgo').onclick=async()=>{const email=$('#lemail').value.trim().toLowerCase(),pass=$('#lpass')?$('#lpass').value:'';
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){show('يُرجى كتابة بريدك الإلكتروني كاملًا.');return}
+  const b=$('#lgo');b.disabled=true;
+  try{
+   if(m==='forgot'){const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw error;show('تم! افتح بريدك الإلكتروني لتجد الرابط.',true);return}
+   if(pass.length<8){show('يجب أن تتكوّن كلمة المرور من ٨ أحرف أو أكثر.');return}
+   if(m==='up'){const name=$('#lname').value.trim();if(!name){show('يُرجى كتابة اسمك.');return}
+    const {data,error}=await sb.auth.signUp({email,password:pass,options:{data:{name,parent:true},emailRedirectTo:location.origin+location.pathname}});if(error)throw error;
+    if(data&&data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length){show('لهذا البريد حساب بالفعل. ادخل به، أو اختر «نسيت كلمة المرور؟».');return}
+    if(data&&data.session){try{sessionStorage.setItem('sb-plang','ar')}catch(e){}start();return}
+    show('اقتربنا! أرسلنا إليك رسالة. اضغط على الرابط فيها، ثم ادخل من هنا.',true);return}
+   const {error}=await sb.auth.signInWithPassword({email,password:pass});if(error)throw error;try{sessionStorage.setItem('sb-plang','ar')}catch(e){}start()}
+  catch(err){show(/invalid login/i.test(err.message||'')?'البريد وكلمة المرور غير متطابقين. حاول مرة أخرى، أو اختر «نسيت كلمة المرور؟».':/confirm/i.test(err.message||'')?'يُرجى الضغط على الرابط في الرسالة التي أرسلناها إليك أولًا.':'حدث خطأ. يُرجى المحاولة مرة أخرى.')}
+  finally{b.disabled=false}};
+ document.querySelectorAll('.login input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')$('#lgo').click()})}
+function newPassView(){$('#app').innerHTML=`<div class="card login"><h1 style="font-size:26px">اختر كلمة مرور جديدة</h1><label>كلمة المرور الجديدة</label><input id="np" type="password" dir="ltr" placeholder="٨ أحرف أو أكثر"><button id="npb" style="width:100%;margin-top:14px">احفظ كلمة المرور</button><div class="msg" id="npm"></div></div>`;
+ $('#npb').onclick=async()=>{const v=$('#np').value;const m=$('#npm');if(v.length<8){m.textContent='٨ أحرف أو أكثر من فضلك.';m.className='msg show bad';return}const {error}=await sb.auth.updateUser({password:v});if(error){m.textContent='تعذّر الحفظ. جرّب رابط البريد مرة أخرى.';m.className='msg show bad';return}history.replaceState(null,'',location.pathname);start()}}
+
+/* ---------- الصفحة الرئيسية ---------- */
+async function load(){const {data,error}=await sb.rpc('parent_me');if(error||!data||data.error){$('#app').innerHTML='<div class="card">تعذّر تحميل صفحتك. يُرجى تحديث الصفحة.</div>';return false}ME=data;return true}
+async function start(){if(!sb){$('#app').innerHTML='<div class="card">تعذّر الاتصال. يُرجى التحقق من الإنترنت.</div>';return}
+ if(RECOVERY||/type=recovery/.test(location.hash)){RECOVERY=false;newPassView();return}
+ const {data:{session}}=await sb.auth.getSession();if(!session){loginView('in');return}
+ $('#who').innerHTML=`<button class="sm" id="so">خروج</button>`;$('#so').onclick=async()=>{await sb.auth.signOut();try{sessionStorage.removeItem('sb-plang')}catch(e){}location.href='parent.html'};
+ let lang='';try{lang=sessionStorage.getItem('sb-plang')||''}catch(e){}
+ if(lang==='en'){location.href='parent.html';return}
+ if(lang!=='ar'){$('#app').innerHTML=`<div class="card" style="max-width:720px;margin:30px auto;text-align:center"><h2 style="font-size:26px">ماذا تريد أن تفتح؟</h2><p class="muted" dir="ltr">Which spelling would you like to open?</p>
+   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:16px">
+    <button class="langpick" data-lang="ar"><div style="font-size:54px">🇦🇪</div><b style="font-size:22px">الإملاء العربي</b><span class="muted">كلمات البيت وقوائم الإملاء العربية من المدرسة</span></button>
+    <button class="langpick" data-lang="en" dir="ltr"><div style="font-size:54px">🇬🇧</div><b style="font-size:22px">English spelling</b><span class="muted">English home words and school spelling lists</span></button></div></div>`;
+  await new Promise(res=>document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{try{sessionStorage.setItem('sb-plang',b.dataset.lang)}catch(e){}if(b.dataset.lang==='en'){location.href='parent.html';return}res()}))}
+ if(await load())render()}
+function trialCard(){const h=ME.home;if(!h)return '';const left=Math.round((Date.parse(h.until+'T12:00:00Z')-Date.parse(today()+'T12:00:00Z'))/864e5);
+ const trial=h.plan==='trial';
+ if(h.active&&!trial)return `<div class="card small muted">🏡 حساب البيت مفعّل حتى <b>${fd(h.until)}</b>.</div>`;
+ return `<div class="card trial"><h2 style="font-size:22px">🏡 ${h.active?`فترتك التجريبية المجانية: ${left<=0?'اليوم آخر يوم':left===1?'بقي يوم واحد':left===2?'بقي يومان':'بقيت '+left+' أيام'}`:'انتهت فترتك التجريبية المجانية'}</h2>
+  <p>${h.active?`حساب البيت مجاني حتى <b>${fd(h.until)}</b>.`:'لا يستطيع طفلك التدرّب في البيت حتى تختار خطة.'} للاستمرار بعد ذلك، اختر خطة وسنرسل إليك فاتورة بالبريد الإلكتروني.</p>
+  ${h.asked?'<p class="f" style="color:var(--ok)">✅ شكرًا لك! سنرسل إليك الفاتورة قريبًا.</p>':`<div class="row"><button data-plan="individual">خطة فردية (طفل واحد)</button><button class="w" data-plan="family">خطة عائلية (حتى ٤ أطفال)</button></div>`}</div>`}
+function listCard(k,l){const ws=(l.words||[]).map(x=>x.w),n=ws.length,t=l.test,a=(t&&t.answers)||{};const pct=n?Math.round(l.secure/n*100):0;
+ const wrong=ws.filter(w=>a[w]!==undefined&&!sameAr(a[w],w));const past=String(l.test_on).slice(0,10)<today();
+ return `<div class="list ${l.mine?'mine':''}"><div class="row"><div><b class="f" style="font-size:19px">${esc(l.title)}</b> <span class="pill ${l.by==='home'?'home':''}">${l.by==='home'?'🏡 كلمات البيت':'🏫 من المدرسة'}</span>
+  <div class="small muted">${past?'كان الاختبار':'الاختبار'} يوم ${fd(l.test_on)}${l.test_mode==='paper'?' (على الورق، في الصف)':''}</div></div><div class="sp"></div>
+  ${l.mine?`<button class="w sm" data-edit="${l.id}" data-kid="${k.id}">✏️ تعديل</button><button class="r sm" data-del="${l.id}">حذف</button>`:''}</div>
+  <div class="bar"><i style="width:${pct}%;margin-right:0;margin-left:auto"></i></div><div class="small">متقنة 🔵: <b>${l.secure} من ${n}</b>${t?` · درجة الاختبار <b>${t.score} من ${t.total}</b>`:''}${!l.tried&&!t?' · لم يبدأ بعد':''}</div>
+  <div class="chips">${ws.map(w=>`<span class="chip">${esc(w)}</span>`).join('')}</div>
+  ${wrong.length?`<p class="small" style="margin:8px 0 0">✏️ في الاختبار: ${wrong.map(w=>`<s>${esc(a[w]||'—')}</s> ← <b>${esc(w)}</b>`).join('، ')}</p>`:''}</div>`}
+function bankHTML(f,have){const G=GRADES().find(x=>x.g===+f.bank);if(!G)return '<p class="small muted">القوائم الجاهزة غير متاحة الآن.</p>';
+ return G.units.map(u=>{const ws=u.w.split(/\s+/).filter(Boolean);return `<div class="unit"><div class="row"><b>${esc(u.t)}</b><span class="tag">${esc(u.code)}</span><div class="sp"></div><button class="w sm" data-unit="${esc(u.id)}">➕ أضف القائمة كلها</button></div>
+  <div class="small muted">${esc(u.note||'')}</div><div class="bank" style="margin-top:6px;max-height:none">${ws.map(w=>`<button class="bw ${have.has(strip(w))?'on':''}" data-bw="${esc(w)}">${esc(w)}</button>`).join('')}</div></div>`}).join('')}
+function formHTML(k){const f=FORM,ws=parse(f.words),have=new Set(ws.map(x=>strip(x.w)));
+ return `<div class="card" style="border-color:var(--honey);margin-top:12px" id="wkform"><h3 style="font-size:20px">${f.id?'تعديل كلمات البيت':'كلمات البيت لـ'+esc(k.first_name)}</h3>
+  <div class="grid2"><div><label>العنوان</label><input id="ft" maxlength="80" value="${esc(f.title)}"></div><div class="row" style="align-items:flex-end"><div style="flex:1"><label>يبدأ</label><input type="date" id="fs" value="${f.starts}"></div><div style="flex:1"><label>يوم الاختبار</label><input type="date" id="fd" value="${f.test_on}"></div></div></div>
+  <div class="grid2" style="margin-top:4px"><div><label>الكلمات <span class="muted" id="fn">(${ws.length} · حتى ٤٠)</span></label><textarea id="fw" rows="10" dir="rtl" placeholder="كلمة في كل سطر.&#10;يمكنك إضافة جملة بعد العلامة | إن أردت:&#10;مدرسة | ذهبت إلى المدرسة صباحًا.">${esc(f.words)}</textarea>
+   <div class="small muted">الجمل اختيارية. تُقرأ بصوت عالٍ وتُستخدم في نشاط «أكمل الفراغ».</div>
+   <label>الحركات (التشكيل)</label><select id="fh"><option value="ignore" ${f.harakat==='ignore'?'selected':''}>تظهر الحركات، ولا يلزم الطفل كتابتها</option><option value="require" ${f.harakat==='require'?'selected':''}>يجب على الطفل كتابة الحركات</option><option value="hide" ${f.harakat==='hide'?'selected':''}>بدون حركات</option></select></div>
+   <div><label>📚 أو اختر من القوائم الجاهزة (حسب نواتج التعلّم في منهج الوزارة)</label><select id="fb">${GRADES().map(g=>`<option value="${g.g}" ${+g.g===+f.bank?'selected':''}>${esc(g.ar)}</option>`).join('')}</select>
+    <div style="max-height:420px;overflow:auto;margin-top:6px">${bankHTML(f,have)}</div><div class="small muted">اضغط على كلمة لإضافتها، واضغط مرة أخرى لإزالتها.</div></div></div>
+  <p class="small muted">في يوم الاختبار يستطيع ${esc(k.first_name)} أداء الاختبار مرة واحدة على الموقع، وسترى الدرجة هنا.</p>
+  <div class="row"><div class="sp"></div><button class="w" id="fcancel">إلغاء</button><button id="fsave">${f.id?'احفظ التعديلات':'احفظ كلمات البيت'}</button></div></div>`}
+function render(){const kids=ME.kids||[];
+ const hello=`<div class="card"><h1 style="font-size:28px">أهلًا${ME.name?' '+esc(ME.name):''}! 👋</h1><p class="muted" style="margin-bottom:0">ضع كلمات إملاء عربية للبيت لطفلك، وتابع تقدّمه في قوائم الإملاء العربية من المدرسة.</p></div>`;
+ const kidCards=kids.map(k=>{const L=(k.lists||[]).filter(l=>l.lang==='ar');const sch=L.filter(l=>l.by==='teacher'),mine=L.filter(l=>l.by==='home');
+  return `<div class="card kid"><div class="kidtop"><div class="av">🐝</div><div style="flex:1"><h2 style="font-size:24px">${esc(k.first_name)}</h2><div class="muted small">${k.home?'🏡 حساب البيت':esc(k.school||'')+(k.class?' · '+esc(k.class):'')} · ${esc(GL(k.grade))} · ⭐ ${k.stars} نجمة</div></div>
+   ${k.home?'':`<button class="w sm" data-unlink="${k.id}" data-name="${esc(k.first_name)}">إلغاء الربط</button>`}</div>
+   ${k.home?`<div style="margin-top:12px"><div class="small muted">رمز النحلة الخاص بـ${esc(k.first_name)}: يكتبه على موقع نحلة الإملاء ليتدرّب.</div><div class="row" style="margin-top:6px"><span class="code" dir="ltr">${esc(k.code)}</span><a class="btn w" href="./" target="_blank">افتح موقع نحلة الإملاء ↗</a></div></div>`:''}
+   ${sch.length?`<h3 style="font-size:18px;margin-top:16px">🏫 قوائم الإملاء العربية من المدرسة</h3>${sch.map(l=>listCard(k,l)).join('')}`:''}
+   <div class="row" style="margin-top:16px"><h3 style="font-size:18px">🏡 كلمات البيت العربية</h3><div class="sp"></div>${FORM&&FORM.kid===k.id?'':`<button class="sm" data-new="${k.id}">➕ ضع كلمات للبيت</button>`}</div>
+   ${FORM&&FORM.kid===k.id?formHTML(k):''}
+   ${mine.length?mine.map(l=>listCard(k,l)).join(''):(FORM&&FORM.kid===k.id?'':`<p class="small muted">لا توجد كلمات للبيت بعد. ضع كلمات عربية إضافية ليتدرّب عليها ${esc(k.first_name)} بالأنشطة والألعاب نفسها.</p>`)}</div>`}).join('');
+ const addCard=`<div class="card"><h2 style="font-size:22px">${kids.length?'أضف طفلًا آخر':'أضف طفلك'}</h2>
+  ${ADD==='link'?`<p class="muted">اكتب رمز النحلة الذي يستخدمه طفلك على موقع نحلة الإملاء. تجده على بطاقة الدخول الخاصة بالصف، أو اسأل المعلّم.</p><div class="row"><input id="lcode" dir="ltr" placeholder="مثال: ABC-123" style="max-width:220px;text-transform:uppercase"><button id="ldo">اربط طفلي</button><button class="w" data-add="">إلغاء</button></div>`
+   :ADD==='home'?`<p class="muted">يحصل طفلك على رمز نحلة خاص به ليتدرّب في البيت على كلمات البيت. مجانًا لمدة ٧ أيام.</p><div class="row"><input id="hname" placeholder="الاسم الأول" maxlength="40" style="max-width:220px"><select id="hgrade" style="max-width:180px">${[0,1,2,3,4,5].map(g=>`<option value="${g}">${esc(GL(g))}</option>`).join('')}</select><button id="hdo">أنشئ حساب البيت</button><button class="w" data-add="">إلغاء</button></div>`
+   :`<div class="grid2"><button class="choice" data-add="link"><div class="e">🏫</div><div><b>مدرسة طفلي تستخدم نحلة الإملاء</b><span>اربط حساب طفلك في المدرسة برمز النحلة الخاص به.</span></div></button>
+     <button class="choice" data-add="home"><div class="e">🏡</div><div><b>مدرسة طفلي لا تستخدمها</b><span>أنشئ حسابًا للبيت لطفلك. مجانًا لمدة ٧ أيام.</span></div></button></div>`}</div>`;
+ $('#app').innerHTML=hello+trialCard()+kidCards+addCard;bind()}
+function bind(){
+ document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{ADD=b.dataset.add||null;render()});
+ const ld=$('#ldo');if(ld)ld.onclick=async()=>{const c=$('#lcode').value.trim();if(c.replace(/[^a-z0-9]/gi,'').length<4){toast('يُرجى كتابة رمز النحلة كاملًا');return}ld.disabled=true;
+  const {data,error}=await sb.rpc('parent_link',{p_code:c});ld.disabled=false;
+  if(error||!data||data.error){toast(data&&data.error==='code'?'هذا الرمز لم ينجح. تحقّق منه وحاول مرة أخرى.':data&&data.error==='many'?'يمكنك ربط ٨ أطفال كحدّ أقصى.':error&&/Too many/.test(error.message||'')?'محاولات كثيرة. يُرجى الانتظار ١٠ دقائق.':'تعذّر الربط. يُرجى المحاولة مرة أخرى.');return}
+  ADD=null;await load();render();toast(`تم ربط ${data.name} ✓`)};
+ const hd=$('#hdo');if(hd)hd.onclick=async()=>{const n=$('#hname').value.trim(),g=+$('#hgrade').value;if(!n){toast('يُرجى كتابة الاسم الأول لطفلك');return}hd.disabled=true;
+  const {data,error}=await sb.rpc('parent_add_child',{p_first:n,p_grade:g});hd.disabled=false;
+  if(error||!data||data.error){toast(data&&data.error==='four'?'يمكن أن يضمّ حساب البيت ٤ أطفال كحدّ أقصى.':'تعذّر إنشاء الحساب. يُرجى المحاولة مرة أخرى.');return}
+  ADD=null;await load();render();toast(`تم! رمز النحلة الخاص بـ${n} هو ${data.code}`)};
+ document.querySelectorAll('[data-unlink]').forEach(b=>b.onclick=async()=>{if(!confirm(`هل تريد إلغاء ربط ${b.dataset.name}؟ ستُحذف كلمات البيت التي وضعتها له. حسابه في المدرسة لا يتغيّر.`))return;
+  const {data,error}=await sb.rpc('parent_unlink',{p_student:b.dataset.unlink});if(error||!data||data.error){toast('تعذّر إلغاء الربط');return}await load();render();toast('تم إلغاء الربط')});
+ document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=async()=>{b.disabled=true;const {data,error}=await sb.rpc('parent_request_plan',{p_kind:b.dataset.plan});if(error||!data||data.error){b.disabled=false;toast('تعذّر الإرسال. يُرجى المحاولة مرة أخرى.');return}await load();render();toast('شكرًا لك! سنرسل إليك الفاتورة بالبريد الإلكتروني.')});
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('هل تريد حذف كلمات البيت هذه؟ سيُحذف تدريب طفلك عليها أيضًا.'))return;const {error}=await sb.rpc('parent_list_delete',{p_id:+b.dataset.del});if(error){toast('تعذّر الحذف');return}await load();render();toast('تم الحذف')});
+ document.querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>{const k=ME.kids.find(x=>x.id===b.dataset.new);const s=today();
+  FORM={id:null,kid:k.id,title:'كلمات البيت: أسبوع '+new Date(s+'T12:00:00Z').toLocaleDateString('ar-AE-u-nu-latn',{day:'numeric',month:'long'}),starts:s,test_on:addDays(s,4),words:'',bank:gradeFor(k.grade),harakat:'ignore'};render();$('#wkform').scrollIntoView({behavior:'smooth',block:'center'})});
+ document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const k=ME.kids.find(x=>x.id===b.dataset.kid),l=k.lists.find(x=>x.id===+b.dataset.edit);
+  FORM={id:l.id,kid:k.id,title:l.title,starts:String(l.starts).slice(0,10),test_on:String(l.test_on).slice(0,10),words:unparse(l.words),bank:gradeFor(k.grade),harakat:(l.opts&&l.opts.harakat)||'ignore'};render();$('#wkform').scrollIntoView({behavior:'smooth',block:'center'})});
+ if(!FORM)return;const f=FORM;const keep=()=>{f.title=$('#ft').value;f.starts=$('#fs').value;f.test_on=$('#fd').value;f.words=$('#fw').value;f.harakat=$('#fh').value};
+ const cnt=()=>{$('#fn').textContent=`(${parse($('#fw').value).length} · حتى ٤٠)`};$('#fw').oninput=cnt;
+ $('#fb').onchange=e=>{keep();f.bank=+e.target.value;render()};
+ const addW=w=>{const ws=parse($('#fw').value);if(ws.some(x=>strip(x.w)===strip(w)))return true;if(ws.length>=40){toast('حتى ٤٠ كلمة');return false}ws.push({w});$('#fw').value=unparse(ws);return true};
+ document.querySelectorAll('[data-bw]').forEach(b=>b.onclick=()=>{const w=b.dataset.bw,ws=parse($('#fw').value);const i=ws.findIndex(x=>strip(x.w)===strip(w));
+  if(i>=0){ws.splice(i,1);$('#fw').value=unparse(ws);b.classList.remove('on')}else if(addW(w))b.classList.add('on');cnt()});
+ document.querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>{const u=window.AR_UNIT&&window.AR_UNIT(b.dataset.unit);if(!u)return;keep();
+  const first=!parse(f.words).length;u.w.split(/\s+/).filter(Boolean).forEach(addW);keep();if(first)f.title=u.t;render()});
+ $('#fcancel').onclick=()=>{FORM=null;render()};
+ $('#fsave').onclick=async()=>{keep();const ws=parse(f.words);if(!ws.length){toast('أضف كلمة واحدة على الأقل');return}if(ws.length>40){toast('حتى ٤٠ كلمة');return}
+  if(!f.starts||!f.test_on||f.test_on<f.starts){toast('يجب أن يكون يوم الاختبار في يوم البدء أو بعده');return}
+  const b=$('#fsave');b.disabled=true;const {data,error}=await sb.rpc('parent_list_save',{p_id:f.id,p_student:f.kid,p_title:f.title,p_words:ws,p_starts:f.starts,p_test_on:f.test_on,p_lang:'ar',p_opts:{harakat:f.harakat}});b.disabled=false;
+  if(error||!data||data.error){toast(data&&data.error==='limit'?'هذه قوائم كثيرة اليوم. يُرجى المحاولة غدًا.':'تعذّر الحفظ. يُرجى المحاولة مرة أخرى.');return}
+  const was=!!f.id;FORM=null;await load();render();toast(was?'تم الحفظ ✓':'تم حفظ كلمات البيت ✓ سيجدها طفلك في «كلماتي الإملائية».')}}
+try{sb&&sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){RECOVERY=true;start()}})}catch(e){}
+{const te=$('#toEn');if(te)te.onclick=e=>{e.preventDefault();try{sessionStorage.setItem('sb-plang','en')}catch(x){}location.href='parent.html'}}
+start();
+})();
+</script>
+</body>
+</html>
