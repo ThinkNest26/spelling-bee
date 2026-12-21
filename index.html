@@ -392,6 +392,10 @@ button.sm{font-size:15px;padding:7px 14px}
 .wkar .ans{text-align:center}.wkar .blanks span{min-width:clamp(30px,6vw,50px)}.wkar .wc{font-size:24px}
 .arkb button{font-family:'Noto Naskh Arabic',serif;font-size:24px;min-width:44px}.arkb .r.har button{background:#FFF3C4}
 .wkcard .ttl,.wkar h1,.wkar .f{unicode-bidi:plaintext}
+.arui main{font-family:Nunito,'Geeza Pro','Noto Naskh Arabic',Tahoma,Arial,sans-serif}.arui main .f,.arui main h2,.arui main h3{font-family:Fredoka,'Geeza Pro','Noto Naskh Arabic',Tahoma,sans-serif}
+.arui .hive,.arui .race,.arui .prog{direction:ltr}.arui .prog{transform:scaleX(-1)}.arui .wkcard,.arcard,.arui .xban,.arui .act,.arui .sxfam,.arui .sxrule{text-align:right}.arui .sxsteps{text-align:right;padding-right:22px}
+.sxword.ar,.sxw.ar,.xhw.ar,.xhpeekw.ar{font-family:'Geeza Pro','Noto Naskh Arabic',Tahoma,serif;direction:rtl}.arm{color:#DC2626;font-weight:900}
+.arflag{display:inline-block;background:#DCFCE7;color:#166534;border-radius:999px;padding:2px 10px;font:800 13px Nunito,Arial;margin-bottom:4px}.arcard{border-color:#86EFAC;box-shadow:0 5px 0 #BBF7D0}
 .wkhome{display:inline-block;background:#FCE7F3;color:#9D174D;border-radius:999px;padding:2px 10px;font:800 13px Nunito,Arial;vertical-align:middle}
 .wkpct{font:700 28px Fredoka,Arial;color:#2563EB}
 .wkback{background:#F5F3FF;border:3px dashed #C4B5FD;border-radius:22px;padding:14px 16px;margin:0 0 16px;text-align:left}
@@ -594,7 +598,7 @@ const TRY=['Good try!','Nearly there!','Keep buzzing!','Have another go next tim
 const $=s=>document.querySelector(s);
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function pick(a){try{if(wkAr()){if(a===PRAISE)a=AR_PRAISE;else if(a===TRY)a=AR_TRY;else if(a===CHEERS)a=AR_CHEERS;else if(a===ENCOURAGE)a=AR_ENC}}catch(e){}return a[Math.floor(Math.random()*a.length)]}
 function T(id){return id==='wk'?WKT():TEAMS.find(t=>t.id===id)}
 
 /* progress on this device only */
@@ -822,11 +826,11 @@ let RECORDED=[];(function(){if(location.protocol.indexOf('http')!==0)return;for(
 function praise(text,human){if(human&&RECORDED.length){try{playFile(pick(RECORDED));return}catch(e){}}playClip(text)}
 function celebrate(big){STREAK++;happySound(big);setTimeout(()=>clapSound(big||STREAK>=3),120);
  const old=document.getElementById('party');if(old)old.remove();
- const ch=pick(CHEERS),cheer=ch[0],emo=pick(PARTY_EMO),streak=STREAKS[STREAK]||'';
+ const ch=pick(CHEERS),cheer=ch[0],emo=pick(PARTY_EMO),streak=(wkAr()?AR_STREAKS:STREAKS)[STREAK]||'';
  const d=document.createElement('div');d.id='party';d.className='party';
  let conf='';const cols=['#F5B700','#FFD54A','#F472B6','#60A5FA','#34D399','#A78BFA','#FB923C'];
  for(let i=0;i<46;i++){const isE=i%5===0;conf+=`<i class="cf" style="left:${Math.random()*100}vw;animation-delay:${(Math.random()*0.5).toFixed(2)}s;animation-duration:${(1.6+Math.random()*1.2).toFixed(2)}s;${isE?'':'background:'+cols[i%cols.length]+';'}">${isE?pick(['🐝','⭐','🌼','✨']):''}</i>`}
- d.innerHTML=`${conf}<div class="pcard"><div class="pemo">${emo}</div><div class="pcheer">${cheer}</div>${streak?`<div class="pstreak">${streak}</div>`:''}<div class="pclap">👏👏👏</div><div class="pstar">${LASTSTAR?'+1 ⭐':'🔵 Secure word!'}</div></div>`;
+ d.innerHTML=`${conf}<div class="pcard"><div class="pemo">${emo}</div><div class="pcheer">${cheer}</div>${streak?`<div class="pstreak">${streak}</div>`:''}<div class="pclap">👏👏👏</div><div class="pstar">${LASTSTAR?'+1 ⭐':wkAr()?'🔵 كلمة متقنة!':'🔵 Secure word!'}</div></div>`;
  d.addEventListener('click',()=>d.remove());document.body.appendChild(d);
  setTimeout(()=>praise(STREAK_SAY[STREAK]||ch[1],!STREAK_SAY[STREAK]),450);
  setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),400)},big?3400:2500);
@@ -1140,9 +1144,9 @@ async function xLoad(force){if(!ME||!db()||XS.loading)return;if(XS.code===ME.cod
  finally{XS.loading=false}}
 
 /* ---------- shared pieces ---------- */
-function xDiff(w,typed){if(!SX||!typed)return '';const d=SX.diffHTML(w,typed);
+function xDiff(w,typed){if(wkAr())return arDiff(w,typed);if(!SX||!typed)return '';const d=SX.diffHTML(w,typed);
  return `<div class="sxdiff"><div><div class="muted">You wrote</div><div class="sxw">${d.you}</div></div><div class="sxarr">→</div><div><div class="muted">The word is</div><div class="sxw ok">${d.real}</div></div></div>`}
-function xRuleCard(w,typed){if(!SX)return '';const r=SX.ruleFor(w,typed);if(!r)return '';const list=WORDS[V.team]||[];
+function xRuleCard(w,typed){if(wkAr())return arRuleCard(w,typed);if(!SX)return '';const r=SX.ruleFor(w,typed);if(!r)return '';const list=WORDS[V.team]||[];
  let ex=r.id==='tricky'?[]:SX.family(w,list,4);if(ex.length<3)ex=ex.concat((r.ex||[]).filter(x=>SX.low(x)!==SX.low(w)&&!ex.includes(x))).slice(0,4);
  return `<div class="sxrule"><div class="sxrt"><span>💡</span><b>${esc(r.name)}</b><button class="w sm" data-say="${esc(r.tip)}" title="Hear the rule">🔊</button></div><div class="sxtip">${esc(r.tip)}</div>
   <div class="sxex"><span class="sxword">${SX.markPattern(w,r)}</span>${ex.map(x=>`<span class="sxword" data-say="${esc(x)}">${SX.markPattern(x,r)}</span>`).join('')}</div></div>`}
@@ -1233,13 +1237,13 @@ function xDrillEnd(){const d=XD,n=d.list.length,s=d.score;
   <div class="row" style="margin-top:20px">${d.mode==='semi'?'<button class="y" data-x="semiprac">Practise again 🏅</button><button class="w" data-x="semi">Back to my semi-final</button>':''}${d.mode==='family'?'<button class="y" data-x="rules">More spelling rules 💡</button>':''}${d.mode==='wprac'?'<button class="y" data-x="weekly">Back to this week’s words</button>':''}<button class="w" data-go="team">Back to my bee</button></div></div>`}
 
 /* ---------- spelling rules and word families ---------- */
-function xRulesView(){const list=WORDS[V.team]||[];const fam=SX?SX.families(list):[];const big=fam.filter(f=>f.words.length>=2),small=fam.filter(f=>f.words.length<2);
+function xRulesView(){if(wkAr())return arRulesView();const list=WORDS[V.team]||[];const fam=SX?SX.families(list):[];const big=fam.filter(f=>f.words.length>=2),small=fam.filter(f=>f.words.length<2);
  const card=f=>`<div class="sxfam"><div class="sxrt"><span>${f.rule.id==='tricky'?'⭐':'💡'}</span><b>${esc(f.rule.id==='tricky'?'Tricky words':f.rule.name)}</b><span class="sxn">${f.words.length}</span><button class="w sm" data-say="${esc(f.rule.tip)}" title="Hear the rule">🔊</button></div>
   <div class="sxtip">${esc(f.rule.tip)}</div><div class="sxex">${f.words.slice(0,24).map(w=>`<span class="sxword ${wordLevel(V.team,w)}" data-say="${esc(w)}">${SX.markPattern(w,f.rule)}</span>`).join('')}</div>
   ${f.words.length>=2?`<button class="y sm" data-xfam="${f.rule.id}" style="margin-top:10px">Practise this family →</button>`:''}</div>`;
  return xHead('💡 Spelling rules')+`<p class="muted" style="text-align:center;margin-top:0">Words that follow the same rule are a <b>word family</b>. Learn the rule and you can spell the whole family!</p>
   <div class="sxfams">${big.map(card).join('')}</div>${small.length?`<h3 style="margin:20px 0 8px">More rules in your list</h3><div class="sxfams">${small.map(card).join('')}</div>`:''}${fam.length?'':'<div class="panel">Your word list doesn’t have any rule families yet.</div>'}`}
-function xFamStart(id){const list=WORDS[V.team]||[];const f=(SX.families(list).find(x=>x.rule.id===id)||{words:[]});const r=SX.RULE[id];
+function xFamStart(id){if(wkAr()){arFamStart(id);return}const list=WORDS[V.team]||[];const f=(SX.families(list).find(x=>x.rule.id===id)||{words:[]});const r=SX.RULE[id];
  xStart('family',shuffle(f.words.slice()).slice(0,10),{title:`💡 ${r.id==='tricky'?'Tricky words':r.name}`})}
 
 /* ---------- use it in a sentence ---------- */
@@ -1424,7 +1428,7 @@ function render(){
  const a=$('#app');
  if(V.screen==='home')a.innerHTML=home();
  else if(!ME){V={screen:'home',team:null};a.innerHTML=home()}
- else{if(V.screen==='team'&&V.team===ME.team&&wkOnly())V={screen:'wkhub',team:null};a.innerHTML=top()+`<main>${({wkhub:wkHubView,wktest:wkTestView,team:()=>V.team==='wk'?wkTeamView():teamView(),winter:winterView,learn:learnView,lcwc:lcwcView,test:testView,miss:missView,done:doneView,gap:gapView,games:gamesView,avatar:avatarView,realbee:rbView,wod:wodView,gballoon:balloonView,gdetect:detView,gbuild:buildView,gsilly:sillyView,gbrill:brillView,gfriend:friendView,ghive:hiveView,gcatch:catchView,ggarden:gardenView,grace:raceView,gl:glView,xdrill:xDrillView,xrules:xRulesView,xsent:xSentView,xweekly:xWeeklyView,xfamily:xFamilyView,xhtest:xHomeTestView,xsemi:xSemiView,lboard:lbGradeView})[V.screen]()}</main>`}
+ else{if(V.screen==='team'&&V.team===ME.team&&wkOnly())V={screen:'wkhub',team:null};a.innerHTML=top()+`<main>${({wkhub:wkHubView,wktest:wkTestView,team:()=>V.team==='wk'?wkTeamView():teamView(),winter:winterView,learn:learnView,lcwc:lcwcView,test:testView,miss:missView,done:doneView,gap:gapView,games:gamesView,avatar:avatarView,realbee:rbView,wod:wodView,gballoon:balloonView,gdetect:detView,gbuild:buildView,gsilly:sillyView,gbrill:brillView,gfriend:friendView,ghive:hiveView,gcatch:catchView,ggarden:gardenView,grace:raceView,gl:glView,xdrill:xDrillView,xrules:xRulesView,xsent:xSentView,xweekly:xWeeklyView,xfamily:xFamilyView,xhtest:xHomeTestView,xsemi:xSemiView,lboard:lbGradeView,arsent:arSentView,arhome:arHomeView,arhtest:arHTestView})[V.screen]()}</main>`}
  after();if(V.screen==='team')setTimeout(()=>{try{rankCheck()}catch(e){}setTimeout(()=>{try{snowCheck()}catch(e){}},300)},400);if(V.screen==='ghive')hiveAfter();if(V.screen==='grace')raceAfter();
  try{actAfterRender()}catch(e){}
  try{tickerSync()}catch(e){}
@@ -3064,7 +3068,7 @@ function wkBanner(){if(!wkOn()){return ''}if(WK.lists===null){wkLoad();return ''
 function wkHubView(){if(WK.lists===null){wkLoad();return '<p class="muted" style="text-align:center">Loading your spelling words…</p>'}
  const head=`<div class="row" style="justify-content:space-between;margin-bottom:14px">${wkOnly()?'<span></span>':'<button class="back" data-wk="bee">← Spelling Bee</button>'}<div class="f" style="font-size:24px">📝 My Spelling Words</div></div>`;
  if(!WK.lists.length)return head+`<div class="panel result"><div class="e">📝</div><h2 style="font-size:28px">No spelling words yet</h2><p class="muted">When your teacher sets your spelling words, they will appear here.</p>${wkOnly()?'':'<div class="row"><button class="w" data-wk="bee">Back to the Spelling Bee</button></div>'}</div>`;
- return head+`<div class="wklists">${WK.lists.map(l=>{const n=wkWords(l).length,s=wkSecure(l),r=l.res||{},done=r.test,open=wkTestOpen(l);
+ return head+`<div class="wklists">${WK.lists.map(l=>{if(l.lang==='ar')return arHubCard(l);const n=wkWords(l).length,s=wkSecure(l),r=l.res||{},done=r.test,open=wkTestOpen(l);
   const tday=String(l.test_on).slice(0,10),past=dubaiDay()>tday;
   const testLine=l.test_mode==='paper'?`✏️ Test in class on ${wkFmt(l.test_on)}${r.paper?` · you scored <b>${r.paper.score} / ${r.paper.total}</b>`:''}`:done?`🏁 Test done: <b>${done.score} / ${done.total}</b>`:open?'🎉 Your test is open now!':`📅 Test on ${wkFmt(l.test_on)}`;
   return `<div class="wkcard ${past&&done?'old':''}"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><b class="f" style="font-size:24px">${esc(l.title)}</b>${l.home?' <span class="wkhome">🏡 Home words</span>':''}<div class="muted">${n} words · ${s} secure 🔵</div></div><div class="wkpct">${n?Math.round(s/n*100):0}%</div></div>
@@ -3074,7 +3078,7 @@ function wkHubView(){if(WK.lists===null){wkLoad();return '<p class="muted" style
  <p class="muted" style="text-align:center;margin-top:14px">Spell a word right 3 times in a row to make it secure 🔵</p>`}
 
 /* ---------- one list: the practice page ---------- */
-function wkTeamView(){const l=WK.cur;if(!l){V.screen='wkhub';return wkHubView()}
+function wkTeamView(){const l=WK.cur;if(!l){V.screen='wkhub';return wkHubView()}if(l.lang==='ar')return arTeamView();
  const t=WKT(),ws=wkWords(l),cw=wkCarry(l).map(c=>c.w),n=ws.length,s=ws.filter(w=>wordLevel('wk',w)==='secure').length,r=l.res||{},open=wkTestOpen(l),hasGap=gapWords().length>0;
  let ban='';
  if(wkNeedsPre(l))ban=`<div class="xban wk"><div class="e">📋</div><div style="flex:1"><b class="f" style="font-size:20px">Quick check first!</b><div>Spell your new words once so you know which ones to practise.</div></div><button class="y" data-wk="pre" data-l="${l.id}">Start →</button></div>`;
@@ -3105,7 +3109,7 @@ const WK_GAMES=['ghive','gcatch','ggarden','grace','gballoon','gbuild'],WK_GAMES
 var WT=null;
 function wkTestStart(kind,id){const l=(WK.lists||[]).find(x=>String(x.id)===String(id));if(!l)return;wkUse(l);V.team='wk';
  WT={kind,l,list:shuffle(wkWords(l)),i:0,ans:{},done:false,saving:false,res:null};V.screen='wktest';render();window.scrollTo(0,0);setTimeout(()=>{if(WT)sayWordSentence(WT.list[0])},350)}
-function wkTestView(){if(!WT)return wkHubView();const n=WT.list.length,title=WT.kind==='pre'?'📋 Quick check':'🏁 My spelling test';
+function wkTestView(){if(!WT)return wkHubView();if(WT.l&&WT.l.lang==='ar')return arTestView();const n=WT.list.length,title=WT.kind==='pre'?'📋 Quick check':'🏁 My spelling test';
  if(WT.done){const s=WT.list.filter(w=>same(WT.ans[w]||'',w)).length,miss=WT.list.filter(w=>!same(WT.ans[w]||'',w));
   return `<div class="panel result"><div class="e">${s===n?'🏆':'🐝'}</div><h2 style="font-size:32px">${WT.kind==='pre'?'Quick check done!':s===n?'Perfect score!':s>=n*0.7?'Great spelling!':'Well done for trying!'}</h2><div class="big">${s} / ${n}</div>
    ${WT.saving?'<p class="muted">Saving…</p>':WT.res&&WT.res.give?`<p class="f" style="font-size:20px">+${WT.res.give} ⭐ for finishing your test!</p>`:''}
@@ -3178,6 +3182,255 @@ function arKb(){const rows=['ضصثقفغعهخحجد','شسيبلاتنمكط',
   ${har.length?`<div class="r har">${har.map(c=>`<button data-k="${c}">ـ${c}</button>`).join('')}</div>`:''}</div>`}
 /* 🧩 missing letters with Arabic letters */
 const AR_LETTERS='ابتثجحخدذرزسشصضطظعغفقكلمنهوية';
+
+/* ================================================================
+   🇦🇪 ARABIC FOR CHILDREN: when a child practises an Arabic list, every screen, button, cheer and game is in Arabic (right to left).
+   The list pages are written in Arabic; the shared practice screens are turned into Arabic after they are drawn.
+   ================================================================ */
+const AR_PRAISE=['أحسنت!','رائع!','ممتاز!','إملاء جميل!','بطل الإملاء!','مدهش!','عمل عظيم!'];
+const AR_TRY=['محاولة جيدة!','اقتربت!','استمر يا نحلة!','حاول مرة أخرى في المرة القادمة!'];
+const AR_CHEERS=[['أحسنت!','أحسنت! إجابة صحيحة!'],['رائع!','رائع! إملاء رائع!'],['ممتاز!','ممتاز! أصبت!'],['مدهش!','مدهش! استمر!'],['بطل الإملاء!','نعم! أنت بطل الإملاء!'],['أنت نجم! ⭐','عمل عظيم! أنت نجم!'],['رائع جدًّا!','رائع جدًّا! صفّق لنفسك!'],['نجم الإملاء!','ممتاز! أنت نجم الإملاء!'],['تمام!','تمام! واصل يا نحلة!'],['هيّا!','هيّا! لقد نجحت!']];
+const AR_ENC=['محاولة جيدة! لنتدرّب على هذه الكلمة مرة أخرى.','اقتربت! انظر إليها مرة أخرى.','لا بأس! نتعلّم من أخطائنا.','استمر، أنت تستطيع!','أحسنت المحاولة! هذه كلمة صعبة.'];
+const AR_STREAKS={3:'٣ إجابات متتالية! 🔥',5:'٥ إجابات متتالية! أنت مشتعل! 🔥🔥',8:'٨ إجابات متتالية! نجم الإملاء! 🌟',10:'١٠ إجابات متتالية! بطل النحل! 🏆'};
+const AR_DIG=s=>String(s);
+function arList(l){return !!l&&l.lang==='ar'}
+function arFmt(d){try{return new Date(String(d).slice(0,10)+'T12:00:00Z').toLocaleDateString('ar-AE-u-nu-latn',{weekday:'long',day:'numeric',month:'long'})}catch(e){return d}}
+function arWordsN(n){return n===1?'كلمة واحدة':n===2?'كلمتان':n>=3&&n<=10?n+' كلمات':n+' كلمة'}
+
+/* ---------- 📚 one Arabic list on the child's lists page ---------- */
+function arHubCard(l){const n=wkWords(l).length,s=wkSecure(l),r=l.res||{},done=r.test,open=wkTestOpen(l);
+ const tday=String(l.test_on).slice(0,10),past=dubaiDay()>tday;
+ const testLine=l.test_mode==='paper'?`✏️ الاختبار في الصف يوم ${arFmt(l.test_on)}${r.paper?` · درجتك <b>${r.paper.score} / ${r.paper.total}</b>`:''}`:done?`🏁 أنهيت الاختبار: <b>${done.score} / ${done.total}</b>`:open?'🎉 اختبارك مفتوح الآن!':`📅 الاختبار يوم ${arFmt(l.test_on)}`;
+ return `<div class="wkcard arcard ${past&&done?'old':''}" dir="rtl"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><span class="arflag">🇦🇪 إملاء عربي</span><br><b class="f ttl" style="font-size:26px">${esc(l.title)}</b>${l.home?' <span class="wkhome">🏡 كلمات البيت</span>':''}<div class="muted">${arWordsN(n)} · ${s} متقنة 🔵</div></div><div class="wkpct">${n?Math.round(s/n*100):0}%</div></div>
+  <div class="prog" style="margin:10px 0"><i style="width:${n?Math.round(s/n*100):0}%"></i></div>
+  <div class="muted" style="font-weight:800">${testLine}</div>
+  <div class="row" style="margin-top:12px;justify-content:flex-start">${wkNeedsPre(l)?`<button class="y" data-wk="pre" data-l="${l.id}">📋 ابدأ: اختبار سريع</button>`:`<button class="y" data-wk="open" data-l="${l.id}">🐝 تدرّب</button>`}${open&&!done&&!wkNeedsPre(l)?`<button class="w" data-wk="test" data-l="${l.id}">🏁 ابدأ اختباري</button>`:''}</div></div>`}
+
+/* ---------- one Arabic list: the practice page ---------- */
+function arTeamView(){const l=WK.cur;
+ const ws=wkWords(l),cw=wkCarry(l).map(c=>c.w),n=ws.length,s=ws.filter(w=>wordLevel('wk',w)==='secure').length,r=l.res||{},open=wkTestOpen(l),hasGap=gapWords().length>0;
+ let ban='';
+ if(wkNeedsPre(l))ban=`<div class="xban wk"><div class="e">📋</div><div style="flex:1"><b class="f" style="font-size:20px">اختبار سريع أولًا!</b><div>اكتب كلماتك الجديدة مرة واحدة لتعرف أيّها تحتاج إلى تدريب.</div></div><button class="y" data-wk="pre" data-l="${l.id}">ابدأ ←</button></div>`;
+ else if(open&&!r.test)ban=`<div class="xban wk"><div class="e">🏁</div><div style="flex:1"><b class="f" style="font-size:20px">اختبار الإملاء مفتوح!</b><div>هل أنت جاهز؟ يمكنك أداؤه مرة واحدة. بالتوفيق!</div></div><button class="y" data-wk="test" data-l="${l.id}">ابدأ اختباري ←</button></div>`;
+ else if(r.test)ban=`<div class="xban wk"><div class="e">🏆</div><div style="flex:1"><b class="f" style="font-size:20px">أنهيت الاختبار: ${r.test.score} / ${r.test.total}</b><div>${r.pre?`كانت نتيجة اختبارك السريع ${r.pre.score} / ${r.pre.total}. `:''}استمر في التدرّب على الكلمات التي أخطأت فيها!</div></div></div>`;
+ else if(l.test_mode==='paper')ban=`<div class="xban wk"><div class="e">✏️</div><div style="flex:1"><b class="f" style="font-size:20px">الاختبار في الصف يوم ${arFmt(l.test_on)}</b><div>${r.paper?`درجتك ${r.paper.score} / ${r.paper.total}.`:'تدرّب هنا لتكون جاهزًا!'}</div></div></div>`;
+ else ban=`<div class="xban wk"><div class="e">📅</div><div style="flex:1"><b class="f" style="font-size:20px">الاختبار يوم ${arFmt(l.test_on)}</b><div>تدرّب قليلًا كل يوم وستكون جاهزًا!</div></div></div>`;
+ return `<div class="row" style="justify-content:space-between;margin-bottom:14px"><button class="back" data-wk="hub">→ قوائمي</button><div class="f" style="font-size:24px">📝 ${esc(l.title)}</div></div>
+ <div class="panel" style="margin-bottom:14px"><div class="f" style="font-size:22px">أتقنتُ ${s} من ${n}</div><div class="prog"><i style="width:${n?Math.round(s/n*100):0}%"></i></div><div class="muted">اكتب الكلمة صحيحة ٣ مرات متتالية لتصبح متقنة 🔵. لديك ⭐ ${totalStars()} نجمة لتصرفها</div></div>
+ ${ban}
+ <div class="legend"><span class="secure">🔵 متقنة</span><span class="almost">🟢 قريبة</span><span class="tricky">🟡 تحتاج تدريبًا</span></div>
+ <div class="wordgrid" style="margin-bottom:16px">${ws.map(w=>`<div class="wc ${wordLevel('wk',w)}" data-say="${esc(w)}">🔊 ${esc(w)}</div>`).join('')}</div>
+ ${cw.length?`<div class="wkback"><b class="f" style="font-size:20px">↩ كلمات تعود إليك</b><div class="muted">هذه كلمات من أسابيع سابقة تحتاج إلى تدريب أكثر. ستجدها في الأنشطة والألعاب. اكتب كل كلمة صحيحة ٣ مرات متتالية لتودّعها!</div><div class="wordgrid" style="margin-top:10px">${cw.map(w=>`<div class="wc ${wordLevel('wk',w)}" data-say="${esc(w)}">↩ ${esc(w)}</div>`).join('')}</div></div>`:''}
+ <div class="acts">
+  <div class="act" data-go="test"><div class="e">🎧</div><h3>اختبار تدريبي</h3><p>استمع إلى الكلمات واكتبها.</p></div>
+  <div class="act" data-go="lcwc"><div class="e">👀</div><h3>انظر، غطِّ، اكتب</h3><p>انظر إلى الكلمة، غطِّها، اكتبها، ثم تحقّق!</p></div>
+  <div class="act" data-go="miss"><div class="e">🧩</div><h3>الحروف الناقصة</h3><p>جِد الحروف التي سقطت من الكلمة!</p></div>
+  ${hasGap?'<div class="act" data-go="gap"><div class="e">📝</div><h3>أكمل الفراغ</h3><p>استمع إلى الجملة واكتب الكلمة الناقصة.</p></div>':''}
+  <div class="act" data-x="rules"><div class="e">💡</div><h3>قواعد الإملاء</h3><p>تعلّم القاعدة وراء كلماتك وتدرّب على عائلات الكلمات.</p></div>
+  <div class="act" data-ar="sent"><div class="e">✍️</div><h3>استخدمها في جملة</h3><p>اختر كلمة من كلماتك واكتب جملتك الخاصة. +٢ ⭐ لكل كلمة!</p></div>
+  <div class="act" data-ar="home"><div class="e">🏡</div><h3>اختبرني في البيت</h3><p>اختر ٥ كلمات، اقفلها، واطلب من أحد الكبار أن يختبرك! +٥ ⭐</p></div>
+  <div class="act games" data-go="games"><div class="e">🎮</div><h3>ألعاب الإملاء</h3><p>النحلة إلى الخلية، ازرع حديقة، سباق النحل والمزيد بكلماتك العربية!</p></div>
+  <div class="act shop" data-go="avatar"><div class="avact">${avatarSVG(myP().avatar,72)}</div><h3>شخصيتي ومتجر النحلة</h3><p>اصرف نجومك على الملابس والقبعات والحيوانات الأليفة والمزيد!</p></div>
+ </div>`}
+
+/* ---------- 📋 quick check and 🏁 end-of-week test, in Arabic ---------- */
+function arTestView(){const n=WT.list.length,title=WT.kind==='pre'?'📋 اختبار سريع':'🏁 اختبار الإملاء';
+ if(WT.done){const s=WT.list.filter(w=>same(WT.ans[w]||'',w)).length,miss=WT.list.filter(w=>!same(WT.ans[w]||'',w));
+  return `<div class="panel result"><div class="e">${s===n?'🏆':'🐝'}</div><h2 style="font-size:32px">${WT.kind==='pre'?'أنهيت الاختبار السريع!':s===n?'درجة كاملة!':s>=n*0.7?'إملاء رائع!':'أحسنت المحاولة!'}</h2><div class="big">${s} من ${n}</div>
+   ${WT.saving?'<p class="muted">جارٍ الحفظ…</p>':WT.res&&WT.res.give?`<p class="f" style="font-size:20px">+${WT.res.give} ⭐ لأنك أنهيت اختبارك!</p>`:''}
+   ${miss.length?`<p class="muted">${WT.kind==='pre'?'هذه الكلمات التي ستتدرّب عليها هذا الأسبوع:':'استمر في التدرّب على هذه الكلمات:'}</p><div class="wordgrid" style="max-width:640px;margin:0 auto">${miss.map(w=>`<div class="wc tricky" data-say="${esc(w)}">🔊 ${esc(w)} <span style="opacity:.6;font-size:.8em">(${esc(WT.ans[w]||'—')})</span></div>`).join('')}</div>`:`<p class="f" style="font-size:20px">أنت تعرف كل الكلمات! 🌟</p>`}
+   <div class="row" style="margin-top:20px"><button class="y" data-wk="open" data-l="${WT.l.id}">🐝 تدرّب على كلماتي</button><button class="w" data-wk="hub">قوائمي</button></div></div>`}
+ const w=WT.list[WT.i];
+ return `<div class="row" style="justify-content:space-between"><button class="back" data-wk="quit">✕ توقّف</button><div class="f" style="font-size:22px">${title} · ${WT.i+1} من ${n}</div></div>
+ <div class="prog"><i style="width:${WT.i/n*100}%"></i></div>
+ <div class="panel"><div class="row"><button class="y hear" data-sayw="${esc(w)}">🔊 استمع إلى الكلمة</button>${SENT[w]?`<button class="w" data-say="${esc(SENT[w])}">💬 الجملة</button>`:''}</div>
+ <div style="margin-top:18px"><input class="ans" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="اكتب الكلمة هنا" value="${esc(WT.ans[w]||'')}"></div>
+ ${kb()}<div class="row" style="margin-top:16px"><button class="y" data-wk="next">${WT.i+1<n?'الكلمة التالية ←':'إنهاء 🏁'}</button></div>
+ <p class="muted" style="text-align:center;margin-top:10px">${WT.kind==='pre'?'حاول قدر استطاعتك. هذا يبيّن لك الكلمات التي تحتاج إلى تدريب.':'سترى درجتك في النهاية.'}</p></div>`}
+
+/* ---------- 💡 Arabic spelling rules (built on the MOE spelling outcomes, KG2–Grade 5) ---------- */
+const AR_SUN='تثدذرزسشصضطظلن',AR_MOON='أإابجحخعغفقكمهوي';
+const AR_NOTWRITTEN=['هذا','هذه','هذان','هذين','هؤلاء','ذلك','ذلكم','لكن','لكنّ','الله','إله','الرحمن','طه','أولئك','هكذا'];
+const AR_RULES=[
+ {id:'notw',name:'حروف تُلفظ ولا تُكتب',tip:'في بعض الكلمات ألفٌ نلفظها ولا نكتبها، مثل: هذا (هاذا)، لكن (لاكن)، الله، الرحمن. احفظ شكلها.',test:w=>AR_NOTWRITTEN.includes(w)||AR_NOTWRITTEN.some(x=>w===x||(w.length>x.length&&w.endsWith(x)&&'وفب'.includes(w[0])&&w.length===x.length+1)),mark:w=>w},
+ {id:'fariqa',name:'ألف بعد واو الجماعة',tip:'بعد واو الجماعة نكتب ألفًا لا تُلفظ، مثل: كتبوا، ذهبوا، لعبوا.',test:w=>w.length>=4&&/وا$/.test(w),mark:w=>w.replace(/ا$/,'<b class="arm">ا</b>')},
+ {id:'amr',name:'حرف يُكتب ولا يُلفظ',tip:'في كلمة «عمرو» نكتب الواو ولا نلفظها، وفي «أولئك» نكتب الواو ولا نلفظها.',test:w=>w==='عمرو'||w==='أولئك'||w==='أولو'||w==='أولي',mark:w=>w},
+ {id:'hmid',name:'الهمزة المتوسطة',tip:'الهمزة في وسط الكلمة تُكتب على حرف يناسب أقوى الحركتين: الكسرة أقوى (ئ)، ثم الضمة (ؤ)، ثم الفتحة (أ)، ثم السكون (ء على السطر). مثل: بئر، مؤمن، سأل.',test:w=>{const m=w.slice(1,-1);return /[ئؤأء]/.test(m)},mark:w=>w[0]+w.slice(1,-1).replace(/([ئؤأء])/g,'<b class="arm">$1</b>')+w.slice(-1)},
+ {id:'hend',name:'الهمزة في آخر الكلمة',tip:'الهمزة في آخر الكلمة تُكتب حسب حركة الحرف الذي قبلها: الفتحة ← أ (قرأ)، الضمة ← ؤ (لؤلؤ)، الكسرة ← ئ (شاطئ)، السكون أو المد ← ء (سماء).',test:w=>/[ءأؤئ]$/.test(w)&&w.length>=3,mark:w=>w.slice(0,-1)+'<b class="arm">'+w.slice(-1)+'</b>'},
+ {id:'qat',name:'همزة القطع',tip:'همزة القطع نلفظها ونكتبها دائمًا: فوق الألف إذا كانت مفتوحة أو مضمومة (أحمد، أُم)، وتحتها إذا كانت مكسورة (إبراهيم).',test:w=>/^(و|ف|ب)?[أإآ]/.test(w),mark:w=>w.replace(/[أإآ]/,'<b class="arm">$&</b>')},
+ {id:'wasl',name:'همزة الوصل',tip:'همزة الوصل نلفظها في أول الكلام ولا نكتب عليها همزة، مثل: اسم، ابن، استمع، انطلق.',test:w=>/^ا/.test(w)&&!/^ال/.test(w),mark:w=>'<b class="arm">ا</b>'+w.slice(1)},
+ {id:'harf',name:'حروف تتصل بالكلمة',tip:'حروف الجر (ب، ك، ل) والفاء والواو تتصل بالكلمة التي بعدها ولا تنفصل عنها، مثل: بالقلم، كالأسد، للولد، فالبيت.',test:w=>/^(ب|ك|ف|و)ال/.test(w)||/^لل/.test(w),mark:w=>w.replace(/^(ب|ك|ف|و|ل)/,'<b class="arm">$1</b>')},
+ {id:'shams',name:'اللام الشمسية',tip:'في «ال» الشمسية نكتب اللام ولا نلفظها، والحرف بعدها مشدّد، مثل: الشَّمس، النَّهر، الدَّرس.',test:w=>{const m=w.match(/^(?:ب|ك|ف|و)?ال(.)/);return !!m&&AR_SUN.includes(m[1])},mark:w=>w.replace(/ال/,'<b class="arm">ال</b>')},
+ {id:'qamar',name:'اللام القمرية',tip:'في «ال» القمرية نكتب اللام ونلفظها ساكنة، مثل: القَمَر، الباب، الكتاب.',test:w=>{const m=w.match(/^(?:ب|ك|ف|و)?ال(.)/);return !!m&&AR_MOON.includes(m[1])},mark:w=>w.replace(/ال/,'<b class="arm">ال</b>')},
+ {id:'nasb',name:'ألف تنوين النصب',tip:'تنوين النصب نكتب معه ألفًا لا نلفظها، مثل: كتابًا، بابًا. ولا نكتب الألف بعد التاء المربوطة (شجرةً) أو الهمزة بعد ألف (سماءً).',test:w=>/اً$|ًا$/.test(w),mark:w=>w.replace(/(اً|ًا)$/,'<b class="arm">$1</b>')},
+ {id:'tanween',name:'التنوين',tip:'التنوين نون ساكنة نلفظها ولا نكتبها، فلا نكتب نونًا في آخر الكلمة: كتابٌ (كتابُن)، كتابٍ (كتابِن).',test:w=>/[ًٌٍ]/.test(w),mark:w=>w.replace(/(.[ًٌٍ])/,'<b class="arm">$1</b>')},
+ {id:'shadda',name:'الشدّة',tip:'الشدّة تعني حرفين: الأول ساكن والثاني متحرّك، ونكتب الحرف مرة واحدة وفوقه الشدّة، مثل: مدرّسة، سكّر.',test:w=>/ّ/.test(w),mark:w=>w.replace(/(.ّ)/,'<b class="arm">$1</b>')},
+ {id:'marbuta',name:'التاء المربوطة',tip:'التاء المربوطة (ة) في آخر الاسم نلفظها هاءً إذا وقفنا، وتاءً إذا وصلنا، ولها نقطتان: مدرسة، شجرة.',test:w=>/ة[ًٌٍَُِْ]*$/.test(w),mark:w=>w.replace(/ة([ًٌٍَُِْ]*)$/,'<b class="arm">ة</b>$1')},
+ {id:'haa',name:'الهاء في آخر الكلمة',tip:'الهاء (ه) في آخر الكلمة نلفظها هاءً دائمًا، وصلنا أو وقفنا، وليس لها نقطتان: وجه، كتابه.',test:w=>/ه$/.test(w)&&w.length>=3,mark:w=>w.slice(0,-1)+'<b class="arm">ه</b>'},
+ {id:'maftuha',name:'التاء المفتوحة',tip:'التاء المفتوحة (ت) نلفظها تاءً دائمًا، وصلنا أو وقفنا: بنت، بيت، كتبت.',test:w=>/ت$/.test(w)&&w.length>=3,mark:w=>w.slice(0,-1)+'<b class="arm">ت</b>'},
+ {id:'layyina',name:'الألف اللينة',tip:'الألف في آخر الكلمة تُكتب قائمة (ا) مثل: دعا، عصا، أو على شكل ياء بلا نقاط (ى) مثل: مستشفى، مشى، على.',test:w=>/ى$/.test(w)||(w.length>=3&&/[^و]ا$/.test(w)&&!/اً$/.test(w)),mark:w=>w.slice(0,-1)+'<b class="arm">'+w.slice(-1)+'</b>'},
+ {id:'madd',name:'حروف المدّ',tip:'حروف المدّ ثلاثة: الألف (ا) والواو (و) والياء (ي). نمدّ الصوت بها فنكتبها، مثل: باب، نور، فيل.',test:w=>/.[اوي]/.test(w),mark:w=>w[0]+w.slice(1).replace(/([اوي])/g,'<b class="arm">$1</b>')},
+ {id:'sim',name:'حروف متشابهة في الصوت',tip:'انتبه للحروف المتقاربة في الصوت: س / ص، ت / ط، د / ض، ذ / ز / ظ، ك / ق، هـ / ح. قل الكلمة ببطء واستمع.',test:w=>/[صطضظقذث]/.test(w),mark:w=>w.replace(/([صطضظقذث])/g,'<b class="arm">$1</b>')},
+ {id:'tricky',name:'كلمات أحفظها',tip:'هذه كلمات نحفظ شكلها جيدًا: انظر، قل، غطِّ، اكتب، تحقّق.',test:()=>true,mark:w=>w}];
+const AR_RULE={};AR_RULES.forEach(r=>AR_RULE[r.id]=r);
+const arRuleW=w=>arStrip(String(w||''));
+function arRulesFor(w){const s=arRuleW(w);const all=AR_RULES.filter(r=>r.id!=='tricky'&&r.test(r.id==='tanween'||r.id==='nasb'||r.id==='shadda'?String(w):s));
+ let main=all.filter(r=>!['madd','sim'].includes(r.id));if(main.some(r=>r.id==='notw'))main=main.filter(r=>r.id==='notw');if(main.some(r=>r.id==='nasb'))main=main.filter(r=>r.id!=='layyina');return main.length?main:all.length?all.slice(0,1):[AR_RULE.tricky]}
+/* which rule explains this mistake? look at where the child's word and the real word differ */
+function arRuleFor(w,typed){const rs=arRulesFor(w);if(!typed)return rs[0];const a=arRuleW(w),b=arRuleW(typed);
+ const end=a.slice(-1)!==b.slice(-1),start=a.slice(0,3)!==b.slice(0,3),ham=/[ءأإآؤئ]/;
+ const pref=[];if(end)pref.push('marbuta','haa','maftuha','hend','layyina','fariqa','nasb');if(start)pref.push('qat','wasl','shams','qamar','harf');
+ if([...a].some((c,i)=>ham.test(c)&&b[i]!==c))pref.unshift('hmid','hend','qat');
+ for(const id of pref){const r=rs.find(x=>x.id===id);if(r)return r}return rs[0]}
+function arMark(w,r){try{return r.mark(arRuleW(w))}catch(e){return esc(w)}}
+function arFamilies(list){const m={};list.forEach(w=>arRulesFor(w).forEach(r=>{(m[r.id]=m[r.id]||{rule:r,words:[]}).words.push(w)}));
+ return AR_RULES.map(r=>m[r.id]).filter(Boolean).sort((a,b)=>b.words.length-a.words.length)}
+function arRuleCard(w,typed){const r=arRuleFor(w,typed);if(!r)return '';const ex=arFamilies(WORDS.wk||[]).find(f=>f.rule.id===r.id);const more=(ex?ex.words:[]).filter(x=>x!==w).slice(0,3);
+ return `<div class="sxrule" dir="rtl"><div class="sxrt"><span>💡</span><b>${esc(r.name)}</b><button class="w sm" data-say="${esc(r.tip)}" title="استمع إلى القاعدة">🔊</button></div><div class="sxtip">${esc(r.tip)}</div>
+  <div class="sxex"><span class="sxword ar">${arMark(w,r)}</span>${more.map(x=>`<span class="sxword ar" data-say="${esc(x)}">${arMark(x,r)}</span>`).join('')}</div></div>`}
+function arDiff(w,typed){if(!typed)return '';
+ return `<div class="sxdiff" dir="rtl"><div><div class="muted">كتبتَ</div><div class="sxw ar bad">${esc(typed)}</div></div><div class="sxarr">←</div><div><div class="muted">الكلمة الصحيحة</div><div class="sxw ok ar">${esc(w)}</div></div></div>`}
+function arRulesView(){const fam=arFamilies(WORDS.wk||[]);const big=fam.filter(f=>f.words.length>=2),small=fam.filter(f=>f.words.length<2);
+ const card=f=>`<div class="sxfam" dir="rtl"><div class="sxrt"><span>${f.rule.id==='tricky'?'⭐':'💡'}</span><b>${esc(f.rule.name)}</b><span class="sxn">${f.words.length}</span><button class="w sm" data-say="${esc(f.rule.tip)}" title="استمع إلى القاعدة">🔊</button></div>
+  <div class="sxtip">${esc(f.rule.tip)}</div><div class="sxex">${f.words.slice(0,24).map(w=>`<span class="sxword ar ${wordLevel('wk',w)}" data-say="${esc(w)}">${arMark(w,f.rule)}</span>`).join('')}</div>
+  ${f.words.length>=2?`<button class="y sm" data-xfam="${f.rule.id}" style="margin-top:10px">تدرّب على هذه العائلة ←</button>`:''}</div>`;
+ return xHead('💡 قواعد الإملاء')+`<p class="muted" style="text-align:center;margin-top:0">الكلمات التي تتبع القاعدة نفسها تُسمّى <b>عائلة كلمات</b>. تعلّم القاعدة فتكتب العائلة كلها!</p>
+  <div class="sxfams">${big.map(card).join('')}</div>${small.length?`<h3 style="margin:20px 0 8px">قواعد أخرى في قائمتك</h3><div class="sxfams">${small.map(card).join('')}</div>`:''}${fam.length?'':'<div class="panel">لا توجد عائلات كلمات في قائمتك بعد.</div>'}`}
+function arFamStart(id){const f=arFamilies(WORDS.wk||[]).find(x=>x.rule.id===id);if(!f)return;xStart('family',shuffle(f.words.slice()).slice(0,10),{title:'💡 '+f.rule.name})}
+
+/* ---------- ✍️ use it in a sentence (Arabic) ---------- */
+let AS=null;
+function arKey(k){return 'sb-ar'+k+'-'+(ME?ME.code:'')+'-'+(WK.cur?WK.cur.id:'')}
+function arLoad(k,d){try{return JSON.parse(localStorage.getItem(arKey(k)))||d}catch(e){return d}}
+function arSave(k,v){try{localStorage.setItem(arKey(k),JSON.stringify(v))}catch(e){}}
+function arGive(n){const m=prog(ME.team);m.stars=(m.stars||0)+n;savePR()}
+function arKbS(){const k=arKb();const i=k.lastIndexOf('</div>');return k.slice(0,i)+'<div class="r"><button data-k="،">،</button><button data-k=".">.</button><button data-k="؟">؟</button><button data-k="!">!</button></div></div>'}
+function arSentView(){if(!AS)AS={w:'',val:'',msg:'',ok:false,give:0};const sent=arLoad('sent',[]);const used=new Set(sent.map(s=>arStrip(s.w)));const all=(WORDS.wk||[]).slice();const w=AS.w;
+ return xHead('✍️ استخدمها في جملة')+`<div class="panel" dir="rtl">
+  <p class="f" style="font-size:22px;margin:0 0 4px">اختر كلمة، ثم اكتب جملتك الخاصة بها.</p><p class="muted" style="margin-top:0">+٢ ⭐ لكل كلمة جديدة تستخدمها في جملة.</p>
+  <div class="sxpick"><label for="arwsel">كلمتي</label><select id="arwsel" ${AS.ok?'disabled':''}><option value="">— اختر كلمة —</option>${all.map(x=>`<option value="${esc(x)}" ${x===w?'selected':''}>${esc(x)}${used.has(arStrip(x))?'  ✓':''}</option>`).join('')}</select>
+   ${w?`<button class="w" data-say="${esc(w)}">🔊</button>`:''}</div>
+  ${w?`<textarea class="ans sxta" id="ans" rows="3" dir="rtl" autocomplete="off" spellcheck="false" placeholder="اكتب جملة فيها كلمة «${esc(w)}»…" ${AS.ok?'disabled':''}>${esc(AS.val||'')}</textarea>
+  ${AS.msg?`<div class="fb bad" style="font-size:20px">${AS.msg}</div>`:''}
+  ${AS.ok?`<div class="fb ok">جملة رائعة! ${AS.give?`+${AS.give} ⭐`:'✍️'}</div><div class="row" style="margin-top:14px"><button class="y" data-ar="smore">اكتب جملة أخرى ←</button><button class="w" data-go="team">العودة إلى كلماتي</button></div>`
+   :`${arKbS()}<div class="row" style="margin-top:14px"><button class="y" data-ar="ssave">تحقّق من جملتي ✔</button></div>
+   <p class="muted small" style="margin-top:10px">اكتب ٣ كلمات على الأقل، واستخدم كلمتك مكتوبة صحيحة، وأنهِ جملتك بنقطة ( . ) أو علامة استفهام ( ؟ ) أو تعجّب ( ! ).</p>`}`
+  :'<p class="muted" style="margin-top:14px">👆 اختر كلمة من قائمتك لتبدأ.</p>'}</div>
+  ${sent.length?`<h3 style="margin:20px 0 8px">📒 جُمَلي</h3><div class="sxsents" dir="rtl">${sent.slice(0,30).map(s=>`<div class="sxs"><b>${esc(s.w)}</b><span>${esc(s.t)}</span></div>`).join('')}</div>`:''}`}
+function arSentSave(){const i=$('#ans');const t=(i?i.value:'').replace(/\s+/g,' ').trim();AS.val=t;const w=AS.w;if(!w)return;
+ const words=t.split(' ').filter(Boolean);const has=words.some(x=>arNorm(x.replace(/[.،؟!,?]/g,''),false).endsWith(arNorm(w,false))&&arNorm(x.replace(/[.،؟!,?]/g,''),false).length<=arNorm(w,false).length+3);
+ if(!has){AS.msg=`لم أجد كلمة «${esc(w)}» مكتوبة صحيحة في جملتك. انظر إليها مرة أخرى.`;render();oops();return}
+ if(words.length<3){AS.msg='جملتك قصيرة. اكتب ٣ كلمات على الأقل.';render();oops();return}
+ if(!/[.؟!?]$/.test(t)){AS.msg='لا تنسَ أن تنهي جملتك بنقطة ( . ) أو ( ؟ ) أو ( ! ).';render();oops();return}
+ const sent=arLoad('sent',[]);const fresh=!sent.some(s=>arStrip(s.w)===arStrip(w));sent.unshift({w,t,d:dubaiDay()});arSave('sent',sent.slice(0,60));
+ AS.ok=true;AS.msg='';AS.give=fresh?2:0;if(fresh)arGive(2);render();celebrate()}
+
+/* ---------- 🏡 test me at home (Arabic): choose 5 words, look, lock, a grown-up tests you ---------- */
+let AHSEL=null,AH=null;
+function arHomeView(){const h=arLoad('home',{state:'none'});const t='wk';
+ const head=`<div class="row" style="justify-content:center;gap:10px"><span style="font-size:46px">🔒</span><div style="text-align:right"><div class="muted">تحدّي هذا الأسبوع</div><h2 style="font-size:30px;margin:0">اختبرني في البيت</h2></div></div>`;
+ const wrap=x=>xHead('🏡 اختبرني في البيت')+`<div class="panel sxfc" dir="rtl" style="margin-bottom:16px">${head}${x}</div>`;
+ if(h.state==='none'){if(!AHSEL)AHSEL=[];const lv=w=>({tricky:0,almost:1,'':2,secure:3})[wordLevel(t,w)];const ws=(WORDS.wk||[]).slice().sort((a,b)=>lv(a)-lv(b));
+  return wrap(`<ol class="sxsteps"><li><b>اختر ٥ كلمات</b> تريد أن تتعلّمها.</li><li><b>انظر إليها جيدًا</b>، ثم اقفلها 🔒.</li><li><b>يختبرك أحد الكبار</b>، وأنت تكتب الكلمات.</li><li>تُفتح كلماتك <b>لتتعلّم من أخطائك</b>. +٥ ⭐</li></ol>
+   <div class="f" style="font-size:22px;margin:14px 0 6px">اختر ٥ كلمات <span class="sxn">${AHSEL.length}/٥</span></div>
+   <div class="sxex" style="justify-content:center;max-height:300px;overflow:auto;padding:4px">${ws.map(w=>`<button class="sxword ar pickw ${wordLevel(t,w)} ${AHSEL.includes(w)?'chosen':''}" data-ar="hpick" data-w="${esc(w)}">${AHSEL.includes(w)?'✅ ':''}${esc(w)}</button>`).join('')}</div>
+   <p class="muted small">🟡 الكلمات الصفراء هي كلماتك الصعبة، واختيارها فكرة رائعة!</p>
+   <div class="row" style="margin-top:10px"><button class="w" data-ar="hauto">✨ اختر لي</button><button class="y" data-ar="hsave" ${AHSEL.length===Math.min(5,ws.length)&&AHSEL.length?'':'disabled'}>هذه كلماتي ←</button></div>`)}
+ if(h.state==='chosen')return wrap(`<p class="f" style="font-size:22px;margin:10px 0 4px">👀 انظر إلى كلماتك جيدًا</p><p class="muted" style="margin-top:0">قل كل كلمة. تهجَّ حروفها بصوت عالٍ. انتبه للجزء الصعب! بعد أن تقفلها لن تراها حتى ينتهي اختبارك.</p>
+   <div class="xhcards">${h.words.map(w=>{const r=arRulesFor(w)[0];return `<div class="xhcard" data-say="${esc(w)}"><div class="xhw ar" style="font-size:32px">${arMark(w,r)}</div><div class="small muted">🔊 اضغط لتسمع</div></div>`}).join('')}</div>
+   <div class="row" style="margin-top:16px"><button class="w" data-ar="hchange">غيّر كلماتي</button><button class="y" data-ar="hlock" style="font-size:21px">🔒 أنا جاهز، اقفل كلماتي</button></div>`);
+ if(h.state==='locked')return wrap(`<div style="font-size:70px;margin-top:6px">🔒</div><p class="f" style="font-size:24px;margin:4px 0">كلماتك الخمس مقفلة!</p>
+   <p>اطلب الآن من أحد الكبار أن يختبرك. يقرأ لك كل كلمة، وأنت تكتبها.</p>
+   <div class="sxgrown" style="text-align:center">عندما يكون جاهزًا، اضغط <b>ابدأ اختباري</b>. يمكنه رؤية الكلمة من زرّ «للكبار فقط».</div>
+   <div class="row" style="margin-top:14px"><button class="y" data-ar="hstart" style="font-size:22px">✏️ ابدأ اختباري</button></div>`);
+ const ws=h.words,miss=ws.filter((w,i)=>!same(String(h.ans[i]||''),w));
+ return wrap(`<div style="font-size:54px">🔓</div><p class="f" style="font-size:24px;margin:2px 0">فُتحت كلماتك!</p><div class="big" style="font-size:54px">${ws.length-miss.length} من ${ws.length}</div>
+  <div class="xhres">${ws.map((w,i)=>{const ty=String(h.ans[i]||''),ok=same(ty,w);return `<div class="xhr ${ok?'ok':'bad'}"><span class="xhi">${ok?'✅':'✏️'}</span>${ok?`<span class="sxw ok ar" style="font-size:30px">${esc(w)}</span>`:arDiff(w,ty||'؟')}<button class="w sm" data-say="${esc(w)}">🔊</button></div>`}).join('')}</div>
+  ${miss.length?`<p style="margin-top:12px">تعلّم من أخطائك: تدرّب على ${miss.length===1?'هذه الكلمة':'هذه الكلمات'} الآن. 🧠</p><button class="y" data-ar="hprac">تدرّب على أخطائي ←</button>`:'<p class="f" style="font-size:22px">الكلمات الخمس صحيحة، رائع! 🌟</p>'}
+  <div class="row" style="margin-top:14px"><button class="w" data-ar="hnew">تحدٍّ جديد 🔁</button></div>`)}
+function arHTestView(){if(!AH)return arHomeView();const n=AH.words.length;
+ return xHead('✏️ اختبرني في البيت')+`<div class="prog"><i style="width:${AH.i/n*100}%"></i></div><div class="panel" dir="rtl">
+  <div class="muted">الكلمة ${AH.i+1} من ${n}</div><p class="f" style="font-size:24px;margin:6px 0 14px">👂 استمع إلى الكبير، ثم اكتب الكلمة.</p>
+  <input class="ans" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="اكتبها هنا" value="${esc(AH.ans[AH.i]||'')}">${kb()}
+  <div class="row" style="margin-top:16px">${AH.i?'<button class="w" data-ar="hprev">→ رجوع</button>':''}<button class="y" data-ar="hnext">${AH.i+1<n?'الكلمة التالية ←':'أنهيت اختباري 🏁'}</button></div>
+  <div style="margin-top:18px"><button class="w sm xhpeek" data-ar="hpeek">👪 للكبار فقط: اضغط لترى الكلمة ${AH.i+1}</button><div id="xhpeek" class="xhpeekw ar"></div></div></div>`}
+function arAct(a,b){const t='wk';
+ if(a==='sent'||a==='home'){V.team='wk';V.screen=a==='sent'?'arsent':'arhome';AS=null;AHSEL=null;AH=null;render();window.scrollTo(0,0);return}
+ if(a==='ssave'){arSentSave();return}
+ if(a==='smore'){AS=null;render();return}
+ if(a==='hpick'){const w=b.dataset.w;if(!AHSEL.includes(w)&&AHSEL.length>=5){note('اخترت ٥ كلمات. اضغط على إحداها لتبدّلها.');return}AHSEL=AHSEL.includes(w)?AHSEL.filter(x=>x!==w):[...AHSEL,w];render();return}
+ if(a==='hauto'){const lv=w=>({tricky:0,almost:1,'':2,secure:3})[wordLevel(t,w)];AHSEL=shuffle((WORDS.wk||[]).slice()).sort((x,y)=>lv(x)-lv(y)).slice(0,5);render();return}
+ if(a==='hsave'){if(!AHSEL||!AHSEL.length)return;arSave('home',{state:'chosen',words:AHSEL.slice()});AHSEL=null;render();happySound(false);return}
+ if(a==='hchange'){const h=arLoad('home',{});AHSEL=(h.words||[]).slice();arSave('home',{state:'none'});render();return}
+ if(a==='hlock'){const h=arLoad('home',{});h.state='locked';arSave('home',h);render();window.scrollTo(0,0);return}
+ if(a==='hstart'){const h=arLoad('home',{});AH={words:h.words||[],i:0,ans:[]};V.screen='arhtest';render();window.scrollTo(0,0);return}
+ if(a==='hpeek'){const p=$('#xhpeek');if(p&&AH){p.textContent=AH.words[AH.i];say(AH.words[AH.i]);setTimeout(()=>{if(p)p.textContent=''},2500)}return}
+ if(a==='hnext'||a==='hprev'){AH.ans[AH.i]=readAns();if(a==='hnext'&&!AH.ans[AH.i]){note('اكتب الكلمة أولًا، أو اطلب من الكبير أن يقولها مرة أخرى.');return}
+  if(a==='hprev'){AH.i--;render();return}if(AH.i+1<AH.words.length){AH.i++;render();return}
+  const h=arLoad('home',{});const miss=AH.words.filter((w,i)=>!same(AH.ans[i]||'',w));AH.words.forEach((w,i)=>award('wk',w,same(AH.ans[i]||'',w)));
+  const first=h.state==='locked'&&!arLoad('hgiven',false);if(first)arSave('hgiven',true);arSave('home',{state:'done',words:AH.words,ans:AH.ans});AH=null;if(first)arGive(5);V.screen='arhome';render();window.scrollTo(0,0);
+  if(!miss.length)celebrate(true);else{burst();happySound(true)}if(first)note('+٥ ⭐ لأنك أنهيت تحدّي البيت!');return}
+ if(a==='hprac'){const h=arLoad('home',{});const miss=(h.words||[]).filter((w,i)=>!same(String((h.ans||[])[i]||''),w));xStart('family',miss,{title:'🏡 أخطائي'});return}
+ if(a==='hnew'){arSave('home',{state:'none'});AHSEL=[];render();return}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ar]');if(!b||!ME)return;e.preventDefault();arAct(b.dataset.ar,b)});
+document.addEventListener('change',e=>{if(e.target.id==='arwsel'&&AS){AS.val=($('#ans')||{}).value||AS.val;AS.w=e.target.value;AS.msg='';render();if(AS.w)setTimeout(()=>say(AS.w),150)}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ans'&&V.screen==='arhtest'&&AH){e.preventDefault();arAct('hnext')}});
+
+/* ---------- the shared practice screens and games, turned into Arabic ---------- */
+const AR_UI_SCREENS=['team','lcwc','test','done','miss','gap','games','ghive','ggarden','grace','xdrill','xrules','arsent','arhome','arhtest','wktest'];
+const AR_TX=[
+ ['← Back','→ رجوع'],['← Games','→ الألعاب'],['Back to my bee','العودة إلى كلماتي'],
+ ['👀 Look, Cover, Write, Check','👀 انظر، غطِّ، اكتب، تحقّق'],['Look & say','انظر وقُل'],['Cover','غطِّ'],['Write','اكتب'],['Check ✔','تحقّق ✔'],['Check','تحقّق'],
+ ['🔊 Hear it','🔊 استمع'],['Cover it 🙈','غطِّها 🙈'],['Look carefully. Say the word out loud. Spot the tricky part!','انظر جيدًا. قل الكلمة بصوت عالٍ. انتبه للجزء الصعب!'],
+ ['You wrote','كتبتَ'],['The word is','الكلمة هي'],['Next word →','الكلمة التالية ←'],['See my score 🏁','أرني درجتي 🏁'],['Finish 🏁','إنهاء 🏁'],
+ ['🎧 Spelling test','🎧 اختبار تدريبي'],['🔊 Hear the word','🔊 استمع إلى الكلمة'],['💬 Sentence','💬 الجملة'],
+ ['Perfect score!','درجة كاملة!'],['Great spelling!','إملاء رائع!'],['Well done for trying!','أحسنت المحاولة!'],['Well done for practising!','أحسنت التدريب!'],['Perfect!','ممتاز!'],
+ ['Practise these words again:','تدرّب على هذه الكلمات مرة أخرى:'],['Practise these again:','تدرّب على هذه مرة أخرى:'],['Another test 🎧','اختبار آخر 🎧'],['More spelling rules 💡','قواعد إملاء أخرى 💡'],
+ ['🧩 Missing letters','🧩 الحروف الناقصة'],['↶ Undo','↶ تراجع'],
+ ['📝 Fill the gap','📝 أكمل الفراغ'],['🔊 Hear the sentence','🔊 استمع إلى الجملة'],['The missing word is','الكلمة الناقصة هي'],['Next sentence →','الجملة التالية ←'],['Play again 📝','العب مرة أخرى 📝'],['Sentences for this list are coming soon!','جُمل هذه القائمة قادمة قريبًا!'],
+ ['🎮 Spelling games','🎮 ألعاب الإملاء'],['Pick a game! Every word you spell right wins a ⭐.','اختر لعبة! كل كلمة تكتبها صحيحة تربح ⭐.'],
+ ['Bee to the Hive','النحلة إلى الخلية'],['Grow a Garden','ازرع حديقة'],['Bee Race','سباق النحل'],
+ ['Good flying!','طيران جميل!'],['The bee made it home!','وصلت النحلة إلى بيتها!'],['Play again 🔁','العب مرة أخرى 🔁'],['More games','ألعاب أخرى'],['Have another go to reach the hive!','حاول مرة أخرى لتصل إلى الخلية!'],
+ ['🌰 seed · 🌱 sprout · 🌻 flower (secure)','🌰 بذرة · 🌱 برعم · 🌻 زهرة (متقنة)'],['Keep growing 🌱','واصل الزراعة 🌱'],['Spell a word right 3 times in a row to make it bloom.','اكتب الكلمة صحيحة ٣ مرات متتالية لتتفتّح زهرتها.'],
+ ['You won the race!','فزت في السباق!'],['Your bee zoomed past the finish line. Super spelling!','انطلقت نحلتك وعبرت خط النهاية. إملاء رائع!'],['So close!','اقتربت جدًّا!'],['The speedy bee won this time. Practise and race again!','فازت النحلة السريعة هذه المرة. تدرّب وتسابق من جديد!'],['Race again 🔁','سابق مرة أخرى 🔁'],
+ ['The speedy bee keeps flying — spell fast and right!','النحلة السريعة لا تتوقف، اكتب بسرعة وبشكل صحيح!'],['Each mistake helps the speedy bee. Spell carefully!','كل خطأ يساعد النحلة السريعة. اكتب بعناية!'],['Speedy','السريعة'],
+ ['Keep going →','واصل ←'],['It’s spelt','تُكتب هكذا:'],['Time’s up!','انتهى الوقت!'],
+ ['Practice','تدريب'],['Nothing to practise.','لا يوجد شيء للتدريب.'],['No words to practise here yet.','لا توجد كلمات للتدريب هنا بعد.'],
+ ['Hear the rule','استمع إلى القاعدة'],['This device has no Arabic voice. Ask your teacher to record the words 🎙','لا يوجد صوت عربي في هذا الجهاز. اطلب من معلّمك أن يسجّل الكلمات 🎙'],['Practise this family →','تدرّب على هذه العائلة ←']];
+AR_TX.push(['📝 My Spelling Words','📝 كلماتي الإملائية'],['← Spelling Bee','→ نحلة الإملاء'],['Spell a word right 3 times in a row to make it secure 🔵','اكتب الكلمة صحيحة ٣ مرات متتالية لتصبح متقنة 🔵'],['Loading your spelling words…','جارٍ تحميل كلماتك…'],['No spelling words yet','لا توجد كلمات بعد'],['When your teacher sets your spelling words, they will appear here.','عندما يضع معلّمك كلماتك، ستظهر هنا.'],['Back to the Spelling Bee','العودة إلى نحلة الإملاء']);
+AR_TX.sort((a,b)=>b[0].length-a[0].length);
+const AR_RX=[
+ [/^(.*?)·\s*(\d+) of (\d+)$/,(m,a,x,y)=>`${a}· ${x} من ${y}`],[/^(\d+) \/ (\d+)$/,(m,x,y)=>`${x} من ${y}`],[/^Word (\d+) of (\d+)$/,(m,x,y)=>`الكلمة ${x} من ${y}`],
+ [/^🏆 Won (\d+) times?$/,(m,x)=>`🏆 فزت ${x===  '1'?'مرة واحدة':x+' مرات'}`],
+ [/^Your bee reached (\d+) of (\d+) flowers\.\s*/,(m,x,y)=>`وصلت نحلتك إلى ${x} من ${y} زهرات. `],
+ [/^Spell each word to fly to the next flower\. (\d+) to go!$/,(m,x)=>`اكتب كل كلمة لتطير إلى الزهرة التالية. بقي ${x}!`],
+ [/^You spelt (\d+) words and won a golden honey pot! 🏆$/,(m,x)=>`كتبت ${x} كلمات وربحت جرّة عسل ذهبية! 🏆`],
+ [/^Your garden has (\d+) flowers?!$/,(m,x)=>`في حديقتك ${x} ${x==='1'?'زهرة':'زهرات'}!`],
+ [/^You spelt (\d+) of (\d+) words right\.\s*/,(m,x,y)=>`كتبت ${x} من ${y} كلمات صحيحة. `],
+ [/^🌻 (\d+) of (\d+) flowers in bloom$/,(m,x,y)=>`🌻 ${x} من ${y} زهرات متفتّحة`],
+ [/(\d+) words to the finish\.$/,(m,x)=>`بقيت ${x} كلمات حتى خط النهاية.`],
+ [/^🌻 Grow a Garden · (\d+) of (\d+)$/,(m,x,y)=>`🌻 ازرع حديقة · ${x} من ${y}`]];
+const AR_PH={'spell it here':'اكتب الكلمة هنا','write it here':'اكتبها هنا','type the missing word':'اكتب الكلمة الناقصة'};
+const AR_GAMEP={ghive:'اكتب كل كلمة صحيحة لتطير النحلة من زهرة إلى زهرة حتى تصل إلى الخلية!',ggarden:'كل كلمة تتقنها تزرع زهرة. كم زهرة ستنمو في حديقتك؟',grace:'سابق النحلة السريعة! اكتب كلماتك بسرعة وبشكل صحيح لتفوز.'};
+function arTxt(s){let t=s;const k=t.trim();if(!k||!/[A-Za-z’]/.test(k))return s;
+ for(const [en,ar] of AR_TX)if(t.includes(en))t=t.split(en).join(ar);
+ for(const [re,fn] of AR_RX){const k2=t.trim();if(re.test(k2))t=t.replace(k2,k2.replace(re,fn))}
+ return t}
+function arOn(){if(!ME)return false;if(V.screen==='wkhub')return !!(WK.lists&&WK.lists.length&&WK.lists.every(l=>l.lang==='ar'));if(V.screen==='wktest')return !!(WT&&WT.l&&WT.l.lang==='ar');return wkAr()&&AR_UI_SCREENS.includes(V.screen)}
+function arUI(){const on=arOn();document.body.classList.toggle('arui',on);const m=document.querySelector('#app main');const tp=document.querySelector('#app .top');
+ if(!on){if(m)m.removeAttribute('dir');if(tp)tp.removeAttribute('dir');return}
+ if(m){m.setAttribute('dir','rtl');m.setAttribute('lang','ar');
+  const tw=document.createTreeWalker(m,NodeFilter.SHOW_TEXT);let n;const ns=[];while((n=tw.nextNode()))ns.push(n);ns.forEach(x=>{const v=arTxt(x.nodeValue);if(v!==x.nodeValue)x.nodeValue=v});
+  m.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(i=>{if(AR_PH[i.placeholder])i.placeholder=AR_PH[i.placeholder]});
+  m.querySelectorAll('[title]').forEach(i=>{if(i.title==='Hear the rule')i.title='استمع إلى القاعدة'});
+  m.querySelectorAll('.act.game[data-g]').forEach(c=>{const p=c.querySelector('p');if(p&&AR_GAMEP[c.dataset.g])p.textContent=AR_GAMEP[c.dataset.g]})}
+ if(tp){const t=tp.querySelector('.t'),s=tp.querySelector('.s');if(t)t.textContent='نحلة الإملاء';if(s&&ME)s.textContent='مرحبًا '+ME.first_name+'! 🐝';const vb=tp.querySelector('[data-voice]');if(vb)vb.textContent='🔊 الصوت';tp.setAttribute('dir','rtl')}}
+render=(r=>function(){r.apply(this,arguments);try{arUI()}catch(e){}})(render);
+/* the cheers and kind words are spoken in Arabic too */
+praise=(p=>function(text,human){if(wkAr()){arSay(/[\u0600-\u06FF]/.test(String(text))?text:pick(AR_CHEERS)[1]);return}return p.apply(this,arguments)})(praise);
+playClip=(p=>function(t){if(wkAr()){if(ENCOURAGE.includes(t)||AR_ENC.includes(t)){arSay(AR_ENC.includes(t)?t:pick(AR_ENC));return true}}return p.apply(this,arguments)})(playClip);
+note=(p=>function(m){if(arOn()&&typeof m==='string'){const v=arTxt(m);return p.call(this,v)}return p.apply(this,arguments)})(note);
+
 
 loadWords();loadSchoolPage();
 if(ME){refreshMe();flush();setTimeout(()=>wkLoad(),600)}
