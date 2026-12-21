@@ -605,6 +605,7 @@ function pick(a){try{if(wkAr()){if(a===PRAISE)a=AR_PRAISE;else if(a===TRY)a=AR_T
 function T(id){return id==='wk'?WKT():TEAMS.find(t=>t.id===id)}
 
 /* progress on this device only */
+let US_ON=false;const US_ORIG={}; /* 🇺🇸 American spelling (see the layer near the end) */
 const KEY='aa-sbee-practice-v1';let PR={};
 try{PR=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){PR={}}
 function prog(team){PR[team]=PR[team]||{stars:0,ok:{}};PR[team].bad=PR[team].bad||{};PR[team].last=PR[team].last||{};PR[team].run=PR[team].run||{};PR[team].sec=PR[team].sec||{};PR[team].lrun=PR[team].lrun||{};return PR[team]}
@@ -621,12 +622,12 @@ async function secLoad(){if(!ME||!db())return;try{const {data,error}=await db().
  Object.entries(data.secure||{}).forEach(([w,d])=>{const v=typeof d==='string'?d:'';if(!p.sec[w]||(typeof p.sec[w]!=='string')||v>p.sec[w])p.sec[w]=v||p.sec[w]||'0'});Object.entries(data.runs||{}).forEach(([w,n])=>{n=+n||0;p.run[w]=busy?Math.max(n,p.run[w]||0):n});p.lrun=p.lrun||{};Object.entries(data.lruns||{}).forEach(([w,n])=>{n=+n||0;p.lrun[w]=busy?Math.max(n,p.lrun[w]||0):n});savePR();if(['home','team'].includes(V.screen))render()}catch(e){}}
 function mergeMax(a,b){const o=Object.assign({},a||{});for(const k in (b||{}))o[k]=Math.max(+o[k]||0,+b[k]||0);return o}
 function wordLevel(team,w){const p=prog(team),ok=+p.ok[w]||0,bad=+p.bad[w]||0;if(!ok&&!bad)return '';if(p.sec&&p.sec[w])return 'secure';if(p.last[w]===false||!ok)return 'tricky';return 'almost'}
-function savePR(){try{localStorage.setItem(KEY,JSON.stringify(PR))}catch(e){}}
+function savePR(){try{localStorage.setItem(KEY,JSON.stringify(US_ON?usPR(PR,ukBack):PR))}catch(e){}}
 /* ---------- online accounts (bee codes) ---------- */
 const SUPABASE_URL='https://xpbkdnkfufkahaszfycd.supabase.co';
 const SUPABASE_KEY='sb_publishable_QIAV_9tLUBbDCu7FHqaTEw_zYQ0teEG';
 const ONLINE_READY=/^https:\/\/.+\.supabase\.co$/.test(SUPABASE_URL)&&SUPABASE_KEY.length>20;
-let DB=null;function db(){if(!DB&&ONLINE_READY&&window.supabase){try{DB=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false}})}catch(e){}}return DB}
+let DB=null;function db(){if(!DB&&ONLINE_READY&&window.supabase){try{DB=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false}});usWrapDB(DB)}catch(e){}}return DB}
 const ME_KEY='aa-sbee-me',Q_KEY='aa-sbee-queue';let ME=null;
 try{ME=JSON.parse(localStorage.getItem(ME_KEY)||'null')}catch(e){ME=null}
 function teamOfGrade(g){g=+g;return g===0?'buz':g===1?'hon':g<=3?'bum':'cha'}
@@ -648,7 +649,7 @@ function logout(){try{sessionStorage.removeItem('sb-klang')}catch(e){}ME=null;sa
 let flushing=false;
 let MEMQ=[];
 function readQ(){try{return JSON.parse(localStorage.getItem(Q_KEY)||'null')||MEMQ}catch(e){return MEMQ}}
-function writeQ(q){MEMQ=q;try{localStorage.setItem(Q_KEY,JSON.stringify(q))}catch(e){}}
+function writeQ(q){if(US_ON)q=q.map(it=>it&&it.w?Object.assign({},it,{w:ukBack(it.w)}):it);MEMQ=q;try{localStorage.setItem(Q_KEY,JSON.stringify(q))}catch(e){}}
 async function flush(){if(flushing||!ME||!db())return;flushing=true;
  try{for(let guard=0;guard<600;guard++){const q=readQ();if(!q.length)break;const it=q[0];
   let ok=false;try{const {data,error}=it.t==='wk'?await db().rpc('wk_attempt',{p_code:ME.code,p_list:it.l,p_word:it.w,p_ok:it.ok,p_act:it.a}):await db().rpc('record_attempt',{p_code:ME.code,p_word:it.w,p_correct:it.ok,p_activity:it.a});
@@ -725,7 +726,8 @@ const HAS_SPEECH=('speechSynthesis' in window)&&('SpeechSynthesisUtterance' in w
 const BADV=/^(Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley|Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Pipe Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Ralph|Kathy|Princess|Deranged|Hysterical|Agnes|Bruce|Vicki|Victoria)\b/i;
 const VKEY='aa-sbee-voice';
 function vScore(x){if(!x||BADV.test(x.name))return -1;const l=x.lang||'';let s;
- if(/en[-_]GB/i.test(l))s=30;else return -1; /* UK English voices only */
+ if((US_ON?/en[-_]US/i:/en[-_]GB/i).test(l))s=30;else return -1; /* UK English voices only (US voices when American spelling is on) */
+ if(US_ON&&(/^(Samantha|Ava|Allison|Zoe|Susan|Joelle|Noelle|Nicky)\b/i.test(x.name)||/Google US English|Aria|Jenny|Michelle/i.test(x.name)))s+=40;
  const n=x.name;if(/Premium/i.test(n))s+=25;if(/Enhanced|Neural|Natural|Online/i.test(n))s+=20;
  if(/Google UK English Female/i.test(n))s+=22;else if(/Google UK English/i.test(n))s+=16;
  if(/Microsoft (Libby|Sonia|Maisie|Ryan|Thomas|Hazel)/i.test(n))s+=24;
@@ -763,7 +765,7 @@ function openKate(){if(KATE_OPEN)return;KATE_OPEN=true;try{if(!KATE.src){KATE.sr
 ['pointerdown','touchend','keydown'].forEach(ev=>document.addEventListener(ev,openKate,{capture:true,passive:true}));
 function playFile(u,onFail){PLAYTOK++;try{KATE.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}
  KATE.src=u;curAudio=KATE;try{KATE.currentTime=0}catch(e){}try{KATE.preservesPitch=true;KATE.webkitPreservesPitch=true;KATE.defaultPlaybackRate=KATE.playbackRate=kRate()}catch(e){}const p=KATE.play();if(p&&p.catch)p.catch(err=>{if(err&&err.name==='AbortError')return;if(onFail)onFail(err)});return PLAYTOK}
-function playClip(t){const n=CLIP[t];if(!n)return false;
+function playClip(t){if(US_ON)return false;const n=CLIP[t];if(!n)return false;
  if(vSet()==='jamie'&&HAVE_J.has(n)){try{playFile('audio-jamie/'+n+'.m4a',err=>{if(err&&err.name==='NotAllowedError'){note('Tap 🔊 to hear Jamie.');return}HAVE_J.delete(n);say(t)});return true}catch(e){}}
  if(!HAVE.has(n))return false;
  try{playFile('audio/'+n+'.m4a',err=>{if(err&&err.name==='NotAllowedError'){note('Tap 🔊 to hear Kate.');return}HAVE.delete(n);say(t)});return true}catch(e){return false}}
@@ -777,7 +779,7 @@ function say(t,el,opts){if(!t)return;if(/[\u0600-\u06FF]/.test(String(t))){arSay
  try{const s=window.speechSynthesis;
   if(s.speaking||s.pending)s.cancel();
   if(!voice)pv();
-  const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=(opts.rate||0.9)*kRate();u.pitch=opts.pitch||1;u.volume=1;if(voice){try{u.voice=voice}catch(e){}}
+  const u=new SpeechSynthesisUtterance(t);u.lang=US_ON?'en-US':'en-GB';u.rate=(opts.rate||0.9)*kRate();u.pitch=opts.pitch||1;u.volume=1;if(voice){try{u.voice=voice}catch(e){}}
   lastU=u;s.resume();s.speak(u);
  }catch(e){note('Sound didn’t play — check the volume is turned up.')}}
 let noteT;function note(m){let n=document.getElementById('note');if(!n){n=document.createElement('div');n.id='note';n.style.cssText='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1F2A44;color:#fff;padding:12px 18px;border-radius:14px;font-weight:800;z-index:20;max-width:90vw;text-align:center';document.body.appendChild(n)}n.textContent=m;n.style.display='block';clearTimeout(noteT);noteT=setTimeout(()=>n.style.display='none',3500)}
@@ -785,7 +787,7 @@ function sayWord(w){say(w)}
 function sayWordSentence(w){const st=SENT[w];if(!st){say(w);return}
  if(!HAVE_LOADED){HAVE_P.then(()=>sayWordSentence(w));return}
  if(!Object.keys(CLIP).length)buildClips();const nw=CLIP[w];
- if(nw&&HAVE.has(nw)&&playClip(w)){const tok=PLAYTOK;KATE.addEventListener('ended',()=>setTimeout(()=>{if(PLAYTOK===tok)say(st)},600),{once:true});return}
+ if(nw&&HAVE.has(nw)&&!US_ON&&playClip(w)){const tok=PLAYTOK;KATE.addEventListener('ended',()=>setTimeout(()=>{if(PLAYTOK===tok)say(st)},600),{once:true});return}
  say(w+'. '+st,null,{noclip:true})}
 
 /* ---------- celebrations ---------- */
@@ -1977,7 +1979,7 @@ function doneView(){const s=TS.score,n=TS.list.length;const stars=s===n?'🌟�
 function kb(){if(wkAr())return arKb();if(!T(V.team).kb)return '';const rows=['qwertyuiop','asdfghjkl','zxcvbnm'];return `<div class="kb">${rows.map((r,i)=>`<div class="r">${[...r].map(c=>`<button data-k="${c}">${c}</button>`).join('')}${i===2?'<button class="wide" data-k="back">⌫</button>':''}</div>`).join('')}</div>`}
 function after(){const i=$('#ans');if(i&&!i.disabled&&!T(V.team).kb)i.focus()}
 function readAns(){const i=$('#ans');const v=i?i.value.trim():'';if(v){LASTANS=v;LASTANST=Date.now()}return v}
-function same(a,b){if(wkAr())return arSame(a,b);return a.trim().toLowerCase()===b.toLowerCase()}
+function same(a,b){if(wkAr())return arSame(a,b);const x=a.trim().toLowerCase(),y=String(b).toLowerCase();if(x===y)return true;return !!x&&usAlt(x,y)}
 
 document.addEventListener('click',e=>{
  const cb=e.target.closest('[data-code],[data-logout]');
@@ -3009,7 +3011,7 @@ function applyRows(rows){if(!Array.isArray(rows)||!rows.length)return false;cons
 try{applyRows(JSON.parse(localStorage.getItem(WKEY)||'null'))}catch(e){}
 async function loadWords(){const c=db();if(!c||!ME)return;try{const {data,error}=await c.rpc('school_words',{p_code:ME.code});if(error||!Array.isArray(data)||!data.length)return;
  const slim=data.map(r=>({team:r.team,word:r.word,sentence:r.sentence,w_clip:r.w_clip,s_clip:r.s_clip,ws_clip:r.ws_clip,meaning:r.meaning||'',m_clip:r.m_clip||''}));
- const changed=JSON.stringify(slim)!==JSON.stringify(DBROWS);applyRows(slim);try{localStorage.setItem(WKEY,JSON.stringify(slim))}catch(e){}
+ const changed=JSON.stringify(slim)!==JSON.stringify(DBROWS);applyRows(slim);try{localStorage.setItem(WKEY,JSON.stringify(US_ON?usWalk(slim,ukBackText):slim))}catch(e){}
  if(changed&&['home','team','learn'].includes(V.screen))render()}catch(e){}}
 /* how Kate reads: fast, slow or very slow (saved on this device) */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-kspd]');if(!b)return;e.preventDefault();e.stopPropagation();
@@ -3199,6 +3201,74 @@ function arKb(){const rows=['ضصثقفغعهخحجد','شسيبلاتنمكط',
   ${har.length?`<div class="r har">${har.map(c=>`<button data-k="${c}">ـ${c}</button>`).join('')}</div>`:''}</div>`}
 /* 🧩 missing letters with Arabic letters */
 const AR_LETTERS='ابتثجحخدذرزسشصضطظعغفقكلمنهوية';
+/* 🇺🇸 American spelling. Words, progress and results are always saved in British spelling (as before);
+   when a school chooses American spelling (or a home account flips the 🇬🇧/🇺🇸 button) the words are shown,
+   spoken and checked in American spelling. Built from standard American dictionary spellings (Merriam-Webster). */
+const US_MAP=(()=>{const m={};const add=(uk,us)=>{if(uk&&us&&uk!==us&&!m[uk])m[uk]=us};
+ /* -our → -or */
+ 'colour favour flavour honour humour labour neighbour rumour harbour behaviour vapour odour armour parlour saviour endeavour vigour tumour valour splendour clamour rigour ardour candour'.split(' ').forEach(b=>{const u=b.replace(/our$/,'or');
+  ['','s','ed','ing','ful','less','able','ably','ite','ites','hood','hoods','ly','al','er','ers','y','ist'].forEach(x=>add(b+x,u+x))});
+ add('unfavourable','unfavorable');add('dishonour','dishonor');add('dishonourable','dishonorable');add('discoloured','discolored');add('multicoloured','multicolored');add('watercolour','watercolor');add('watercolours','watercolors');
+ /* -re → -er */
+ 'centre theatre metre litre fibre kilometre centimetre millimetre calibre sombre spectre lustre meagre sabre mitre sceptre'.split(' ').forEach(b=>{const u=b.replace(/re$/,'er');['','s','d'].forEach(x=>add(b+x,u+(x==='d'?'ed':x)))});
+ add('centring','centering');add('manoeuvre','maneuver');add('manoeuvres','maneuvers');add('manoeuvred','maneuvered');add('manoeuvring','maneuvering');
+ /* -ise → -ize (verbs that are -ize in American English) */
+ ('organise recognise realise apologise criticise memorise emphasise summarise prioritise specialise sympathise visualise categorise civilise colonise familiarise finalise generalise harmonise idolise legalise maximise minimise mobilise modernise neutralise normalise optimise popularise publicise socialise standardise symbolise utilise vandalise agonise authorise characterise dramatise economise energise fertilise globalise hypnotise jeopardise magnetise memorialise mesmerise monopolise penalise personalise plagiarise polarise pressurise privatise revolutionise scrutinise sterilise stabilise subsidise terrorise theorise trivialise urbanise vaporise verbalise victimise vocalise customise digitise empathise equalise fantasise fossilise immunise italicise marginalise materialise moisturise ostracise oxidise patronise sanitise alphabetise capitalise computerise criminalise crystallise deodorise eulogise evangelise finalise formalise humanise hybridise industrialise internalise naturalise rationalise regularise romanticise satirise sensitise stylise synchronise tantalise womanise').split(' ').forEach(b=>{const s=b.slice(0,-3);
+  [['ise','ize'],['ises','izes'],['ised','ized'],['ising','izing'],['isation','ization'],['isations','izations'],['iser','izer'],['isers','izers'],['isable','izable']].forEach(([a,z])=>add(s+a,s+z))});
+ [['analyse','analyze'],['analysed','analyzed'],['analyses','analyzes'],['analysing','analyzing'],['paralyse','paralyze'],['paralysed','paralyzed'],['paralysing','paralyzing'],['catalyse','catalyze'],['breathalyse','breathalyze']].forEach(([a,b])=>add(a,b));
+ /* double l → single l before -ed/-ing/-er (American) */
+ 'travel cancel label model fuel level signal quarrel marvel jewel counsel dial equal total tunnel pedal rival shovel snorkel swivel channel chisel duel enamel gravel grovel libel panel parcel pencil refuel spiral stencil towel yodel'.split(' ').forEach(b=>{['led','ling','ler','lers'].forEach(x=>add(b+x,b+x.slice(1)))});
+ add('marvellous','marvelous');add('marvellously','marvelously');add('jewellery','jewelry');add('counsellor','counselor');add('counsellors','counselors');add('woollen','woolen');
+ /* single l → double l (American) */
+ [['enrol','enroll'],['enrols','enrolls'],['enrolment','enrollment'],['fulfil','fulfill'],['fulfils','fulfills'],['fulfilment','fulfillment'],['instalment','installment'],['skilful','skillful'],['skilfully','skillfully'],['wilful','willful'],['distil','distill'],['enthral','enthrall'],['appal','appall']].forEach(([a,b])=>add(a,b));
+ /* -ence → -ense */
+ [['defence','defense'],['defences','defenses'],['offence','offense'],['offences','offenses'],['licence','license'],['licences','licenses'],['pretence','pretense']].forEach(([a,b])=>add(a,b));
+ /* -ogue → -og, ae/oe, one-off words */
+ [['catalogue','catalog'],['catalogues','catalogs'],['catalogued','cataloged'],['analogue','analog'],['encyclopaedia','encyclopedia'],['encyclopaedias','encyclopedias'],['paediatric','pediatric'],['anaemia','anemia'],['haemoglobin','hemoglobin'],['oesophagus','esophagus'],['orthopaedic','orthopedic'],['foetus','fetus'],
+  ['grey','gray'],['greys','grays'],['greyish','grayish'],['greyer','grayer'],['mum','mom'],['mums','moms'],['programme','program'],['programmes','programs'],['aluminium','aluminum'],['tyre','tire'],['tyres','tires'],['kerb','curb'],['kerbs','curbs'],
+  ['plough','plow'],['ploughs','plows'],['ploughed','plowed'],['cheque','check'],['cheques','checks'],['chequered','checkered'],['pyjamas','pajamas'],['pyjama','pajama'],['sceptical','skeptical'],['sceptic','skeptic'],['sceptics','skeptics'],
+  ['mould','mold'],['moulds','molds'],['mouldy','moldy'],['moult','molt'],['smoulder','smolder'],['cosy','cozy'],['cosier','cozier'],['aeroplane','airplane'],['aeroplanes','airplanes'],['maths','math'],
+  ['practise','practice'],['practised','practiced'],['practises','practices'],['practising','practicing'],['ageing','aging'],['judgement','judgment'],['judgements','judgments'],['acknowledgement','acknowledgment'],['artefact','artifact'],['artefacts','artifacts'],
+  ['moustache','mustache'],['omelette','omelet'],['sulphur','sulfur'],['yoghurt','yogurt'],['yoghurts','yogurts'],['speciality','specialty'],['mollusc','mollusk'],['liquorice','licorice'],['spelt','spelled'],['learnt','learned'],['dreamt','dreamed'],['annexe','annex']].forEach(([a,b])=>add(a,b));
+ return m})();
+const US_RX=new RegExp("\\b("+Object.keys(US_MAP).sort((a,b)=>b.length-a.length).join('|')+")\\b","gi");
+function usCase(src,us){if(src===src.toUpperCase()&&src.length>1)return us.toUpperCase();if(src[0]===src[0].toUpperCase())return us[0].toUpperCase()+us.slice(1);return us}
+function usWord(w){const s=String(w==null?'':w);const k=s.toLowerCase();return US_MAP[k]?usCase(s,US_MAP[k]):s}
+function usText(t){return String(t==null?'':t).replace(US_RX,m=>usCase(m,US_MAP[m.toLowerCase()]))}
+/* ---------- 🇺🇸 the American spelling layer: saved in British, shown/spoken/checked in American ---------- */
+function usHome(){return !!(ME&&ME.school&&ME.school.settings&&ME.school.settings.home)}
+function usWanted(){if(!ME||!ME.school||typeof ME.school!=='object')return false;if(isAjac(ME.school))return false;const st=ME.school.settings||{};
+ if(usHome()){let c='';try{c=localStorage.getItem('sb-spell-'+ME.code)||''}catch(e){}if(c)return c==='us'}return st.spell==='us'}
+function usFwdText(t){if(typeof t!=='string')return t;return t.replace(US_RX,m=>{const u=usCase(m,US_MAP[m.toLowerCase()]);US_ORIG[u.toLowerCase()]=m.toLowerCase();return u})}
+function ukBack(w){const s=String(w==null?'':w),k=s.toLowerCase();return US_ORIG[k]?usCase(s,US_ORIG[k]):s}
+function ukBackText(t){if(typeof t!=='string')return t;return t.replace(/[A-Za-z]+/g,m=>ukBack(m))}
+const US_SKIP={first_name:1,last_name:1,name:1,school:1,code:1,slug:1,email:1,avatar:1,owned:1,settings:1,p_code:1,p_avatar:1};
+function usWalk(v,fw){if(typeof v==='string')return fw(v);if(Array.isArray(v))return v.map(x=>usWalk(x,fw));
+ if(v&&typeof v==='object'){const o={};for(const k of Object.keys(v)){if(US_SKIP[k]){o[k]=v[k];continue}o[fw(k)]=usWalk(v[k],fw)}return o}return v}
+function usWrapDB(c){if(!c||c.__us)return c;const r=c.rpc.bind(c);
+ c.rpc=function(fn,args){if(!US_ON)return r(fn,args);return Promise.resolve(r(fn,usWalk(args||{},ukBackText))).then(res=>{if(res&&res.data!=null&&US_ON){try{res.data=usWalk(res.data,usFwdText)}catch(e){}}return res})};c.__us=1;return c}
+function usKeys(o,fw){if(!o||typeof o!=='object'||Array.isArray(o))return o;const n={};for(const k of Object.keys(o))n[fw(k)]=o[k];return n}
+function usPR(src,fw){const out={};for(const t of Object.keys(src||{})){const p=src[t];if(!p||typeof p!=='object'){out[t]=p;continue}const q=Object.assign({},p);['ok','bad','last','run','sec','lrun'].forEach(f=>{if(q[f])q[f]=usKeys(q[f],fw)});out[t]=q}return out}
+function usState(fw){
+ for(const k of Object.keys(WORDS))if(Array.isArray(WORDS[k]))WORDS[k]=WORDS[k].map(fw);
+ const s=Object.assign({},SENT);for(const k of Object.keys(SENT))delete SENT[k];for(const k of Object.keys(s))SENT[fw(k)]=fw(s[k]);
+ const np=usPR(PR,fw);for(const k of Object.keys(PR))delete PR[k];Object.assign(PR,np);
+ try{if(WK.lists){const cid=WK.cur&&WK.cur.id;WK.lists=usWalk(WK.lists,fw);WK.cur=cid?WK.lists.find(l=>l.id===cid)||null:null}
+  if(WK.pr){const n={};for(const id of Object.keys(WK.pr))n[id]=usPR({x:WK.pr[id]},fw).x;WK.pr=n}if(WK.cur)wkUse(WK.cur)}catch(e){}}
+function usSync(){const want=usWanted();if(want===US_ON)return;if(!want){US_ON=false;try{location.reload()}catch(e){}return}
+ US_ON=true;usState(usFwdText);try{pv()}catch(e){}}
+const US_STRICT=['wktest','xweekly','xhtest','xsemi','realbee','gl','arhtest'];let US_NT=0;
+function usAlt(x,y){if(!ME||US_STRICT.includes(V.screen))return false;
+ if(US_ON){const uk=US_ORIG[y];if(uk&&x===uk){usNote(`✅ Right! In American spelling it’s “${y}” 🇺🇸`);return true}return false}
+ if(usHome()&&US_MAP[y]&&x===US_MAP[y]){usNote(`✅ Right! In British spelling it’s “${y}” 🇬🇧`);return true}return false}
+function usNote(m){if(Date.now()-US_NT<1500)return;US_NT=Date.now();setTimeout(()=>{try{note(m)}catch(e){}},700)}
+function usUI(){if(!US_ON&&!usHome())return;const app=document.getElementById('app');if(!app)return;
+ if(US_ON&&!document.body.classList.contains('arui')){const tw=document.createTreeWalker(app,NodeFilter.SHOW_TEXT);let n;const ns=[];while((n=tw.nextNode()))ns.push(n);ns.forEach(x=>{if(x.parentNode&&/^(SCRIPT|STYLE|TEXTAREA)$/.test(x.parentNode.nodeName))return;const v=usText(x.nodeValue);if(v!==x.nodeValue)x.nodeValue=v})}
+ const tp=app.querySelector('.top');if(tp&&ME&&usHome()&&!isAjac(ME.school)&&!tp.querySelector('[data-spell]')){const b=document.createElement('button');b.className='klsw';b.dataset.spell='1';b.title=US_ON?'American spelling. Tap for British spelling.':'British spelling. Tap for American spelling.';b.textContent=US_ON?'🇺🇸 US':'🇬🇧 UK';const st=tp.querySelector('.stars');st?tp.insertBefore(b,st):tp.appendChild(b)}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-spell]');if(!b||!ME)return;e.preventDefault();try{localStorage.setItem('sb-spell-'+ME.code,US_ON?'uk':'us')}catch(x){}
+ note(US_ON?'🇬🇧 Switching to British spelling…':'🇺🇸 Switching to American spelling…');setTimeout(()=>location.reload(),600)});
+render=(r=>function(){try{usSync()}catch(e){}const out=r.apply(this,arguments);try{usUI()}catch(e){}return out})(render);
+note=(p=>function(m){return p.call(this,US_ON&&typeof m==='string'?usText(m):m)})(note);
 
 /* ================================================================
    🇦🇪 ARABIC FOR CHILDREN: when a child practises an Arabic list, every screen, button, cheer and game is in Arabic (right to left).
