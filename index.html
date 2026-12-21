@@ -693,10 +693,16 @@ function brkFreeze(on){[...document.body.children].forEach(el=>{if(el.id!=='sbbr
  if(on){try{document.activeElement&&document.activeElement.blur()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}}
 function brkClock(ms){const t=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return h+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')}
 function brkShow(fresh){const on=ME&&onBreak();let o=document.getElementById('sbbreak');
- if(!on){if(o){o.remove();brkFreeze(false);clearInterval(BRKT);BRKT=null;if(ME)note('Welcome back! Ready to practise? 🐝')}return}const b=brkMine();
+ if(!on){if(o){o.remove();brkFreeze(false);clearInterval(BRKT);BRKT=null;if(ME){let BA=false;try{BA=kLang()==='ar'&&wkHasAr()}catch(e){}note(BA?'أهلًا بعودتك! هل أنت جاهز للتدريب؟ 🐝':'Welcome back! Ready to practise? 🐝')}}return}const b=brkMine();
  if(!o){o=document.createElement('div');o.id='sbbreak';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Time for a break');document.body.appendChild(o);fresh=true}
  brkFreeze(true);if(!BRKT)BRKT=setInterval(()=>{const c=document.getElementById('brkclock');if(!onBreak()){brkShow();return}if(c)c.textContent=brkClock(brkMine().until-Date.now())},1000);
  if(o.dataset.until===String(b.until)&&!fresh)return;o.dataset.until=String(b.until);
+ let BA=false;try{BA=kLang()==='ar'&&wkHasAr()}catch(e){}
+ if(BA){o.innerHTML=`<div class="brkcard" dir="rtl" lang="ar"><div class="brkbee">${BREAKBEE}</div><h2 class="f">رائع يا ${esc(ME.first_name)}! لقد تدرّبت ساعة كاملة! 🎉</h2>
+ <p class="brkt">عمل دماغك بجدّ كبير. حان الآن وقت <b>استراحة بعيدًا عن الشاشة</b>.</p>
+ <div class="brkideas"><span>🤸 تمدّد وتحرّك</span><span>💧 اشرب بعض الماء</span><span>🌳 العب في الخارج</span><span>📚 اقرأ كتابًا</span><span>👀 أرِح عينيك</span></div>
+ <div class="brkback"><div>ستفتح نحلة الإملاء مرة أخرى بعد</div><div class="brkclock" id="brkclock" aria-live="off" dir="ltr">${brkClock(b.until-Date.now())}</div><div>إذا أردت أن تتدرّب أكثر، فعُد في الساعة <b dir="ltr">${brkTime(b.until)}</b>. نراك قريبًا! 👋</div></div></div>`;
+  if(fresh){try{arSay('رائع! لقد تدرّبت ساعة كاملة! حان الآن وقت الاستراحة بعيدًا عن الشاشة. تمدّد، واشرب بعض الماء، أو العب في الخارج. إذا أردت أن تتدرّب أكثر، فعُد بعد ساعتين. نراك قريبًا!')}catch(e){}}return}
  o.innerHTML=`<div class="brkcard"><div class="brkbee">${BREAKBEE}</div><h2 class="f">Wow, ${esc(ME.first_name)}! You’ve practised for a whole hour! 🎉</h2>
  <p class="brkt">Your brain has worked really hard. Now it’s time for a <b>break away from the screen</b>.</p>
  <div class="brkideas"><span>🤸 Stretch and move</span><span>💧 Drink some water</span><span>🌳 Play outside</span><span>📚 Read a book</span><span>👀 Rest your eyes</span></div>
