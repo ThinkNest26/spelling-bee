@@ -160,7 +160,7 @@ function bind(){
  document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{ADD=b.dataset.add||null;render()});
  const ld=$('#ldo');if(ld)ld.onclick=async()=>{const c=$('#lcode').value.trim();if(c.replace(/[^a-z0-9]/gi,'').length<4){toast('Please type the whole bee code');return}ld.disabled=true;
   const {data,error}=await sb.rpc('parent_link',{p_code:c});ld.disabled=false;
-  if(error||!data||data.error){toast(data&&data.error==='code'?'That code didn’t work. Check it and try again.':data&&data.error==='many'?'You can link up to 8 children.':error&&/Too many/.test(error.message||'')?'Too many tries. Please wait 10 minutes.':'Couldn’t link. Please try again.');return}
+  if(error||!data||data.error){toast(data&&data.error==='school'?'Your child’s school doesn’t use the Parents’ page.':data&&data.error==='code'?'That code didn’t work. Check it and try again.':data&&data.error==='many'?'You can link up to 8 children.':error&&/Too many/.test(error.message||'')?'Too many tries. Please wait 10 minutes.':'Couldn’t link. Please try again.');return}
   ADD=null;await load();render();toast(`${data.name} is linked ✓`)};
  const hd=$('#hdo');if(hd)hd.onclick=async()=>{const n=$('#hname').value.trim(),g=+$('#hgrade').value;if(!n){toast('Please type your child’s first name');return}hd.disabled=true;
   const {data,error}=await sb.rpc('parent_add_child',{p_first:n,p_grade:g});hd.disabled=false;

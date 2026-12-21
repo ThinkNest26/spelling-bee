@@ -172,7 +172,7 @@ function bind(){
  document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{ADD=b.dataset.add||null;render()});
  const ld=$('#ldo');if(ld)ld.onclick=async()=>{const c=$('#lcode').value.trim();if(c.replace(/[^a-z0-9]/gi,'').length<4){toast('يُرجى كتابة رمز النحلة كاملًا');return}ld.disabled=true;
   const {data,error}=await sb.rpc('parent_link',{p_code:c});ld.disabled=false;
-  if(error||!data||data.error){toast(data&&data.error==='code'?'هذا الرمز لم ينجح. تحقّق منه وحاول مرة أخرى.':data&&data.error==='many'?'يمكنك ربط ٨ أطفال كحدّ أقصى.':error&&/Too many/.test(error.message||'')?'محاولات كثيرة. يُرجى الانتظار ١٠ دقائق.':'تعذّر الربط. يُرجى المحاولة مرة أخرى.');return}
+  if(error||!data||data.error){toast(data&&data.error==='school'?'مدرسة طفلك لا تستخدم صفحة أولياء الأمور.':data&&data.error==='code'?'هذا الرمز لم ينجح. تحقّق منه وحاول مرة أخرى.':data&&data.error==='many'?'يمكنك ربط ٨ أطفال كحدّ أقصى.':error&&/Too many/.test(error.message||'')?'محاولات كثيرة. يُرجى الانتظار ١٠ دقائق.':'تعذّر الربط. يُرجى المحاولة مرة أخرى.');return}
   ADD=null;await load();render();toast(`تم ربط ${data.name} ✓`)};
  const hd=$('#hdo');if(hd)hd.onclick=async()=>{const n=$('#hname').value.trim(),g=+$('#hgrade').value;if(!n){toast('يُرجى كتابة الاسم الأول لطفلك');return}hd.disabled=true;
   const {data,error}=await sb.rpc('parent_add_child',{p_first:n,p_grade:g});hd.disabled=false;

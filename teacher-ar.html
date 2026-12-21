@@ -99,7 +99,8 @@ async function load(){$('#app').innerHTML='<div class="card muted">جارٍ ال
  const [k,s,a,b,c,d]=await Promise.all([ALL(()=>sb.from('students').select('id,first_name,last_name,grade,class_name,active').order('grade').order('class_name').order('first_name').order('id')),sb.rpc('my_school_info'),
   sb.from('wk_lists').select('*').eq('lang','ar').order('test_on',{ascending:false}).limit(400),sb.from('wk_groups').select('*').order('name'),
   ALL(()=>sb.from('wk_progress').select('student_id,list_id,word,run,ok,bad,secure_on').order('student_id').order('list_id').order('word'),60000),ALL(()=>sb.from('wk_results').select('*').order('id'),30000)]);
- KIDS=(k.data||[]).filter(x=>x.active!==false);SCHOOL=s.data||null;if(SCHOOL&&SCHOOL.name)$('#sch').textContent=SCHOOL.name+' · القوائم الأسبوعية والتقدّم';
+ SCHOOL=s.data||null;if(SCHOOL&&(SCHOOL.slug==='big-bee'||/ajman/i.test(SCHOOL.name||''))){try{sessionStorage.setItem('sb-lang','en')}catch(e){}location.replace('teacher.html');return}
+ KIDS=(k.data||[]).filter(x=>x.active!==false);if(SCHOOL&&SCHOOL.name)$('#sch').textContent=SCHOOL.name+' · القوائم الأسبوعية والتقدّم';
  WKL=(a.data||[]).filter(l=>!l.parent_id);WKH=(a.data||[]).filter(l=>l.parent_id);WKGRP=b.data||[];
  const ids=new Set((a.data||[]).map(l=>l.id));WKPG=(c.data||[]).filter(p=>ids.has(p.list_id));WKRS=(d.data||[]).filter(r=>ids.has(r.list_id))}
 function grades(){const g=[...new Set(KIDS.map(k=>+k.grade))].sort((a,b)=>a-b);return g.length?g:[0,1,2,3,4,5]}

@@ -101,6 +101,7 @@ td svg{border-radius:50%;flex:none}
 .wkgrid th span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-size:12px}.wkgrid td.g{text-align:center;min-width:26px;font-size:13px}.wkgrid td.g.sec{background:#DBEAFE}.wkgrid td.g.alm{background:#DCFCE7}.wkgrid td.g.tri{background:#FEF9C3}
 .arpick .wkw{font-family:'Noto Naskh Arabic',serif;font-size:18px}
 .arw{font-family:'Noto Naskh Arabic',serif;font-size:18px}.recgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}.recrow{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:6px 10px;background:#fff}.recrow .arw{flex:1;font-size:22px}
+.ajac .hnav a[href^="parent"],.ajac #toAr,.ajac #toArH,.ajac .noajac{display:none!important}
 .langpick{display:flex;flex-direction:column;align-items:center;gap:8px;padding:26px;border:3px solid var(--line);border-radius:22px;background:#fff;cursor:pointer;font-family:inherit;color:var(--ink)}.langpick:hover{border-color:var(--honey)}
 .wkbar{height:8px;background:#F3EBD2;border-radius:99px;overflow:hidden;width:110px}.wkbar i{display:block;height:100%;background:#2563EB}
 .modepick{display:grid;gap:8px;margin-top:8px}.modepick label{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:0;cursor:pointer;font-weight:700}.modepick label.on{border-color:var(--honey);background:#FFFBEB}.modepick input{width:auto;margin-top:3px}
@@ -194,15 +195,19 @@ async function start(){
  if(!t||!t.length){await sb.auth.signOut();renderLogin('This email isn’t on a school’s teacher list yet. Ask a teacher at your school to add you in ⚙️ School settings → Teachers.');return}
  $('#who').innerHTML=`<span>${esc(USER.email)}</span><button class="sm" id="so">Sign out</button>`;
  $('#so').onclick=async()=>{await sb.auth.signOut();try{sessionStorage.removeItem('sb-lang')}catch(e){}location.href='./'};
+ /* Ajman Academy: English Spelling Bee only (no Parents' page, no Arabic section) */
+ try{const {data:si}=await sb.rpc('my_school_info');AJAC_T=!!si&&(si.slug==='big-bee'||/ajman/i.test(si.name||''))}catch(e){}
+ if(AJAC_T){try{sessionStorage.setItem('sb-lang','en')}catch(e){}document.body.classList.add('ajac')}
  let lang='';try{lang=sessionStorage.getItem('sb-lang')||''}catch(e){}
- if(lang==='ar'){location.href='teacher-ar.html';return}
- if(lang!=='en'&&!NEXT_ADMIN){$('#app').innerHTML=`<div class="card" style="max-width:720px;margin:30px auto;text-align:center"><h2 style="font-size:26px">Which spelling would you like to open?</h2><p class="muted">ماذا تريد أن تفتح؟</p>
+ if(lang==='ar'&&!AJAC_T){location.href='teacher-ar.html';return}
+ if(lang!=='en'&&!NEXT_ADMIN&&!AJAC_T){$('#app').innerHTML=`<div class="card" style="max-width:720px;margin:30px auto;text-align:center"><h2 style="font-size:26px">Which spelling would you like to open?</h2><p class="muted">ماذا تريد أن تفتح؟</p>
    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:16px">
     <button class="langpick" data-lang="en"><div style="font-size:54px">🇬🇧</div><b style="font-size:22px">English Spelling Bee</b><span class="muted">Spelling Bee, word lists and English weekly spelling</span></button>
     <button class="langpick" data-lang="ar" dir="rtl"><div style="font-size:54px">🇦🇪</div><b style="font-size:22px">الإملاء العربي</b><span class="muted">قوائم الإملاء العربية من الروضة الثانية إلى الصف الخامس</span></button></div></div>`;
   await new Promise(res=>document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{try{sessionStorage.setItem('sb-lang',b.dataset.lang)}catch(e){}if(b.dataset.lang==='ar'){location.href='teacher-ar.html';return}res()}))}
  await load();
 }
+var AJAC_T=false;
 async function load(){
  $('#app').innerHTML='<p class="muted">Loading…</p>';
  const [{data:k,error:e1},{data:p,error:e2}]=await Promise.all([ALL(()=>sb.from('students').select('*').order('grade').order('class_name').order('first_name').order('id')),ALL(()=>sb.from('progress').select('*').order('student_id'))]);
@@ -1219,7 +1224,7 @@ function wkTForm(){const f=WKF;const cls=xClasses(f.grade);const pool=KIDS.filte
    <div><label>Title</label><input id="wkf-t" value="${esc(f.title)}" maxlength="80"></div>
    <div><label>Opens for children on</label><input type="date" id="wkf-s" value="${f.starts}"></div>
    <div><label>Test day</label><input type="date" id="wkf-d" value="${f.test_on}"></div></div>
-  <p class="small muted" style="margin:10px 0 0">🇦🇪 Arabic lists are in the <a href="#" id="toAr">Arabic section (الإملاء العربي)</a>.</p>
+  <p class="small muted noajac" style="margin:10px 0 0">🇦🇪 Arabic lists are in the <a href="#" id="toAr">Arabic section (الإملاء العربي)</a>.</p>
   <label style="margin-top:14px">1. Who is it for?</label>
   <div class="row" style="flex-wrap:wrap;gap:6px">${[['grade','A whole grade'],['class','One class'],['group','A saved group'],['kids','Choose children']].map(([k,l])=>`<button class="${f.who===k?'y':'w'} sm" data-wkwho="${k}">${l}</button>`).join('')}</div>
   <div class="row" style="margin-top:8px;flex-wrap:wrap">
