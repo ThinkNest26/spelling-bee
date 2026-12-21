@@ -388,6 +388,7 @@ button.sm{font-size:15px;padding:7px 14px}
 .wkban .e{font-size:48px}.wkban .rkl{color:#BFDBFE}.wkban .prog{background:rgba(255,255,255,.25);margin:8px 0 0;height:12px}.wkban .prog i{background:#FFD54A}
 .wklists{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 .wkcard{background:#fff;border:3px solid #93C5FD;border-radius:24px;padding:18px;text-align:left;box-shadow:0 5px 0 #BFDBFE}.wkcard.old{opacity:.75;border-color:var(--line);box-shadow:none}
+.wkhome{display:inline-block;background:#FCE7F3;color:#9D174D;border-radius:999px;padding:2px 10px;font:800 13px Nunito,Arial;vertical-align:middle}
 .wkpct{font:700 28px Fredoka,Arial;color:#2563EB}
 .wkback{background:#F5F3FF;border:3px dashed #C4B5FD;border-radius:22px;padding:14px 16px;margin:0 0 16px;text-align:left}
 .sxdiff{display:flex;justify-content:center;align-items:flex-end;gap:22px;flex-wrap:wrap;margin-top:14px}
@@ -624,7 +625,7 @@ function cleanCode(c){return String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,''
 async function loginCode(code){code=cleanCode(code);if(code.length<4)return {err:'Please type your whole code.'};
  const c=db();if(!c)return {err:'Practice will open very soon — please try again later.'};
  try{const {data,error}=await c.rpc('student_login',{p_code:code});if(error)throw error;if(!data)return {err:'Hmm, that code didn’t work. Check it and try again!'};
-  if(data.error==='paused')return {err:`Practice for ${data.school||'your school'} is paused at the moment. Please ask your teacher.`};
+  if(data.error==='paused')return {err:/’s family$/.test(data.school||'')?'Your free trial has ended. Please ask your grown-up to choose a plan on their parent page.':`Practice for ${data.school||'your school'} is paused at the moment. Please ask your teacher.`};
   ME={code,first_name:data.first_name,grade:data.grade,team:teamOfGrade(data.grade),school:data.school||null};saveMe();
   PR={};PR[ME.team]={stars:data.stars||0,ok:data.words||{},bad:data.tricky||{},spent:data.spent||0,owned:data.owned||[],avatar:data.avatar||{},streak:data.streak||0,bestStreak:data.best_streak||0,streakDay:data.streak_day||'',dailyDay:data.daily_done?dubaiDay():'',dayCount:data.day_count||0,dayDay:data.day_count?dubaiDay():'',sDays:Array.isArray(data.streak_days)?data.streak_days:[]};savePR();setTimeout(secLoad,300);return {ok:true}}
  catch(e){return {err:'We couldn’t connect. Check the internet and try again.'}}}
@@ -1495,6 +1496,7 @@ function signModal(){let m=document.getElementById('smodal');if(!m){m=document.c
  m.innerHTML=`<div class="smodal" data-sclose="1"><div class="sbox"><div class="f" style="font-size:30px">Sign in 🐝</div><p class="muted" style="margin-top:4px">Who are you?</p>
  <div class="schoices"><button class="schoice" data-sstudent="1"><div class="e">🧒</div><div><b>Student</b><span>${ME?'Carry on as '+esc(ME.first_name):'Type your bee code'}</span></div></button>
  <a class="schoice" href="teacher.html"><div class="e">👩‍🏫</div><div><b>Teacher</b><span>Your class, word lists and Bee rounds</span></div></a>
+ <a class="schoice" href="parent.html"><div class="e">👪</div><div><b>Parent</b><span>Set home spelling words and see progress</span></div></a>
 </div>
  <button class="back" style="margin-top:18px" data-sclose="1">Close</button></div></div>`}
 function studentSignIn(){const m=document.getElementById('smodal');if(m)m.innerHTML='';if(ME){V.screen='team';V.team=ME.team;render();window.scrollTo(0,0);return}
@@ -3018,7 +3020,7 @@ render();
    ================================================================ */
 var WK={lists:null,cur:null,pr:{},loading:false,code:null};
 function wkMode(){const s=ME&&ME.school&&ME.school.settings;const m=s&&s.mode;return m==='weekly'||m==='comp'?m:'both'}
-function wkOn(){return !!ME&&wkMode()!=='comp'}
+function wkOn(){return !!ME}
 function wkOnly(){return !!ME&&wkMode()==='weekly'}
 function WKT(){const g=ME?+ME.grade:3,c=WK.cur;return {id:'wk',name:c?c.title:'My spelling words',e:'📝',label:'My Spelling Words',yr:'',blanks:g<=1?1:g<=3?2:3,kb:g<=1}}
 function wkWords(l){return (l&&Array.isArray(l.words)?l.words:[]).map(x=>typeof x==='string'?x:x&&x.w).filter(Boolean)}
@@ -3035,7 +3037,7 @@ function wkPrFrom(l){const old=WK.pr[l.id],busy=readQ().some(x=>x.t==='wk'&&x.l=
  if(old&&busy){['ok','bad','run'].forEach(k=>{for(const w in old[k])p[k][w]=Math.max(+p[k][w]||0,+old[k][w]||0)});for(const w in old.sec)p.sec[w]=p.sec[w]||old.sec[w];for(const w in old.last)p.last[w]=old.last[w]}
  WK.pr[l.id]=p}
 async function wkLoad(force){if(!ME||!db()||WK.loading)return;if(WK.code===ME.code&&WK.lists&&!force)return;WK.loading=true;const code=ME.code;
- try{const d=await xRun('wk_mine',{p_code:code});if(!ME||ME.code!==code)return;WK.code=code;WK.lists=Array.isArray(d)?d:[];
+ try{const d=await xRun('wk_mine',{p_code:code});if(!ME||ME.code!==code)return;WK.code=code;WK.lists=(Array.isArray(d)?d:[]).filter(l=>wkMode()!=='comp'||l.home);
   WK.lists.forEach(l=>{wkPrFrom(l);(l.words||[]).forEach(x=>{if(x&&x.w&&x.s&&!SENT[x.w])SENT[x.w]=x.s})});
   if(WK.cur){const n=WK.lists.find(l=>l.id===WK.cur.id);if(n)wkUse(n);else WK.cur=null}
   if(['team','wkhub'].includes(V.screen))render()}
@@ -3061,7 +3063,7 @@ function wkHubView(){if(WK.lists===null){wkLoad();return '<p class="muted" style
  return head+`<div class="wklists">${WK.lists.map(l=>{const n=wkWords(l).length,s=wkSecure(l),r=l.res||{},done=r.test,open=wkTestOpen(l);
   const tday=String(l.test_on).slice(0,10),past=dubaiDay()>tday;
   const testLine=l.test_mode==='paper'?`✏️ Test in class on ${wkFmt(l.test_on)}${r.paper?` · you scored <b>${r.paper.score} / ${r.paper.total}</b>`:''}`:done?`🏁 Test done: <b>${done.score} / ${done.total}</b>`:open?'🎉 Your test is open now!':`📅 Test on ${wkFmt(l.test_on)}`;
-  return `<div class="wkcard ${past&&done?'old':''}"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><b class="f" style="font-size:24px">${esc(l.title)}</b><div class="muted">${n} words · ${s} secure 🔵</div></div><div class="wkpct">${n?Math.round(s/n*100):0}%</div></div>
+  return `<div class="wkcard ${past&&done?'old':''}"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><b class="f" style="font-size:24px">${esc(l.title)}</b>${l.home?' <span class="wkhome">🏡 Home words</span>':''}<div class="muted">${n} words · ${s} secure 🔵</div></div><div class="wkpct">${n?Math.round(s/n*100):0}%</div></div>
    <div class="prog" style="margin:10px 0"><i style="width:${n?Math.round(s/n*100):0}%"></i></div>
    <div class="muted" style="font-weight:800">${testLine}</div>
    <div class="row" style="margin-top:12px;justify-content:flex-start">${wkNeedsPre(l)?`<button class="y" data-wk="pre" data-l="${l.id}">📋 Start: quick check</button>`:`<button class="y" data-wk="open" data-l="${l.id}">🐝 Practise</button>`}${open&&!done&&!wkNeedsPre(l)?`<button class="w" data-wk="test" data-l="${l.id}">🏁 Take my test</button>`:''}</div></div>`}).join('')}</div>

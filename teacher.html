@@ -1112,7 +1112,7 @@ function csv(){const list=visible();const rows=[['First name','Surname','Full na
 /* ================================================================
    📝 WEEKLY SPELLING — teachers set spelling lists for a class, a group or chosen children.
    ================================================================ */
-var WKL=null,WKPG=[],WKRS=[],WKGRP=[],WKF=null,WKV={grade:'all',past:false},WKERR=false;
+var WKH=[],WKL=null,WKPG=[],WKRS=[],WKGRP=[],WKF=null,WKV={grade:'all',past:false},WKERR=false;
 const WK_BANK={
  y1:['Year 1 common exception words',`the a do to today of said says are were was is his has I you your they be he me she we no go so by my here there where love come some one once ask friend school put push pull full house our`],
  y2:['Year 2 common exception words',`door floor poor because find kind mind behind child children wild climb most only both old cold gold hold told every everybody even great break steak pretty beautiful after fast last past father class grass pass plant path bath hour move prove improve sure sugar eye could should would who whole any many clothes busy people water again half money Mr Mrs parents Christmas`],
@@ -1131,7 +1131,7 @@ function wkWho(l){if((l.student_ids||[]).length)return (l.group_name?'👥 '+esc
  return (l.grade===null||l.grade===undefined?'Every grade':GL(l.grade))+(l.class_name?' · class '+esc(l.class_name):' · every class')}
 async function wkTLoad(){const [a,b,c,d]=await Promise.all([sb.from('wk_lists').select('*').order('test_on',{ascending:false}).limit(300),sb.from('wk_groups').select('*').order('name'),
   ALL(()=>sb.from('wk_progress').select('student_id,list_id,word,run,ok,bad,secure_on').order('student_id').order('list_id').order('word'),60000),ALL(()=>sb.from('wk_results').select('*').order('id'),30000)]);
- if(a.error||b.error){WKERR=true;WKL=[];return}WKERR=false;WKL=a.data||[];WKGRP=b.data||[];WKPG=c.data||[];WKRS=d.data||[]}
+ if(a.error||b.error){WKERR=true;WKL=[];return}WKERR=false;WKH=(a.data||[]).filter(l=>l.parent_id);WKL=(a.data||[]).filter(l=>!l.parent_id);WKGRP=b.data||[];WKPG=c.data||[];WKRS=d.data||[]}
 async function renderWk(){if(WKL===null||Date.now()-(renderWk.t||0)>60000){renderWk.t=Date.now();$('#app').innerHTML=tabs()+'<p class="muted">Loading Weekly Spelling…</p>';await wkTLoad()}
  if(WKERR){$('#app').innerHTML=tabs()+`<div class="card" style="text-align:center;padding:30px"><div style="font-size:44px">🛠️</div><h2>One quick step first</h2><p class="muted">Run <b>setup-sb-wk.sql</b> in Supabase to switch on Weekly Spelling.</p></div>`;bindTabs();return}
  const gs=xGrades(),td=xToday();
@@ -1143,8 +1143,14 @@ async function renderWk(){if(WKL===null||Date.now()-(renderWk.t||0)>60000){rende
   <p class="muted small" style="margin:8px 0 0">Set this week’s spelling words for a whole grade, one class, a group or chosen children. Children find them under <b>📝 My Spelling Words</b> and practise them with the same activities and games. A word is <b>secure 🔵</b> after 3 correct spellings in a row. On test day, children take the test on the website, or you give it on paper and type the scores here.</p></div>
   ${WKF?wkTForm():''}
   ${cur.length?cur.map(wkTCard).join(''):(WKF?'':`<div class="card muted" style="text-align:center;padding:26px">No spelling lists yet. Click <b>➕ New spelling list</b> to set this week’s words.</div>`)}
+  ${wkHomeCard()}
   ${old.length?`<div class="card" style="margin-top:6px"><button class="w sm" id="wk-past">${WKV.past?'Hide':'Show'} past lists (${old.length})</button></div>${WKV.past?old.map(wkTCard).join(''):''}`:''}`;
  bindTabs();wkTBind()}
+function wkHomeCard(){const td=xToday();const L=WKH.filter(l=>l.test_on>=xAdd(td,-14)).map(l=>({l,k:KIDS.find(k=>(l.student_ids||[]).includes(k.id))})).filter(x=>x.k&&(WKV.grade==='all'||+x.k.grade===+WKV.grade))
+  .sort((a,b)=>(a.k.class_name||'').localeCompare(b.k.class_name||'')||a.k.first_name.localeCompare(b.k.first_name));if(!L.length)return '';
+ return `<div class="card" style="margin-bottom:14px;border:2px dashed #F9A8D4"><h3 style="margin:0">🏡 Home words set by parents <span class="small muted">(read-only)</span></h3><p class="small muted" style="margin:4px 0 10px">Parents who link to their child’s bee code can set extra words at home. Children see them as “Home words”. You can see them here, but only the parent can change them.</p>
+  <div style="overflow:auto"><table><thead><tr><th>Child</th><th>Class</th><th>List</th><th>Words</th><th>Secure 🔵</th><th>Test</th></tr></thead><tbody>${L.map(({l,k})=>{const ws=(l.words||[]).map(x=>x.w);const sec=WKPG.filter(p=>p.list_id===l.id&&p.student_id===k.id&&p.secure_on&&ws.includes(p.word)).length;const t=WKRS.find(r=>r.list_id===l.id&&r.student_id===k.id&&r.kind==='test');
+   return `<tr><td><b>${esc(k.first_name)}</b> ${esc(k.last_name||'')}</td><td>${esc(k.class_name||'')}</td><td>${esc(l.title)}<div class="small muted">test ${xFd(l.test_on)}</div></td><td class="small">${ws.map(esc).join(', ')}</td><td>${sec}/${ws.length}</td><td>${t?`<b>${t.score}/${t.total}</b>`:'<span class="muted">—</span>'}</td></tr>`}).join('')}</tbody></table></div></div>`}
 function wkTForm(){const f=WKF;const cls=xClasses(f.grade);const pool=KIDS.filter(k=>k.active!==false&&(f.pickG==='all'||+k.grade===+f.pickG)&&(f.pickC==='all'||k.class_name===f.pickC)).sort((a,b)=>(a.class_name||'').localeCompare(b.class_name||'')||a.first_name.localeCompare(b.first_name));
  const bank=wkBankWords(f.bank),have=new Set(wkParse(f.words).map(x=>x.w.toLowerCase())),n=wkParse(f.words).length;
  const others=f.who==='class'?xClasses(f.grade).filter(c=>c!==f.cls):[];

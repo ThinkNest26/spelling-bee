@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parents · Spelling Bee</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--aa:#1B3A6B;--honey:#F5B700;--honey2:#FFD54A;--honeyL:#FFF3C4;--ink:#1F2A44;--ink2:#46506B;--bg:#FFFBEF;--line:#F1E7C8;--ok:#1E9E5A;--okL:#E3F6EA;--bad:#D64545;--badL:#FDE8E8;--pink:#FCE7F3}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;font-size:17px}
+h1,h2,h3,.f{font-family:Fredoka,Nunito,sans-serif;font-weight:600;margin:0}
+header{background:var(--aa);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:12px}
+header .t{font-family:Fredoka;font-size:22px}header .s{font-size:13px;opacity:.85}header .sp{flex:1}
+main{max-width:980px;margin:0 auto;padding:20px}
+.card{background:#fff;border:3px solid var(--line);border-radius:24px;padding:20px;margin-bottom:16px}
+.muted{color:var(--ink2)}.small{font-size:14px}
+button,.btn{font-family:Fredoka;font-weight:600;font-size:17px;border:0;border-radius:999px;padding:10px 18px;cursor:pointer;background:var(--honey);color:var(--ink);text-decoration:none;display:inline-block}
+button.w,.btn.w{background:#fff;border:2px solid var(--line)}button.sm{font-size:14px;padding:6px 12px}button.r{background:#fff;color:var(--bad);border:2px solid #F5C2C2}
+button:disabled{opacity:.5;cursor:default}
+header button{background:rgba(255,255,255,.15);color:#fff;border:2px solid rgba(255,255,255,.35)}
+input,select,textarea{font:inherit;width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:#FFFDF6}
+label{display:block;font-weight:800;font-size:14px;margin:12px 0 4px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.login{max-width:440px;margin:30px auto}
+.msg{display:none;margin-top:12px;padding:10px 14px;border-radius:14px;font-weight:700}.msg.show{display:block}.msg.bad{background:var(--badL);color:#991B1B}.msg.ok{background:var(--okL);color:#14532D}
+.kid{border-color:#BFDBFE}
+.kidtop{display:flex;align-items:center;gap:14px}.av{width:56px;height:56px;border-radius:50%;background:var(--honeyL);display:flex;align-items:center;justify-content:center;font-size:30px;flex:none}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-weight:800;font-size:13px;background:#E0F2FE;color:#075985}.pill.home{background:var(--pink);color:#9D174D}
+.code{font-family:Fredoka;font-size:26px;letter-spacing:.08em;background:var(--honeyL);border:2px dashed var(--honey);border-radius:14px;padding:4px 14px;display:inline-block}
+.list{border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin-top:10px}.list.mine{border-color:#F9A8D4;background:#FFF7FB}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chip{font-family:Fredoka;font-size:16px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:2px 10px}
+.chip.sec{background:#DBEAFE;border-color:#93C5FD}
+.bar{height:10px;background:#F3EBD2;border-radius:99px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:#2563EB}
+.bank{display:flex;flex-wrap:wrap;gap:6px;max-height:220px;overflow:auto;padding:8px;border:2px solid var(--line);border-radius:14px;background:#FFFDF6}
+.bw{background:#fff;border:1.5px solid var(--line);padding:4px 10px;border-radius:999px;font-size:14px;font-family:Nunito;font-weight:700}.bw.on{background:var(--honey);border-color:var(--honey)}
+.trial{background:linear-gradient(135deg,#FFF3C4,#FCE7F3);border-color:#F9A8D4}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1F2A44;color:#fff;padding:12px 18px;border-radius:14px;font-weight:800;display:none;z-index:9}
+.choice{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;background:#fff;border:3px solid var(--line);border-radius:20px;padding:16px;font-family:Nunito;font-weight:700;color:var(--ink)}
+.choice .e{font-size:38px}.choice b{font-family:Fredoka;font-size:20px;display:block;margin-bottom:4px}.choice span{font-weight:600;font-size:15px;color:var(--ink2)}
+footer{text-align:center;color:var(--ink2);font-size:13px;padding:10px 0 30px}
+</style>
+</head>
+<body>
+<header><div style="font-size:32px">🐝</div><div><div class="t">Spelling Bee</div><div class="s">Parents’ page</div></div><div class="sp"></div><div id="who"></div></header>
+<main id="app"><div class="card muted">Loading…</div></main>
+<footer>Powered by ThinkNest · © 2026 ThinkNest LLC</footer>
+<div class="toast" id="toast"></div>
+<script>
+(function(){"use strict";
+const SUPABASE_URL='https://xpbkdnkfufkahaszfycd.supabase.co',SUPABASE_KEY='sb_publishable_QIAV_9tLUBbDCu7FHqaTEw_zYQ0teEG';
+const $=s=>document.querySelector(s);const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let sb=null;try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){}
+let ME=null,FORM=null,ADD=null,RECOVERY=false;
+const GL=g=>+g===0?'KG2':'Grade '+g;
+let tT;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tT);tT=setTimeout(()=>t.style.display='none',3000)}
+function today(){return new Date(Date.now()+4*3600e3).toISOString().slice(0,10)}
+function addDays(d,n){return new Date(Date.parse(d+'T12:00:00Z')+n*864e5).toISOString().slice(0,10)}
+function fd(d){return new Date(String(d).slice(0,10)+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}
+const BANK={
+ y1:['Year 1 (KG2) common exception words',`the a do to today of said says are were was is his has I you your they be he me she we no go so by my here there where love come some one once ask friend school put push pull full house our`],
+ y2:['Year 2 (Grade 1) common exception words',`door floor poor because find kind mind behind child children wild climb most only both old cold gold hold told every everybody even great break steak pretty beautiful after fast last past father class grass pass plant path bath hour move prove improve sure sugar eye could should would who whole any many clothes busy people water again half money Mr Mrs parents Christmas`],
+ y34:['Years 3–4 (Grades 2–3) words',`accident accidentally actual actually address answer appear arrive believe bicycle breath breathe build busy business calendar caught centre century certain circle complete consider continue decide describe different difficult disappear early earth eight eighth enough exercise experience experiment extreme famous favourite February forward forwards fruit grammar group guard guide heard heart height history imagine increase important interest island knowledge learn length library material medicine mention minute natural naughty notice occasion occasionally often opposite ordinary particular peculiar perhaps popular position possess possession possible potatoes pressure probably promise purpose quarter question recent regular reign remember sentence separate special straight strange strength suppose surprise therefore though although thought through various weight woman women`],
+ y56:['Years 5–6 (Grades 4–5) words',`accommodate accompany according achieve aggressive amateur ancient apparent appreciate attached available average awkward bargain bruise category cemetery committee communicate community competition conscience conscious controversy convenience correspond criticise curiosity definite desperate determined develop dictionary disastrous embarrass environment equip equipped equipment especially exaggerate excellent existence explanation familiar foreign forty frequently government guarantee harass hindrance identity immediate immediately individual interfere interrupt language leisure lightning marvellous mischievous muscle necessary neighbour nuisance occupy occur opportunity parliament persuade physical prejudice privilege profession programme pronunciation queue recognise recommend relevant restaurant rhyme rhythm sacrifice secretary shoulder signature sincere sincerely soldier stomach sufficient suggest symbol system temperature thorough twelfth variety vegetable vehicle yacht`]};
+const bankFor=g=>+g<=0?'y1':+g===1?'y2':+g<=3?'y34':'y56';
+function parse(t){const out=[],seen=new Set();String(t||'').split(/\n+/).forEach(line=>{let [w,...s]=line.split('|');w=(w||'').trim().replace(/\s+/g,' ');s=s.join('|').trim();if(!w||w.length>40)return;const k=w.toLowerCase();if(seen.has(k))return;seen.add(k);out.push(s?{w,s:s.slice(0,200)}:{w})});return out}
+const unparse=ws=>(ws||[]).map(x=>x.s?x.w+' | '+x.s:x.w).join('\n');
+
+/* ---------- signing in ---------- */
+function loginView(mode,note){const m=mode||'in';
+ $('#who').innerHTML='';
+ $('#app').innerHTML=`<div class="card login"><h1 style="font-size:28px">${m==='up'?'Create your parent account':m==='forgot'?'Reset your password':'Parent sign in'}</h1>
+  <p class="muted">${m==='up'?'Set home spelling words for your child and see how they are doing.':m==='forgot'?'We’ll email you a link to choose a new password.':'Use your email and password.'}</p>
+  ${m==='up'?'<label>Your name</label><input id="lname" autocomplete="name" maxlength="60">':''}
+  <label>Email</label><input id="lemail" type="email" autocomplete="email">
+  ${m==='forgot'?'':`<label>Password</label><input id="lpass" type="password" autocomplete="${m==='up'?'new-password':'current-password'}" placeholder="${m==='up'?'8 characters or more':''}">`}
+  <button id="lgo" style="width:100%;margin-top:14px">${m==='up'?'Create my account':m==='forgot'?'Send me the link':'Sign in'}</button>
+  <div class="msg ${note&&note.ok?'ok show':note?'bad show':''}" id="lmsg">${note?note.t:''}</div>
+  <p class="small" style="text-align:center;margin-top:14px">${m==='in'?'<a href="#" data-m="up">New here? Create an account</a> · <a href="#" data-m="forgot">Forgot password?</a>':'<a href="#" data-m="in">I already have an account</a>'}</p>
+  <p class="small muted" style="text-align:center">Are you a teacher? <a href="teacher.html">Go to the teachers’ page →</a></p></div>`;
+ document.querySelectorAll('[data-m]').forEach(a=>a.onclick=e=>{e.preventDefault();loginView(a.dataset.m)});
+ const show=(t,ok)=>{const x=$('#lmsg');x.textContent=t;x.className='msg show '+(ok?'ok':'bad')};
+ $('#lgo').onclick=async()=>{const email=$('#lemail').value.trim().toLowerCase(),pass=$('#lpass')?$('#lpass').value:'';
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){show('Please type your full email address.');return}
+  const b=$('#lgo');b.disabled=true;
+  try{
+   if(m==='forgot'){const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw error;show('Done! Check your email for the link.',true);return}
+   if(pass.length<8){show('Your password needs 8 characters or more.');return}
+   if(m==='up'){const name=$('#lname').value.trim();if(!name){show('Please type your name.');return}
+    const {data,error}=await sb.auth.signUp({email,password:pass,options:{data:{name,parent:true},emailRedirectTo:location.origin+location.pathname}});if(error)throw error;
+    if(data&&data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length){show('This email already has an account. Sign in, or use “Forgot password?”.');return}
+    if(data&&data.session){start();return}
+    show('Almost done! We sent you an email. Click the link in it, then sign in here.',true);return}
+   const {error}=await sb.auth.signInWithPassword({email,password:pass});if(error)throw error;start()}
+  catch(err){show(/invalid login/i.test(err.message||'')?'That email and password don’t match. Try again, or use “Forgot password?”.':/confirm/i.test(err.message||'')?'Please click the link in the email we sent you first.':'Something went wrong. Please try again.')}
+  finally{b.disabled=false}};
+ document.querySelectorAll('.login input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')$('#lgo').click()})}
+function newPassView(){$('#app').innerHTML=`<div class="card login"><h1 style="font-size:26px">Choose a new password</h1><label>New password</label><input id="np" type="password" placeholder="8 characters or more"><button id="npb" style="width:100%;margin-top:14px">Save password</button><div class="msg" id="npm"></div></div>`;
+ $('#npb').onclick=async()=>{const v=$('#np').value;const m=$('#npm');if(v.length<8){m.textContent='8 characters or more, please.';m.className='msg show bad';return}const {error}=await sb.auth.updateUser({password:v});if(error){m.textContent='Couldn’t save. Please try the email link again.';m.className='msg show bad';return}history.replaceState(null,'',location.pathname);start()}}
+
+/* ---------- main page ---------- */
+async function load(){const {data,error}=await sb.rpc('parent_me');if(error||!data||data.error){$('#app').innerHTML='<div class="card">Couldn’t load your page. Please refresh.</div>';return false}ME=data;return true}
+async function start(){if(!sb){$('#app').innerHTML='<div class="card">Can’t connect. Please check the internet.</div>';return}
+ if(RECOVERY||/type=recovery/.test(location.hash)){RECOVERY=false;newPassView();return}
+ const {data:{session}}=await sb.auth.getSession();if(!session){loginView('in');return}
+ $('#who').innerHTML=`<button class="sm" id="so">Sign out</button>`;$('#so').onclick=async()=>{await sb.auth.signOut();ME=null;loginView('in')};
+ if(await load())render()}
+function trialCard(){const h=ME.home;if(!h)return '';const left=Math.round((Date.parse(h.until+'T12:00:00Z')-Date.parse(today()+'T12:00:00Z'))/864e5);
+ const trial=h.plan==='trial';
+ if(h.active&&!trial)return `<div class="card small muted">🏡 Home account: active until <b>${fd(h.until)}</b>.</div>`;
+ return `<div class="card trial"><h2 style="font-size:22px">🏡 ${h.active?`Your free trial: ${left<=0?'last day today':left+' day'+(left===1?'':'s')+' left'}`:'Your free trial has ended'}</h2>
+  <p>${h.active?`Your home account is free until <b>${fd(h.until)}</b>.`:'Your child can’t practise at home until you choose a plan.'} To keep going after that, choose a plan and we’ll email you an invoice.</p>
+  ${h.asked?'<p class="f" style="color:var(--ok)">✅ Thank you! We’ll email your invoice soon.</p>':`<div class="row"><button data-plan="individual">Individual plan (1 child)</button><button class="w" data-plan="family">Family plan (up to 4 children)</button></div>`}</div>`}
+function listCard(k,l){const ws=(l.words||[]).map(x=>x.w),n=ws.length,t=l.test,a=(t&&t.answers)||{};const pct=n?Math.round(l.secure/n*100):0;
+ const wrong=ws.filter(w=>a[w]!==undefined&&String(a[w]).trim().toLowerCase()!==w.toLowerCase());
+ return `<div class="list ${l.mine?'mine':''}"><div class="row"><div><b class="f" style="font-size:19px">${esc(l.title)}</b> <span class="pill ${l.by==='home'?'home':''}">${l.by==='home'?'🏡 Home words':'🏫 From school'}</span>
+  <div class="small muted">Test ${String(l.test_on).slice(0,10)<today()?'was':'on'} ${fd(l.test_on)}${l.test_mode==='paper'?' (on paper, in class)':''}</div></div><div class="sp"></div>
+  ${l.mine?`<button class="w sm" data-edit="${l.id}" data-kid="${k.id}">✏️ Edit</button><button class="r sm" data-del="${l.id}">Delete</button>`:''}</div>
+  <div class="bar"><i style="width:${pct}%"></i></div><div class="small"><b>${l.secure}/${n}</b> words secure 🔵${t?` · test score <b>${t.score}/${t.total}</b>`:''}${!l.tried&&!t?' · not started yet':''}</div>
+  <div class="chips">${ws.map(w=>`<span class="chip">${esc(w)}</span>`).join('')}</div>
+  ${wrong.length?`<p class="small" style="margin:8px 0 0">✏️ In the test: ${wrong.map(w=>`<s>${esc(a[w]||'—')}</s> → <b>${esc(w)}</b>`).join(', ')}</p>`:''}</div>`}
+function formHTML(k){const f=FORM,ws=parse(f.words),have=new Set(ws.map(x=>x.w.toLowerCase())),bank=BANK[f.bank][1].split(/\s+/);
+ return `<div class="card" style="border-color:var(--honey);margin-top:12px" id="wkform"><h3 style="font-size:20px">${f.id?'Edit home words':'Set home words for '+esc(k.first_name)}</h3>
+  <div class="grid2"><div><label>Title</label><input id="ft" maxlength="80" value="${esc(f.title)}"></div><div class="row" style="align-items:flex-end"><div style="flex:1"><label>Starts</label><input type="date" id="fs" value="${f.starts}"></div><div style="flex:1"><label>Test day</label><input type="date" id="fd" value="${f.test_on}"></div></div></div>
+  <div class="grid2" style="margin-top:4px"><div><label>Words <span class="muted" id="fn">(${ws.length} · up to 40)</span></label><textarea id="fw" rows="9" placeholder="One word per line.&#10;Add a sentence after a | if you like:&#10;because | I stayed inside because it rained.">${esc(f.words)}</textarea><div class="small muted">Sentences are optional. They are read aloud and used in Fill the gap.</div></div>
+   <div><label>📚 Or pick from a word list</label><select id="fb">${Object.entries(BANK).map(([key,v])=>`<option value="${key}" ${key===f.bank?'selected':''}>${esc(v[0])}</option>`).join('')}</select>
+    <div class="bank" style="margin-top:6px">${bank.map(w=>`<button class="bw ${have.has(w.toLowerCase())?'on':''}" data-bw="${esc(w)}">${esc(w)}</button>`).join('')}</div><div class="small muted">Click a word to add it, or click again to take it out.</div></div></div>
+  <p class="small muted">On test day, ${esc(k.first_name)} can take the test once on the website, and you’ll see the score here.</p>
+  <div class="row"><div class="sp"></div><button class="w" id="fcancel">Cancel</button><button id="fsave">${f.id?'Save changes':'Save home words'}</button></div></div>`}
+function render(){const kids=ME.kids||[];
+ const hello=`<div class="card"><h1 style="font-size:28px">Hello${ME.name?' '+esc(ME.name):''}! 👋</h1><p class="muted" style="margin-bottom:0">Set home spelling words for your child, and see how they are doing with their school words.</p></div>`;
+ const kidCards=kids.map(k=>{const L=k.lists||[];const sch=L.filter(l=>l.by==='teacher'),mine=L.filter(l=>l.by==='home');
+  return `<div class="card kid"><div class="kidtop"><div class="av">🐝</div><div style="flex:1"><h2 style="font-size:24px">${esc(k.first_name)}</h2><div class="muted small">${k.home?'🏡 Home account':esc(k.school||'')+(k.class?' · '+esc(k.class):'')} · ${GL(k.grade)} · ⭐ ${k.stars} stars</div></div>
+   ${k.home?'':`<button class="w sm" data-unlink="${k.id}" data-name="${esc(k.first_name)}">Unlink</button>`}</div>
+   ${k.home?`<div style="margin-top:12px"><div class="small muted">${esc(k.first_name)}’s bee code: they type it on the Spelling Bee website to practise.</div><div class="row" style="margin-top:6px"><span class="code">${esc(k.code)}</span><a class="btn w" href="./" target="_blank">Open the Spelling Bee ↗</a></div></div>`:''}
+   ${sch.length?`<h3 style="font-size:18px;margin-top:16px">🏫 Words from school</h3>${sch.map(l=>listCard(k,l)).join('')}`:''}
+   <div class="row" style="margin-top:16px"><h3 style="font-size:18px">🏡 Home words</h3><div class="sp"></div>${FORM&&FORM.kid===k.id?'':`<button class="sm" data-new="${k.id}">➕ Set home words</button>`}</div>
+   ${FORM&&FORM.kid===k.id?formHTML(k):''}
+   ${mine.length?mine.map(l=>listCard(k,l)).join(''):(FORM&&FORM.kid===k.id?'':`<p class="small muted">No home words yet. Set some extra words for ${esc(k.first_name)} to practise with the same games.</p>`)}</div>`}).join('');
+ const addCard=`<div class="card"><h2 style="font-size:22px">${kids.length?'Add another child':'Add your child'}</h2>
+  ${ADD==='link'?`<p class="muted">Type the bee code your child uses on the Spelling Bee website. You can find it on their class login card, or ask their teacher.</p><div class="row"><input id="lcode" placeholder="e.g. ABC-123" style="max-width:220px;text-transform:uppercase"><button id="ldo">Link my child</button><button class="w" data-add="">Cancel</button></div>`
+   :ADD==='home'?`<p class="muted">Your child gets their own bee code to practise at home with home spelling words. It’s free for 7 days.</p><div class="row"><input id="hname" placeholder="First name" maxlength="40" style="max-width:220px"><select id="hgrade" style="max-width:160px">${[0,1,2,3,4,5].map(g=>`<option value="${g}">${GL(g)}</option>`).join('')}</select><button id="hdo">Make a home account</button><button class="w" data-add="">Cancel</button></div>`
+   :`<div class="grid2"><button class="choice" data-add="link"><div class="e">🏫</div><div><b>My child’s school uses the Spelling Bee</b><span>Link to your child’s school account with their bee code.</span></div></button>
+     <button class="choice" data-add="home"><div class="e">🏡</div><div><b>My child’s school doesn’t use it</b><span>Make a home account for your child. Free for 7 days.</span></div></button></div>`}</div>`;
+ $('#app').innerHTML=hello+trialCard()+kidCards+addCard;bind()}
+function bind(){
+ document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{ADD=b.dataset.add||null;render()});
+ const ld=$('#ldo');if(ld)ld.onclick=async()=>{const c=$('#lcode').value.trim();if(c.replace(/[^a-z0-9]/gi,'').length<4){toast('Please type the whole bee code');return}ld.disabled=true;
+  const {data,error}=await sb.rpc('parent_link',{p_code:c});ld.disabled=false;
+  if(error||!data||data.error){toast(data&&data.error==='code'?'That code didn’t work. Check it and try again.':data&&data.error==='many'?'You can link up to 8 children.':error&&/Too many/.test(error.message||'')?'Too many tries. Please wait 10 minutes.':'Couldn’t link. Please try again.');return}
+  ADD=null;await load();render();toast(`${data.name} is linked ✓`)};
+ const hd=$('#hdo');if(hd)hd.onclick=async()=>{const n=$('#hname').value.trim(),g=+$('#hgrade').value;if(!n){toast('Please type your child’s first name');return}hd.disabled=true;
+  const {data,error}=await sb.rpc('parent_add_child',{p_first:n,p_grade:g});hd.disabled=false;
+  if(error||!data||data.error){toast(data&&data.error==='four'?'A home account can have up to 4 children.':'Couldn’t make the account. Please try again.');return}
+  ADD=null;await load();render();toast(`Done! ${n}’s bee code is ${data.code}`)};
+ document.querySelectorAll('[data-unlink]').forEach(b=>b.onclick=async()=>{if(!confirm(`Unlink ${b.dataset.name}? Home words you set for ${b.dataset.name} will be deleted. Their school account doesn’t change.`))return;
+  const {data,error}=await sb.rpc('parent_unlink',{p_student:b.dataset.unlink});if(error||!data||data.error){toast('Couldn’t unlink');return}await load();render();toast('Unlinked')});
+ document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=async()=>{b.disabled=true;const {data,error}=await sb.rpc('parent_request_plan',{p_kind:b.dataset.plan});if(error||!data||data.error){b.disabled=false;toast('Couldn’t send. Please try again.');return}await load();render();toast('Thank you! We’ll email your invoice.')});
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('Delete these home words? Your child’s practice on them will be deleted too.'))return;const {error}=await sb.rpc('parent_list_delete',{p_id:+b.dataset.del});if(error){toast('Couldn’t delete');return}await load();render();toast('Deleted')});
+ document.querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>{const k=ME.kids.find(x=>x.id===b.dataset.new);const s=today();
+  FORM={id:null,kid:k.id,title:'Home words: week of '+new Date(s+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long'}),starts:s,test_on:addDays(s,4),words:'',bank:bankFor(k.grade)};render();$('#wkform').scrollIntoView({behavior:'smooth',block:'center'})});
+ document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const k=ME.kids.find(x=>x.id===b.dataset.kid),l=k.lists.find(x=>x.id===+b.dataset.edit);
+  FORM={id:l.id,kid:k.id,title:l.title,starts:String(l.starts).slice(0,10),test_on:String(l.test_on).slice(0,10),words:unparse(l.words),bank:bankFor(k.grade)};render();$('#wkform').scrollIntoView({behavior:'smooth',block:'center'})});
+ if(!FORM)return;const f=FORM;const keep=()=>{f.title=$('#ft').value;f.starts=$('#fs').value;f.test_on=$('#fd').value;f.words=$('#fw').value};
+ const cnt=()=>{$('#fn').textContent=`(${parse($('#fw').value).length} · up to 40)`};$('#fw').oninput=cnt;
+ $('#fb').onchange=e=>{keep();f.bank=e.target.value;render()};
+ document.querySelectorAll('[data-bw]').forEach(b=>b.onclick=()=>{const w=b.dataset.bw,ws=parse($('#fw').value);const i=ws.findIndex(x=>x.w.toLowerCase()===w.toLowerCase());
+  if(i>=0)ws.splice(i,1);else{if(ws.length>=40){toast('Up to 40 words');return}ws.push({w})}$('#fw').value=unparse(ws);b.classList.toggle('on',i<0);cnt()});
+ $('#fcancel').onclick=()=>{FORM=null;render()};
+ $('#fsave').onclick=async()=>{keep();const ws=parse(f.words);if(!ws.length){toast('Add at least 1 word');return}if(ws.length>40){toast('Up to 40 words');return}
+  if(!f.starts||!f.test_on||f.test_on<f.starts){toast('The test day must be on or after the start day');return}
+  const b=$('#fsave');b.disabled=true;const {data,error}=await sb.rpc('parent_list_save',{p_id:f.id,p_student:f.kid,p_title:f.title,p_words:ws,p_starts:f.starts,p_test_on:f.test_on});b.disabled=false;
+  if(error||!data||data.error){toast(data&&data.error==='limit'?'That’s a lot of lists today. Please try again tomorrow.':'Couldn’t save. Please try again.');return}
+  const was=!!f.id;FORM=null;await load();render();toast(was?'Saved ✓':'Home words saved ✓ Your child will see them under “My Spelling Words”.')}}
+try{sb&&sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){RECOVERY=true;start()}})}catch(e){}
+start();
+})();
+</script>
+</body>
+</html>
