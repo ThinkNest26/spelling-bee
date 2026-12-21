@@ -112,6 +112,8 @@ const SITE='school-spellingbee.com';
 const $=s=>document.querySelector(s);
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 let tT;function toast(m,ms){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tT);tT=setTimeout(()=>t.style.display='none',ms||2600)}
+function isF(k){return (((NOTES[k&&k.id]||{}).ar)||{}).g==='f'}
+function gx(k,m,f){return isF(k)?f:m}
 function GL(g){return window.AR_GNAME?window.AR_GNAME(g):(+g===0?'الروضة الثانية':'الصف '+g)}
 function av(a,px){try{return window.SBAvatar.svg(a||{},px)}catch(e){return ''}}
 function fmtCode(c){return c&&c.length===6?c.slice(0,3)+'-'+c.slice(3):c}
@@ -185,6 +187,7 @@ async function start(){
  render()}
 
 function listsFor(k){return WKL.filter(l=>(l.student_ids||[]).length?l.student_ids.includes(k.id):((l.grade===null||l.grade===undefined||+k.grade===+l.grade)&&(!l.class_name||String(k.class_name||'').toLowerCase()===String(l.class_name).toLowerCase())))}
+function hasData(k){return WKP.some(p=>p.student_id===k.id&&(p.ok||p.bad))||WKR.some(r=>r.student_id===k.id)||WKX.some(x=>x.student_id===k.id)}
 function visible(){return KIDS.filter(k=>(ST.grade==='all'||k.grade==ST.grade)&&(ST.cls==='all'||k.class_name===ST.cls))}
 /* everything the report needs for one child */
 function deep(k){const L=listsFor(k).slice(0,4);const lists=L.map(l=>{const ws=(l.words||[]).map(x=>x.w),P=WKP.filter(p=>p.list_id===l.id&&p.student_id===k.id),R=WKR.filter(r=>r.list_id===l.id&&r.student_id===k.id);
@@ -211,14 +214,14 @@ function autoFb(k,d){const nm=k.first_name||'',out={};
  const lt=d.lists.find(x=>x.test);if(lt)W.push(`درجة اختبار «${esc(lt.l.title)}»: <b>${lt.test.score} من ${lt.test.total}</b>${lt.pre&&lt.test.score>lt.pre.score?` بعد أن كانت ${lt.pre.score} من ${lt.pre.total} في الاختبار القبلي 📈`:''}.`);
  if(d.sents.length)W.push(`كُتبت <b>${d.sents.length}</b> ${d.sents.length===1?'جملة':'جمل'} باستخدام كلمات القائمة.`);
  if(d.homes.length)W.push(`أُنجز تحدّي «اختبرني في البيت» ${d.homes.length===1?'مرة واحدة':d.homes.length+' مرات'}.`);
- out.well=W.length?W.join(' '):`بدأت الرحلة مع الإملاء العربي، وكل كلمة يتدرّب عليها ${esc(nm)} تقرّبه من الإتقان.`;
- out.ebi=d.top?`يُنصح بالتركيز على قاعدة <b>«${esc(d.top.r.name)}»</b>، فقد ظهرت الأخطاء في كلمات مثل: ${d.top.ws.slice(0,3).map(esc).join(SEP)}.`:d.tri.length?`يُنصح بمزيد من التدريب على: ${d.tri.slice(0,4).map(esc).join(SEP)}.`:'يُنصح بمواصلة التدريب ١٠ دقائق كل يوم للمحافظة على هذا المستوى.';
+ out.well=W.length?W.join(' '):`بدأت الرحلة مع الإملاء العربي، وكل كلمة ${gx(k,'يتدرّب','تتدرّب')} عليها ${esc(nm)} ${gx(k,'تقرّبه','تقرّبها')} من الإتقان.`;
+ out.ebi=d.top?`يُنصح بالتركيز على قاعدة <b>«${esc(d.top.r.name)}»</b>، فقد ظهرت الأخطاء في كلمات مثل: ${d.top.ws.slice(0,3).map(esc).join(SEP)}.`:d.tri.length?`يُنصح بمزيد من التدريب على: ${d.tri.slice(0,4).map(esc).join(SEP)}.`:'يُنصح بمواصلة التدريب 10 دقائق كل يوم للمحافظة على هذا المستوى.';
  const S=[];const pr=[...new Set([...d.tricky.map(t=>t.w),...d.tri,...d.alm])].slice(0,4);
- if(pr.length)S.push(`تدرّب على الكلمات: ${pr.map(esc).join(SEP)} بنشاط «انظر، غطِّ، اكتب، تحقّق».`);
+ if(pr.length)S.push(`التدرّب على الكلمات: ${pr.map(esc).join(SEP)} بنشاط «انظر، غطِّ، اكتب، تحقّق».`);
  if(d.top)S.push(`تعلّم قاعدة «${esc(d.top.r.name)}»: ${esc(d.top.r.tip)}`);
- S.push('أدِّ تحدّي «اختبرني في البيت» مرة كل أسبوع.');
+ S.push('أداء تحدّي «اختبرني في البيت» مرة كل أسبوع.');
  out.spell=S;
- out.sent=[d.sents.length?'اكتب جملة جديدة لكل كلمة جديدة، وابدأ بكلمة القائمة ثم أكمل الفكرة.':'جرّب نشاط «استخدمها في جملة»: اختر كلمة واكتب بها جملتك الخاصة.','تأكّد من كتابة الكلمة صحيحة، وأنهِ الجملة بعلامة ترقيم ( . ؟ ! ).'];
+ out.sent=[d.sents.length?'كتابة جملة جديدة لكل كلمة جديدة، بالبدء بكلمة القائمة ثم إكمال الفكرة.':'تجربة نشاط «استخدمها في جملة»: اختيار كلمة وكتابة جملة خاصة بها.','التأكّد من كتابة الكلمة صحيحة، وإنهاء الجملة بعلامة ترقيم ( . ؟ ! ).'];
  out.home=`اطلبوا من ${esc(nm)} تهجئة الكلمات بصوت عالٍ ثم كتابتها، وراجعوا معًا ${d.top?'قاعدة «'+esc(d.top.r.name)+'»':'الحركات والهمزات'}.`;
  return out}
 function strip(h){const d=document.createElement('div');d.innerHTML=h;return d.textContent}
@@ -233,18 +236,18 @@ function page1(k,d){const p=d.p,pct=d.total?Math.round(d.sec.length/d.total*100)
  return `<div class="rep">
  <div class="hd">${ST.logo?`<div class="logo"><img src="${ST.logo}" alt=""></div>`:'<div style="font-size:11mm">🐝</div>'}<div><h1>تقرير التقدّم في الإملاء العربي</h1><div class="sub">${esc(SCH?SCH.name:'')} · ${esc(ST.date)}</div></div></div>
  <div class="kid">${av(p.avatar,88)}<div><div class="nm">${esc(k.first_name)} ${esc(k.last_name||'')}</div><div class="cl">${esc(GL(k.grade))}${k.class_name?' · الشعبة '+esc(k.class_name):''}</div></div></div>
- <div class="stats" style="grid-template-columns:repeat(6,1fr)"><div class="st"><b>${p.stars||0}</b><span>⭐ النجوم</span></div><div class="st"><b>${d.sec.length}/${d.total}</b><span>🔵 كلمات متقنة</span></div><div class="st"><b>${tries}</b><span>✏️ كلمات تدرّب عليها</span></div><div class="st"><b>${d.tp===null?'—':d.tp+'%'}</b><span>🏁 متوسط الاختبارات</span></div><div class="st"><b>${d.sents.length}</b><span>✍️ جمل</span></div><div class="st"><b>${d.homes.length}</b><span>🏡 اختبرني في البيت</span></div></div>
+ <div class="stats" style="grid-template-columns:repeat(6,1fr)"><div class="st"><b>${p.stars||0}</b><span>⭐ النجوم</span></div><div class="st"><b>${d.sec.length}/${d.total}</b><span>🔵 كلمات متقنة</span></div><div class="st"><b>${tries}</b><span>✏️ كلمات تمّ التدرّب عليها</span></div><div class="st"><b>${d.tp===null?'—':d.tp+'%'}</b><span>🏁 متوسط الاختبارات</span></div><div class="st"><b>${d.sents.length}</b><span>✍️ جمل</span></div><div class="st"><b>${d.homes.length}</b><span>🏡 اختبرني في البيت</span></div></div>
  <div style="font-weight:800">التقدّم في قوائم الإملاء: ${pct}% متقنة</div><div class="bar"><i style="width:${pct}%;margin-right:0;margin-left:auto"></i></div>
  <h3>📋 القوائم الأسبوعية</h3>
  ${d.lists.length?d.lists.map(x=>`<div class="lst"><div><b>${esc(x.l.title)}</b> <span style="color:#6B7280">· الاختبار ${esc(fd(x.l.test_on))}</span></div><div>🔵 ${x.sec.length} من ${x.ws.length} متقنة</div><div>${x.test?`🏁 <b>${x.test.score} من ${x.test.total}</b>`:'<span style="color:#6B7280">لا يوجد اختبار بعد</span>'}</div></div>`).join(''):'<p style="margin:0">لا توجد قوائم إملاء عربية بعد.</p>'}
- <h3>كيف يسير ${esc(k.first_name)} مع الكلمات</h3>
- <div class="cols"><div class="box b-sec"><div class="t">🔵 متقنة (${d.sec.length})</div><div class="small">كُتبت صحيحة ٣ مرات متتالية</div>${wl(d.sec,12)}</div>
+ <h3>كيف ${gx(k,'يسير','تسير')} ${esc(k.first_name)} مع الكلمات</h3>
+ <div class="cols"><div class="box b-sec"><div class="t">🔵 متقنة (${d.sec.length})</div><div class="small">كُتبت صحيحة 3 مرات متتالية</div>${wl(d.sec,12)}</div>
   <div class="box b-alm"><div class="t">🟢 قريبة من الإتقان (${d.alm.length})</div><div class="small">كُتبت صحيحة مؤخرًا</div>${wl(d.alm,12)}</div>
   <div class="box b-tri"><div class="t">🟡 تحتاج تدريبًا (${d.tri.length+d.todo.length})</div><div class="small">ما زالت صعبة أو لم يُتدرَّب عليها</div>${wl([...d.tri,...d.todo],12)}</div></div>
  <h3>🧩 كلمات كانت صعبة</h3>
- ${d.tricky.length?`<table class="tw"><tr><th>الكلمة</th><th>الأخطاء</th><th>ما كتبه ${esc(k.first_name)}</th><th>الآن</th></tr>${d.tricky.slice(0,6).map((x,i)=>`<tr${i>=4?' data-opt="1"':''}><td class="ar">${esc(x.w)}</td><td>${x.n}×</td><td class="ar" style="color:#C62828">${x.typed.slice(0,2).map(esc).join('، ')}</td><td>${x.sec?'🔵 متقنة الآن':'🟡 ما زالت قيد التعلّم'}</td></tr>`).join('')}</table>`:'<p style="margin:0">لا توجد أخطاء مسجّلة في الاختبارات بعد.</p>'}
+ ${d.tricky.length?`<table class="tw"><tr><th>الكلمة</th><th>الأخطاء</th><th>${gx(k,'ما كتبه','ما كتبته')} ${esc(k.first_name)}</th><th>الآن</th></tr>${d.tricky.slice(0,6).map((x,i)=>`<tr${i>=4?' data-opt="1"':''}><td class="ar">${esc(x.w)}</td><td>${x.n}×</td><td class="ar" style="color:#C62828">${x.typed.slice(0,2).map(esc).join('، ')}</td><td>${x.sec?'🔵 متقنة الآن':'🟡 ما زالت قيد التعلّم'}</td></tr>`).join('')}</table>`:'<p style="margin:0">لا توجد أخطاء مسجّلة في الاختبارات بعد.</p>'}
  ${d.top?`<div class="patt" data-opt="2"><b>🔎 القاعدة الإملائية الأهم:</b> «${esc(d.top.r.name)}». ${esc(d.top.r.tip)}<div class="ar" style="margin-top:1mm;font-size:3.8mm">${d.top.ws.slice(0,4).map(w=>{try{return d.top.r.mark(arStrip(w))}catch(e){return esc(w)}}).join(' · ')}</div></div>`:''}
- <div class="foot"><div>الصفحة ١ من ٢ · يتبع في الصفحة التالية</div><div dir="ltr">Powered by ThinkNest</div></div>
+ <div class="foot"><div>الصفحة 1 من 2 · يتبع في الصفحة التالية</div><div dir="ltr">Powered by ThinkNest</div></div>
  </div>`}
 function page2(k,d,fb){const sch=s=>{const t=String((s.data||{}).t||''),w=s.word||'';const ws=t.split(/\s+/).filter(Boolean);
   return {t,w,has:ws.some(x=>norm(x.replace(/[.،؟!,?]/g,'')).endsWith(norm(w))),len:ws.length>=3,end:/[.؟!?]$/.test(t.trim())}};
@@ -252,23 +255,23 @@ function page2(k,d,fb){const sch=s=>{const t=String((s.data||{}).t||''),w=s.word
  const mark=(x)=>{let h=esc(x.t);if(x.w){const w=esc(x.w);h=h.split(w).join(`<b>${w}</b>`)}return h};
  const practise=[...new Set([...d.tricky.map(t=>t.w),...d.tri,...d.alm,...d.todo])].slice(0,5);
  return `<div class="rep">
- <div class="hd2"><span class="nm2">${esc(k.first_name)}</span><span style="opacity:.8">· ${esc(GL(k.grade))} · تقرير التقدّم في الإملاء العربي</span><span style="margin-right:auto">الصفحة ٢ من ٢</span></div>
+ <div class="hd2"><span class="nm2">${esc(k.first_name)}</span><span style="opacity:.8">· ${esc(GL(k.grade))} · تقرير التقدّم في الإملاء العربي</span><span style="margin-right:auto">الصفحة 2 من 2</span></div>
  <h3>✍️ كتابة الجمل</h3>
- ${S.length?`<div style="margin-bottom:1.5mm">عدد الجمل المكتوبة: <b>${d.sents.length}</b>.</div>${S.map((x,i)=>`<div class="sen"${i===2?' data-opt="3"':i===1?' data-opt="4"':''}><div class="tx ar">${mark(x)}</div><div class="chk">${ck('الكلمة مكتوبة صحيحة',x.has)}${ck('٣ كلمات أو أكثر',x.len)}${ck('علامة ترقيم في النهاية',x.end)}</div></div>`).join('')}`
+ ${S.length?`<div style="margin-bottom:1.5mm">عدد الجمل المكتوبة: <b>${d.sents.length}</b>.</div>${S.map((x,i)=>`<div class="sen"${i===2?' data-opt="3"':i===1?' data-opt="4"':''}><div class="tx ar">${mark(x)}</div><div class="chk">${ck('الكلمة مكتوبة صحيحة',x.has)}${ck('3 كلمات أو أكثر',x.len)}${ck('علامة ترقيم في النهاية',x.end)}</div></div>`).join('')}`
   :`<p style="margin:0 0 1mm">لم تُكتب جمل بعد. جرّبوا معًا نشاط ✍️ <b>«استخدمها في جملة»</b>.</p>`}
  ${d.homes.length?`<h3>🏡 اختبرني في البيت</h3><div style="display:flex;gap:2mm;flex-wrap:wrap">${d.homes.slice(0,4).map(h=>{const x=h.data||{};return `<span style="background:#EEF6FF;border-radius:2mm;padding:1mm 3mm;font-weight:800">${x.score!=null?x.score:'?'} من ${(x.words||[]).length} · ${esc(fd(h.created_at))}</span>`}).join('')}</div>`:''}
  <h3>💬 الملاحظات</h3>
- <div class="fb2"><div class="www"><div class="t">🌟 ما أحسن فيه</div>${fb.well}</div><div class="ebi"><div class="t">🚀 يكون أفضل لو…</div>${fb.ebi}</div></div>
+ <div class="fb2"><div class="www"><div class="t">🌟 ${gx(k,'ما أحسن فيه','ما أحسنت فيه')}</div>${fb.well}</div><div class="ebi"><div class="t">🚀 يكون أفضل لو…</div>${fb.ebi}</div></div>
  <h3>🎯 الخطوات التالية</h3>
  <div class="nx" style="grid-template-columns:1.3fr 1fr .9fr"><div><div class="t">🔤 الإملاء</div><ul>${fb.spell}</ul></div><div><div class="t">✍️ الجمل</div><ul>${fb.sent}</ul></div><div><div class="t">🏡 في البيت</div>${fb.home}</div></div>
  ${fb.comment?`<h3>🗒️ تعليق المعلّم</h3><div class="msg">${esc(fb.comment)}</div>`:''}
  ${ST.msg?`<h3>💬 رسالة من المدرسة</h3><div class="msg">${esc(ST.msg)}</div>`:''}
- ${practise.length?`<div data-opt="1"><h3>📝 كلمات للتدرّب في البيت</h3><table class="pr">${practise.map(w=>`<tr><td class="ar">${esc(w)}</td><td class="ar" style="color:#46506B">${esc(d.sentFor(w))}</td></tr>`).join('')}</table></div>`:''}
+ ${practise.length?`<div data-opt="1"><h3>📝 كلمات للتدرّب في البيت</h3><table class="pr">${practise.map(w=>`<tr><td class="ar">${esc(w)}</td><td class="ar" style="color:#46506B">${d.sentFor(w)?esc(d.sentFor(w)):(()=>{const r=arRulesFor(w)[0];return r&&r.id!=='tricky'?`🔎 قاعدة: «${esc(r.name)}»`:''})()}</td></tr>`).join('')}</table></div>`:''}
  <h3>🏠 كيف تساعدون في البيت</h3>
- <div class="help"><div>📱 تدرّبوا معًا <b>١٠ دقائق كل يوم</b> على <b dir="ltr">${SITE}</b>${ST.showCode&&k.code?`<br>رمز النحلة: <span class="code" dir="ltr">${esc(fmtCode(k.code))}</span>`:''}<br><span style="color:#46506B">بعد الدخول اختاروا 🇦🇪 <b>الإملاء العربي</b>.</span></div>
-  <div>🗣️ اطلبوا من ${esc(k.first_name)} أن <b>يتهجّى الكلمة بصوت عالٍ</b> حرفًا حرفًا، ثم يكتبها.</div>
+ <div class="help"><div>📱 تدرّبوا معًا <b>10 دقائق كل يوم</b> على <b dir="ltr">${SITE}</b>${ST.showCode&&k.code?`<br>رمز النحلة: <span class="code" dir="ltr">${esc(fmtCode(k.code))}</span>`:''}<br><span style="color:#46506B">بعد الدخول اختاروا 🇦🇪 <b>الإملاء العربي</b>.</span></div>
+  <div>🗣️ اطلبوا من ${esc(k.first_name)} أن <b>${gx(k,'يتهجّى','تتهجّى')} الكلمة بصوت عالٍ</b> حرفًا حرفًا، ثم ${gx(k,'يكتبها','تكتبها')}.</div>
   <div data-opt="2">🔎 راجعوا معًا <b>الحركات والهمزات والتاء المربوطة</b> في الكلمات الصعبة.</div>
-  <div data-opt="2">🌟 شجّعوا المحاولة! كل كلمة يتدرّب عليها تصنع فرقًا.</div></div>
+  <div data-opt="2">🌟 شجّعوا المحاولة! كل كلمة ${gx(k,'يتدرّب','تتدرّب')} عليها تصنع فرقًا.</div></div>
  <div class="foot">${sigs()}<div dir="ltr">Powered by ThinkNest</div></div>
  </div>`}
 function report(k){const d=deep(k);return page1(k,d)+page2(k,d,feedback(k,d))}
@@ -283,11 +286,11 @@ function render(){const list=visible();const classes=[...new Set(KIDS.filter(k=>
  const srcL={auto:'تلقائي',edited:'عدّلته أنت'};const ci=prev?chosen.findIndex(k=>k.id===prev.id):-1;
  $('#app').innerHTML=`<div class="layout"><div>
  <div class="card">
-  <h3 style="font-size:19px">١. اختر الطلاب</h3>
+  <h3 style="font-size:19px">1. اختر الطلاب</h3>
   <div class="row" style="margin:8px 0"><select id="fg" style="flex:1"><option value="all">كل الصفوف</option>${[0,1,2,3,4,5].map(g=>`<option value="${g}" ${ST.grade==g?'selected':''}>${esc(GL(g))}</option>`).join('')}</select><select id="fc" style="flex:1"><option value="all">كل الشُّعب</option>${classes.map(c=>`<option ${ST.cls===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
   <div class="row" style="margin-bottom:8px"><button class="y sm" id="all">اختر كل الظاهرين (${list.length})</button><button class="w sm" id="none">إلغاء الاختيار</button></div>
-  <div class="kids">${list.map(k=>`<label class="${ST.sel.has(k.id)?'on':''} ${prev&&prev.id===k.id?'pv':''}"><input type="checkbox" data-k="${k.id}" ${ST.sel.has(k.id)?'checked':''}>${av(PROG[k.id]?.avatar,26)}<span style="flex:1">${esc(k.first_name)} <span class="muted small">${esc(k.class_name||GL(k.grade))}</span></span><button class="w sm" data-pv="${k.id}" title="معاينة">👁</button></label>`).join('')||'<p class="muted small">لا يوجد طلاب بعد.</p>'}</div>
-  <h3 style="font-size:19px;margin-top:16px">٢. التفاصيل</h3>
+  <div class="kids">${list.map(k=>`<label class="${ST.sel.has(k.id)?'on':''} ${prev&&prev.id===k.id?'pv':''}"><input type="checkbox" data-k="${k.id}" ${ST.sel.has(k.id)?'checked':''}>${av(PROG[k.id]?.avatar,26)}<span style="flex:1">${esc(k.first_name)} ${isF(k)?'👧':''} <span class="muted small">${esc(k.class_name||GL(k.grade))}</span>${hasData(k)?'':'<span class="small" style="color:#B45309;font-weight:800;display:block">⚠️ لا توجد بيانات كافية بعد</span>'}</span><button class="w sm" data-pv="${k.id}" title="معاينة">👁</button></label>`).join('')||'<p class="muted small">لا يوجد طلاب بعد.</p>'}</div>
+  <h3 style="font-size:19px;margin-top:16px">2. التفاصيل</h3>
   <label>رسالة إلى أولياء الأمور (اختيارية، نفسها للجميع)</label><textarea id="msg" rows="3" placeholder="مثال: شكرًا لدعمكم تعلّم أبنائكم الإملاء في البيت!">${esc(ST.msg)}</textarea>
   <label>التاريخ</label><input id="date" value="${esc(ST.date)}">
   <div class="row"><div style="flex:1"><label>التوقيع</label><input id="sig" value="${esc(ST.sig)}" placeholder="الاسم"></div><div style="flex:1"><label>الصفة</label><input id="role" value="${esc(ST.role)}"></div></div>
@@ -296,10 +299,10 @@ function render(){const list=visible();const classes=[...new Set(KIDS.filter(k=>
   ${ST.logo?'<p class="small muted">يُستخدم شعار المدرسة من صفحة الشهادات.</p>':'<p class="small muted">نصيحة: أضف شعار المدرسة في صفحة الشهادات ليظهر هنا أيضًا.</p>'}
  </div>
  ${prev?`<div class="card" style="margin-top:16px">
-  <div class="row"><h3 style="font-size:19px">٣. ملاحظات ${esc(prev.first_name)}</h3><span class="fbsrc">${srcL[fb.src]||'تلقائي'}</span></div>
+  <div class="row"><h3 style="font-size:19px">3. ملاحظات ${esc(prev.first_name)}</h3><span class="fbsrc">${srcL[fb.src]||'تلقائي'}</span></div>
   <p class="small muted" style="margin:6px 0 0">تُكتب تلقائيًا من قوائم ${esc(prev.first_name)} واختباراته وجمله. غيّر ما تشاء، وتُحفظ عند الانتقال إلى خانة أخرى. خطوة واحدة في كل سطر.</p>
-  <div class="row" style="margin-top:10px"><button class="w sm" id="reset">↺ تلقائي</button></div>
-  <label>🌟 ما أحسن فيه</label><textarea data-f="well" rows="3">${val('well',strip(fb.auto.well))}</textarea>
+  <div class="row" style="margin-top:10px"><span class="small" style="font-weight:800">صيغة التقرير:</span><button class="${isF(prev)?'w':''} sm" data-g="m">👦 ولد</button><button class="${isF(prev)?'':'w'} sm" data-g="f">👧 بنت</button><div class="spacer"></div><button class="w sm" id="reset">↺ تلقائي</button></div>
+  <label>🌟 ${gx(prev,'ما أحسن فيه','ما أحسنت فيه')}</label><textarea data-f="well" rows="3">${val('well',strip(fb.auto.well))}</textarea>
   <label>🚀 يكون أفضل لو…</label><textarea data-f="ebi" rows="2">${val('ebi',strip(fb.auto.ebi))}</textarea>
   <label>🔤 الخطوات التالية: الإملاء</label><textarea data-f="spell" rows="4">${val('spell',fb.auto.spell.map(strip).join('\n'))}</textarea>
   <label>✍️ الخطوات التالية: الجمل</label><textarea data-f="sent" rows="3">${val('sent',fb.auto.sent.map(strip).join('\n'))}</textarea>
@@ -308,6 +311,7 @@ function render(){const list=visible();const classes=[...new Set(KIDS.filter(k=>
  </div>`:''}
  </div><div><div class="card"><div class="row"><h3 style="font-size:19px">المعاينة</h3><span class="muted small">${prev?'تقرير '+esc(prev.first_name)+' · صفحتان':''}</span>${chosen.length>1&&ci>=0?`<button class="w sm" id="pvp">▶</button><span class="small muted">${ci+1} من ${chosen.length}</span><button class="w sm" id="pvn">◀</button>`:''}<div class="spacer"></div><button class="y" id="print" ${chosen.length?'':'disabled'}>🖨 طباعة ${chosen.length?chosen.length+' ':''}${chosen.length===1?'تقرير':'تقارير'}</button></div>
   <div class="preview" style="margin-top:12px">${prev?`<div class="scale" id="sc">${report(prev)}</div>`:'<p class="muted">لا يوجد طلاب بعد.</p>'}</div>
+  ${chosen.filter(k=>!hasData(k)).length?`<p class="small" style="color:#B45309;font-weight:800;margin:10px 0 0">⚠️ ${chosen.filter(k=>!hasData(k)).length} من الطلاب المختارين لم يتدرّبوا على قوائم عربية بعد، وستكون تقاريرهم شبه فارغة.</p>`:''}
   <p class="small muted">يُطبع على ورق A4، صفحتان لكل طالب. اطبعه على الوجهين ليصبح ورقة واحدة. أوقف <b>الرأس والتذييل</b> في نافذة الطباعة إن ظهرا.</p></div></div></div>`;
  fitPages($('#sc'));fit();bind(prev,chosen)}
 function fitPages(root){if(!root)return;root.querySelectorAll('.rep').forEach(rep=>{for(let o=1;o<=4&&rep.scrollHeight>rep.clientHeight+1;o++)rep.querySelectorAll(`[data-opt="${o}"]`).forEach(e=>e.remove())})}
@@ -323,6 +327,7 @@ function bind(prev,chosen){$('#fg').onchange=e=>{ST.grade=e.target.value;ST.cls=
  if($('#pvp'))$('#pvp').onclick=()=>{ST.prev=chosen[(ci-1+chosen.length)%chosen.length].id;render()};
  if($('#pvn'))$('#pvn').onclick=()=>{ST.prev=chosen[(ci+1)%chosen.length].id;render()};
  if(prev){document.querySelectorAll('[data-f]').forEach(t=>t.onchange=async()=>{const f=t.dataset.f;const patch={[f]:t.value};if(f!=='comment')patch.src='edited';await saveNote(prev.id,patch);render()});
+  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=async()=>{await saveNote(prev.id,{g:b.dataset.g},true);render()});
   $('#reset').onclick=async()=>{const c=(((NOTES[prev.id]||{}).ar)||{}).comment||'';await saveNote(prev.id,{well:'',ebi:'',spell:'',sent:'',home:'',src:'auto',comment:c});render()}}
  $('#print').onclick=()=>{const pa=$('#printarea');pa.innerHTML=chosen.map(report).join('');fitPages(pa);setTimeout(()=>{window.print()},150)}}
 start();
