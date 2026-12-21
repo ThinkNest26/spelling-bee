@@ -119,11 +119,11 @@ async function start(){if(!sb){$('#app').innerHTML='<div class="card">Can’t co
  $('#who').innerHTML=`<button class="sm" id="so">Sign out</button>`;$('#so').onclick=async()=>{await sb.auth.signOut();try{sessionStorage.removeItem('sb-plang')}catch(e){}ME=null;loginView('in')};
  let lang='';try{lang=sessionStorage.getItem('sb-plang')||''}catch(e){}
  if(lang==='ar'){location.href='parent-ar.html';return}
- if(lang!=='en'){$('#app').innerHTML=`<div class="card" style="max-width:720px;margin:30px auto;text-align:center"><h2 style="font-size:26px">Which spelling would you like to open?</h2><p class="muted">ماذا تريد أن تفتح؟</p>
+ if(lang!=='en'){{const hb=document.getElementById('toAr');if(hb)hb.style.visibility='hidden'}$('#app').innerHTML=`<div class="card" style="max-width:720px;margin:30px auto;text-align:center"><h2 style="font-size:26px">Which spelling would you like to open?</h2><p class="muted">ماذا تريد أن تفتح؟</p>
    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:16px">
     <button class="langpick" data-lang="en"><div style="font-size:54px">🇬🇧</div><b style="font-size:22px">English spelling</b><span class="muted">English home words and school spelling lists</span></button>
     <button class="langpick" data-lang="ar" dir="rtl"><div style="font-size:54px">🇦🇪</div><b style="font-size:22px">الإملاء العربي</b><span class="muted">كلمات البيت وقوائم الإملاء العربية من المدرسة</span></button></div></div>`;
-  await new Promise(res=>document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{try{sessionStorage.setItem('sb-plang',b.dataset.lang)}catch(e){}if(b.dataset.lang==='ar'){location.href='parent-ar.html';return}res()}))}
+  await new Promise(res=>document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{try{sessionStorage.setItem('sb-plang',b.dataset.lang)}catch(e){}if(b.dataset.lang==='ar'){location.href='parent-ar.html';return}{const hb=document.getElementById('toAr');if(hb)hb.style.visibility=''}res()}))}
  if(await load())render()}
 function trialCard(){const h=ME.home;if(!h)return '';const left=Math.round((Date.parse(h.until+'T12:00:00Z')-Date.parse(today()+'T12:00:00Z'))/864e5);
  const trial=h.plan==='trial';

@@ -399,6 +399,8 @@ button.sm{font-size:15px;padding:7px 14px}
 .klgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:18px}.klpick{display:flex;flex-direction:column;align-items:center;gap:8px;padding:26px 18px;border:3px solid #F1E7C8;border-radius:24px;background:#fff;cursor:pointer;color:#1F2A44;box-shadow:0 5px 0 #F1E7C8}.klpick:hover{border-color:#F5B700;transform:translateY(-2px)}
 .top .klsw{padding:6px 10px;font-size:13px;white-space:nowrap}
 .arsub{font-family:'Geeza Pro','Noto Naskh Arabic',Tahoma,sans-serif;font-weight:700}
+@media(max-width:560px){body.plat .top{flex-wrap:wrap;row-gap:6px;gap:6px}body.plat .top .s{display:none}body.plat .top button{padding:6px 9px;font-size:13px}body.plat .top .stars{padding:5px 9px;font-size:14px}body.plat .top .sbclock{padding:3px 8px;font-size:14px}
+ .phero .flybee{width:40px;height:40px}}
 .wkhome{display:inline-block;background:#FCE7F3;color:#9D174D;border-radius:999px;padding:2px 10px;font:800 13px Nunito,Arial;vertical-align:middle}
 .wkpct{font:700 28px Fredoka,Arial;color:#2563EB}
 .wkback{background:#F5F3FF;border:3px dashed #C4B5FD;border-radius:22px;padding:14px 16px;margin:0 0 16px;text-align:left}
@@ -1510,7 +1512,7 @@ function champSplash(){if(wkOnly())return;if(CHAMP_DONE||document.getElementById
 function curSchool(){if(FOR_SCHOOLS)return null;if(ME&&ME.school)return ME.school;if(SCH&&!SCH.missing)return SCH;return null}
 async function loadPlans(){if(PLANLIST)return;const c=db();if(!c)return;try{const {data}=await c.from('plans').select('*').order('sort');if(Array.isArray(data)&&data.length){PLANLIST=data;if(V.screen==='home'&&!curSchool())render()}}catch(e){}}
 function fmtDay(d,opt){try{return new Date(d+'T12:00:00').toLocaleDateString('en-GB',opt||{weekday:'long',day:'numeric',month:'long',year:'numeric'})}catch(e){return d}}
-function signBar(forSchools){return `<div class="signbar"><img class="sblogo" src="spellingbee-logo.png" alt="The Big Spelling Bee">${forSchools===true?'<a class="forsch" href="./?for=schools">🏫 Are you a school? Try the Spelling Bee free for 7 days →</a>':''}${forSchools==='school'?'<span style="flex:1"></span><a class="signbtn" href="teacher.html" style="text-decoration:none">👩‍🏫 Teachers’ page</a>':''}${ME?`${clockChip()}<span class="signme">👋 ${esc(ME.first_name)} · ⭐ ${totalStars()}</span><button class="signbtn" data-logout="1">Sign out</button>`:''}<button class="signbtn" data-signin="1">🔑 Sign in</button></div>`}
+function signBar(forSchools){return `<div class="signbar"><img class="sblogo" src="spellingbee-logo.png" alt="The Big Spelling Bee">${forSchools===true?'<a class="forsch" href="./?for=schools">🏫 Are you a school? Try the Spelling Bee free for 7 days →</a>':''}${forSchools==='school'?'<span style="flex:1"></span><a class="signbtn" href="teacher.html" style="text-decoration:none">👩‍🏫 Teachers’ page</a>':''}${ME?`${clockChip()}<span class="signme">👋 ${esc(ME.first_name)} · ⭐ ${totalStars()}</span><button class="signbtn" data-logout="1">Sign out</button>`:''}${ME&&!isAjac(curSchool())?'':'<button class="signbtn" data-signin="1">🔑 Sign in</button>'}</div>`}
 function signModal(){let m=document.getElementById('smodal');if(!m){m=document.createElement('div');m.id='smodal';document.body.appendChild(m)}
  m.innerHTML=`<div class="smodal" data-sclose="1"><div class="sbox"><div class="f" style="font-size:30px">Sign in 🐝</div><p class="muted" style="margin-top:4px">Who are you?</p>
  <div class="schoices"><button class="schoice" data-sstudent="1"><div class="e">🧒</div><div><b>Student</b><span>${ME?'Carry on as '+esc(ME.first_name):'Type your bee code'}<br><span class="arsub" dir="rtl">${ME?'تابع باسم '+esc(ME.first_name):'اكتب رمز النحلة · طالب'}</span></span></div></button>
@@ -1535,6 +1537,7 @@ function schoolHome(sc){const S=Object.assign({tagline:'Spell it! Say it! Shine!
  return `${signBar('school')}<section class="hero">${HIVE}<div class="flybee">${BEE}</div><div style="position:relative">${sc.logo?`<div class="herologo"><img src="${sc.logo}" alt=""></div>`:''}${/spelling bee/i.test(sc.name)?`<h1 style="font-size:clamp(34px,7vw,70px)">${esc(sc.name)}</h1>`:`<h1><small>${esc(sc.name)}</small>Spelling Bee</h1>`}<p>${esc(S.tagline||'Spell it! Say it! Shine!')} ✨</p><p style="font-size:18px;opacity:.85;margin-top:4px">${esc(S.grades||'')}${fd?` · Grand Final ${esc(fmtDay(fd))}`:''}</p>${totalStars()?`<p style="font-size:20px">You have ⭐ ${totalStars()} stars!</p>`:''}<div class="row" style="margin-top:20px"><button class="y" data-jump="practise">🐝 Start practising</button>${dates.length||fd?'<button class="w" data-jump="dates">📅 Key dates</button>':''}</div></div></section>
  <nav class="sitenav">${nav.map(([k,l])=>`<button data-jump="${k}">${l}</button>`).join('')}${HAVE.size?'':'<button data-voice="1">🔊 Voice</button>'}</nav>
  <main>
+ ${ME&&!isAjac(sc)?`<section id="practise" class="sec2"><h2 class="h2">Let’s practise! 🐝</h2>${practiseBox()}</section>`:''}
  ${sc.active===false?`<div class="tipbox" style="margin-top:16px">⏸ Practice for ${esc(sc.name)} is paused at the moment. Please check with your school.</div>`:''}
  <section id="about" class="sec2"><h2 class="h2">What is the Spelling Bee? 🐝</h2>
  ${S.welcome?`<div class="tipbox" style="margin-bottom:16px;white-space:pre-wrap">${esc(S.welcome)}</div>`:''}
@@ -1548,7 +1551,7 @@ function schoolHome(sc){const S=Object.assign({tagline:'Spell it! Say it! Shine!
  <div class="dates">${dates.map(d=>`<div class="date ${/final/i.test(d.title||'')?'final':''}"><div class="when">${esc(d.when)}</div><div><b>${esc(d.title)}</b><p>${esc(d.text||'')}</p></div></div>`).join('')}</div></section>`:''}
  <section id="how" class="sec2"><h2 class="h2">How it works on stage 🎤</h2>
  <div class="rules">${rules.map((r,i)=>`<div class="rule"><span>${i+1}</span>${r}</div>`).join('')}</div></section>
- <section id="practise" class="sec2"><h2 class="h2">Let’s practise! 🐝</h2>${practiseBox()}
+ ${ME&&!isAjac(sc)?'<section class="sec2">':`<section id="practise" class="sec2"><h2 class="h2">Let’s practise! 🐝</h2>${practiseBox()}`}
  <h3 class="f" style="text-align:center;font-size:24px;margin:26px 0 12px">Our four bee teams</h3>
  <div class="teams">${TEAMS.map(t=>`<div class="team ${t.id} still"><div class="e">${t.e}</div><h3>${t.name}</h3><div class="gr">${t.label} · ${t.yr}</div></div>`).join('')}</div></section>
  <section id="parents" class="sec2"><h2 class="h2">For parents 💛</h2>
@@ -1602,7 +1605,7 @@ function productHome(){const plans=PLANLIST||[{id:'trial',name:'Free trial',pric
  return `${signBar(false)}<section class="hero phero">${HIVE}<div class="flybee">${BEE}</div><div style="position:relative;max-width:900px;margin:0 auto"><div class="chip">🏫 For primary schools · KG2 – Grade 5</div><h1><small>The Big</small>Spelling Bee</h1>
  <p>Run a brilliant school Spelling Bee — the fun way!</p><p style="font-size:18px;opacity:.9;margin-top:8px;font-family:inherit">Practice children love at home, games, avatars and streaks — plus everything teachers need for class rounds and a Grand Final.</p>
  <div class="row" style="margin-top:22px"><a href="signup.html"><button class="y" style="font-size:20px;padding:14px 26px">🚀 Start a free 7-day trial</button></a><button class="w" data-jump="plans">See plans</button><a href="teacher.html"><button class="w">Teacher sign in</button></a></div></div></section>
- <nav class="sitenav">${[['kids','Children'],['features','Features'],['steps','How it works'],['plans','Plans'],['faq','Questions']].map(([k,l])=>`<button data-jump="${k}">${l}</button>`).join('')}</nav>
+ <nav class="sitenav">${[['kids','Children'],['features','Features'],['steps','How it works'],['plans','Plans'],['faq','Questions']].map(([k,l])=>`<button data-jump="${k}">${l}</button>`).join('')}<a href="parent.html" style="text-decoration:none"><button>Parents</button></a></nav>
  <main>
  <section id="kids" class="sec2"><h2 class="h2">Children: start here! 🐝</h2><p class="arsub" dir="rtl" style="text-align:center;font-size:22px;margin:-6px 0 14px">الأطفال: ابدؤوا من هنا! 🐝</p>${practiseBox()}</section>
  <section id="features" class="sec2"><h2 class="h2">Children love it ✨</h2>${avParade()}<div class="funs">${FUN.map(f=>`<div class="fun"><div class="e">${f[0]}</div><b>${f[1]}</b><p>${f[2]}</p></div>`).join('')}</div>
@@ -3273,7 +3276,10 @@ function usUI(){if(!US_ON&&!usHome())return;const app=document.getElementById('a
  const tp=app.querySelector('.top');if(tp&&ME&&usHome()&&!isAjac(ME.school)&&!tp.querySelector('[data-spell]')){const b=document.createElement('button');b.className='klsw';b.dataset.spell='1';b.title=US_ON?'American spelling. Tap for British spelling.':'British spelling. Tap for American spelling.';b.textContent=US_ON?'🇺🇸 US':'🇬🇧 UK';const st=tp.querySelector('.stars');st?tp.insertBefore(b,st):tp.appendChild(b)}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-spell]');if(!b||!ME)return;e.preventDefault();try{localStorage.setItem('sb-spell-'+ME.code,US_ON?'uk':'us')}catch(x){}
  note(US_ON?'🇬🇧 Switching to British spelling…':'🇺🇸 Switching to American spelling…');setTimeout(()=>location.reload(),600)});
-render=(r=>function(){try{usSync()}catch(e){}const out=r.apply(this,arguments);try{usUI()}catch(e){}return out})(render);
+function platUI(){const on=!!ME&&!isAjac(curSchool());document.body.classList.toggle('plat',on);if(!on||document.body.classList.contains('arui'))return;
+ const app=document.getElementById('app');if(!app)return;const tw=document.createTreeWalker(app,NodeFilter.SHOW_TEXT);let n;const ns=[];while((n=tw.nextNode()))ns.push(n);
+ ns.forEach(x=>{const v=x.nodeValue;if(v.indexOf('Family challenge')<0&&v.indexOf('Spelling test')<0)return;const w=v.split('Family challenge').join('Test me at home').split('Spelling test').join('Practice test');if(w!==v)x.nodeValue=w})}
+render=(r=>function(){try{usSync()}catch(e){}const out=r.apply(this,arguments);try{usUI()}catch(e){}try{platUI()}catch(e){}return out})(render);
 note=(p=>function(m){return p.call(this,US_ON&&typeof m==='string'?usText(m):m)})(note);
 
 /* ================================================================
