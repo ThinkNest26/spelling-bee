@@ -53,7 +53,7 @@ async function load(){if(!sb){msg('Can’t connect','Please check the internet a
  if(!TOKEN){msg('🔒 This page needs a private link',q.get('c')?'This link has changed. Ask your child to open <b>Family challenge</b> on the Spelling Bee and tap <b>“📤 Send to a grown-up”</b> for your new private link.':'Ask your child to open <b>Family challenge</b> on the Spelling Bee and tap <b>“📤 Send to a grown-up”</b>, or use the link on your child’s printed progress report.');return}
  const {data,error}=await sb.rpc('sb_parent_view',{p_token:TOKEN});
  if(error||!data||data.error){msg('🔒 Link not found','Please check you copied the whole link. If it still doesn’t work, ask your child to tap <b>“📤 Send to a grown-up”</b> again.');return}
- D=data;render();clearTimeout(timer);if(['chosen','locked'].includes(D.home&&D.home.state))timer=setTimeout(load,20000)}
+ D=data;try{const w=await sb.rpc('wk_parent_view',{p_token:TOKEN});D.wk=(!w.error&&Array.isArray(w.data))?w.data:[]}catch(e){D.wk=[]}render();clearTimeout(timer);if(['chosen','locked'].includes(D.home&&D.home.state))timer=setTimeout(load,20000)}
 function fd(d){return new Date(String(d).slice(0,10)+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short'})}
 function streakNow(){if(!D.streak_day)return 0;const td=new Date(Date.now()+4*3600e3).toISOString().slice(0,10);const y=new Date(Date.now()+4*3600e3-864e5).toISOString().slice(0,10);const fri=new Date(Date.now()+4*3600e3-3*864e5).toISOString().slice(0,10);return D.streak_day>=fri?D.streak:0}
 function homeCard(){const n=esc(D.name),h=D.home||{state:'none'};
@@ -65,12 +65,24 @@ function homeCard(){const n=esc(D.name),h=D.home||{state:'none'};
  const A=h.answers||{},ws=Object.keys(A),right=ws.filter(w=>String(A[w]).trim().toLowerCase()===w.toLowerCase());
  return `<div class="card">${head}<p class="f" style="font-size:22px;margin:8px 0">✅ ${n} got ${h.score} out of ${h.total}!</p><div class="words">${ws.map(w=>{const ok=right.includes(w);return `<div class="w1 ${ok?'ok':'bad'}"><div class="n">${ok?'✅':'✏️'}</div><div style="flex:1"><div class="wd">${esc(w)}</div>${ok?'':`<div class="typed">${n} wrote: <s>${esc(A[w]||'—')}</s></div>`}</div><button class="w" data-say="${esc(w)}">🔊</button></div>`}).join('')}</div>
   <p>${right.length===ws.length?`🌟 All 5 right — please give ${n} a big well done!`:`Praise the words ${n} got right, then practise the others together. They’ll also come back in ${n}’s tricky words on the Spelling Bee.`}</p></div>`}
+function wkCard(){const L=D.wk||[];if(!L.length)return '';const n=esc(D.name),lc=s=>String(s||'').trim().toLowerCase();
+ return `<div class="card"><h2 style="font-size:24px">📝 Weekly spelling</h2>${L.map((l,i)=>{const ws=l.words||[],sec=new Set(l.secure||[]),t=l.test,a=(t&&t.answers)||{};
+  const wrong=ws.filter(w=>a[w]!==undefined&&lc(a[w])!==lc(w)),keep=[...new Set([...wrong,...ws.filter(w=>!sec.has(w)),...(l.carry||[])])];
+  const past=String(l.test_on).slice(0,10)<new Date(Date.now()+4*3600e3).toISOString().slice(0,10);
+  return `<div style="${i?'border-top:2px solid #F1E7C8;margin-top:14px;padding-top:14px':''}"><div class="f" style="font-size:20px">${esc(l.title)}</div>
+   <div class="muted small">Test ${past?'was':'on'} ${fd(l.test_on)}${l.test_mode==='paper'?' (on paper, in class)':''}</div>
+   <div class="stats" style="margin-top:8px"><div class="st"><b>${ws.filter(w=>sec.has(w)).length}/${ws.length}</b><span>🔵 words secure</span></div>${t?`<div class="st"><b>${t.score}/${t.total}</b><span>🏁 ${t.kind==='paper'?'class test':'test score'}</span></div>`:''}</div>
+   ${!l.tried&&!t?`<p>${n} hasn’t started practising these words yet.</p>`:''}
+   ${keep.length?`<p class="muted small" style="margin:8px 0 0">Words to keep working on${(l.carry||[]).length?' (including some from earlier weeks)':''}. Tap a word to hear it.</p><div class="chips">${keep.slice(0,16).map(w=>`<span class="chip" data-say="${esc(w)}">🔊 ${esc(w)}</span>`).join('')}</div>`:`<p>🌟 ${n} has secured every word on this list!</p>`}
+   ${wrong.length?`<p class="small">✏️ In the test, ${n} wrote: ${wrong.map(w=>`<s>${esc(a[w]||'—')}</s> → <b>${esc(w)}</b>`).join(', ')}</p>`:''}</div>`}).join('')}
+  <div class="tip">💡 <b>Next step:</b> pick 3 words from the list above. Ask ${n} to say each word, spell it out loud, then write it in a sentence.</div></div>`}
 function render(){const n=esc(D.name);if(D.school)$('#sch').textContent=D.school+' · Grown-up’s page';
  const st=streakNow();const acc=D.attempts?Math.round(D.correct/D.attempts*100):null;
  const practise=[...new Set([...(D.review&&D.review.words||[]),...(D.tricky||[])])].slice(0,12);
  const wk=(D.weekly||[]).filter(w=>w.pre||w.post);
  $('#app').innerHTML=`<div class="card"><div class="hello"><div class="av">🐝</div><div><h1 style="font-size:28px">${n}’s spelling</h1><div class="muted">${esc(D.class||GL(D.grade))}</div></div></div>
   <div class="stats"><div class="st"><b>${D.stars}</b><span>⭐ stars</span></div><div class="st"><b>${D.secure}</b><span>🔵 words learnt</span></div><div class="st"><b>${st||0}</b><span>🔥 day streak</span></div>${acc!==null?`<div class="st"><b>${acc}%</b><span>✅ spelt right</span></div>`:''}<div class="st"><b>${D.review?D.review.mastered:0}</b><span>🎓 tricky words mastered</span></div></div></div>
+ ${wkCard()}
  ${homeCard()}
  <div class="card"><h2 style="font-size:24px">📝 Words to practise together</h2>${practise.length?`<p class="muted small" style="margin:6px 0 0">These are the words ${n} finds tricky right now. Tap a word to hear it.</p><div class="chips">${practise.map(w=>`<span class="chip" data-say="${esc(w)}">🔊 ${esc(w)}</span>`).join('')}</div>`:`<p>No tricky words right now — well done, ${n}! 🌟</p>`}
   <div class="tip">💡 <b>Try this:</b> say the word, ask ${n} to spell it out loud letter by letter, then say it again — just like in the real Spelling Bee.</div></div>

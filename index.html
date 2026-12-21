@@ -389,6 +389,7 @@ button.sm{font-size:15px;padding:7px 14px}
 .wklists{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 .wkcard{background:#fff;border:3px solid #93C5FD;border-radius:24px;padding:18px;text-align:left;box-shadow:0 5px 0 #BFDBFE}.wkcard.old{opacity:.75;border-color:var(--line);box-shadow:none}
 .wkpct{font:700 28px Fredoka,Arial;color:#2563EB}
+.wkback{background:#F5F3FF;border:3px dashed #C4B5FD;border-radius:22px;padding:14px 16px;margin:0 0 16px;text-align:left}
 .sxdiff{display:flex;justify-content:center;align-items:flex-end;gap:22px;flex-wrap:wrap;margin-top:14px}
 .sxw{font-family:Fredoka;font-size:clamp(30px,6vw,44px);letter-spacing:.06em}.sxw.ok{color:var(--ok)}
 .sxarr{font-size:30px;color:var(--ink2);padding-bottom:8px}
@@ -3021,6 +3022,7 @@ function wkOn(){return !!ME&&wkMode()!=='comp'}
 function wkOnly(){return !!ME&&wkMode()==='weekly'}
 function WKT(){const g=ME?+ME.grade:3,c=WK.cur;return {id:'wk',name:c?c.title:'My spelling words',e:'📝',label:'My Spelling Words',yr:'',blanks:g<=1?1:g<=3?2:3,kb:g<=1}}
 function wkWords(l){return (l&&Array.isArray(l.words)?l.words:[]).map(x=>typeof x==='string'?x:x&&x.w).filter(Boolean)}
+function wkCarry(l){const own=new Set(wkWords(l).map(w=>w.toLowerCase()));return (l&&Array.isArray(l.carry)?l.carry:[]).filter(x=>x&&x.w&&!own.has(String(x.w).toLowerCase()))}
 function wkFmt(d){try{return new Date(String(d).slice(0,10)+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}catch(e){return d}}
 function wkToday(l){return (l&&l.today)||dubaiDay()}
 function wkTestOpen(l){return l&&l.test_mode!=='paper'&&dubaiDay()>=String(l.test_on).slice(0,10)}
@@ -3029,6 +3031,7 @@ function wkSecure(l){const p=WK.pr[l.id];if(!p)return 0;return wkWords(l).filter
 function wkPrFrom(l){const old=WK.pr[l.id],busy=readQ().some(x=>x.t==='wk'&&x.l===l.id);
  const p={stars:0,ok:{},bad:{},run:{},sec:{},last:{},lrun:{},sday:{},gw:old&&old.gw||{}};
  Object.entries(l.prog||{}).forEach(([w,r])=>{p.ok[w]=+r.ok||0;p.bad[w]=+r.bad||0;p.run[w]=+r.run||0;if(r.sec)p.sec[w]=String(r.sec).slice(0,10);if(r.last!==null&&r.last!==undefined)p.last[w]=!!r.last});
+ wkCarry(l).forEach(c=>{const w=c.w;p.ok[w]=+c.ok||0;p.bad[w]=Math.max(1,+c.bad||0);p.run[w]=Math.min(+c.run||0,SEC_RUN-1);p.last[w]=false;delete p.sec[w]});
  if(old&&busy){['ok','bad','run'].forEach(k=>{for(const w in old[k])p[k][w]=Math.max(+p[k][w]||0,+old[k][w]||0)});for(const w in old.sec)p.sec[w]=p.sec[w]||old.sec[w];for(const w in old.last)p.last[w]=old.last[w]}
  WK.pr[l.id]=p}
 async function wkLoad(force){if(!ME||!db()||WK.loading)return;if(WK.code===ME.code&&WK.lists&&!force)return;WK.loading=true;const code=ME.code;
@@ -3037,7 +3040,7 @@ async function wkLoad(force){if(!ME||!db()||WK.loading)return;if(WK.code===ME.co
   if(WK.cur){const n=WK.lists.find(l=>l.id===WK.cur.id);if(n)wkUse(n);else WK.cur=null}
   if(['team','wkhub'].includes(V.screen))render()}
  catch(e){}finally{WK.loading=false}}
-function wkUse(l){WK.cur=l;WORDS.wk=wkWords(l);if(!WK.pr[l.id])wkPrFrom(l);PR.wk=WK.pr[l.id];(l.words||[]).forEach(x=>{if(x&&x.w&&x.s)SENT[x.w]=x.s;else if(x&&x.w&&!SENT[x.w]&&SENT0[x.w])SENT[x.w]=SENT0[x.w]})}
+function wkUse(l){WK.cur=l;WORDS.wk=wkWords(l).concat(wkCarry(l).map(c=>c.w));wkCarry(l).forEach(c=>{if(c.s&&!SENT[c.w])SENT[c.w]=c.s});if(!WK.pr[l.id])wkPrFrom(l);PR.wk=WK.pr[l.id];(l.words||[]).forEach(x=>{if(x&&x.w&&x.s)SENT[x.w]=x.s;else if(x&&x.w&&!SENT[x.w]&&SENT0[x.w])SENT[x.w]=SENT0[x.w]})}
 /* one practice attempt on a weekly word */
 function wkAward(w,ok){const l=WK.cur;if(!l||!ME)return;const p=prog('wk'),m=prog(ME.team);bumpStreak(m,ME.team);
  if(ok){p.run[w]=(p.run[w]||0)+1;if(!p.sec[w]){m.stars=(m.stars||0)+1;LASTSTAR=true;if(p.run[w]>=SEC_RUN){p.sec[w]=dubaiDay();setTimeout(()=>{try{note('🔵 “'+w+'” is now secure!')}catch(e){}},900)}}else LASTSTAR=false;p.ok[w]=(p.ok[w]||0)+1}
@@ -3066,7 +3069,7 @@ function wkHubView(){if(WK.lists===null){wkLoad();return '<p class="muted" style
 
 /* ---------- one list: the practice page ---------- */
 function wkTeamView(){const l=WK.cur;if(!l){V.screen='wkhub';return wkHubView()}
- const t=WKT(),ws=WORDS.wk||[],n=ws.length,s=mastered('wk'),r=l.res||{},open=wkTestOpen(l),hasGap=gapWords().length>0;
+ const t=WKT(),ws=wkWords(l),cw=wkCarry(l).map(c=>c.w),n=ws.length,s=ws.filter(w=>wordLevel('wk',w)==='secure').length,r=l.res||{},open=wkTestOpen(l),hasGap=gapWords().length>0;
  let ban='';
  if(wkNeedsPre(l))ban=`<div class="xban wk"><div class="e">📋</div><div style="flex:1"><b class="f" style="font-size:20px">Quick check first!</b><div>Spell your new words once so you know which ones to practise.</div></div><button class="y" data-wk="pre" data-l="${l.id}">Start →</button></div>`;
  else if(open&&!r.test)ban=`<div class="xban wk"><div class="e">🏁</div><div style="flex:1"><b class="f" style="font-size:20px">Your spelling test is open!</b><div>Ready? You can take it once. Good luck!</div></div><button class="y" data-wk="test" data-l="${l.id}">Take my test →</button></div>`;
@@ -3078,6 +3081,7 @@ function wkTeamView(){const l=WK.cur;if(!l){V.screen='wkhub';return wkHubView()}
  ${ban}
  <div class="legend"><span class="secure">🔵 Secure</span><span class="almost">🟢 Almost there</span><span class="tricky">🟡 Keep practising</span></div>
  <div class="wordgrid" style="margin-bottom:16px">${ws.map(w=>`<div class="wc ${wordLevel('wk',w)}" data-say="${esc(w)}">🔊 ${esc(w)}</div>`).join('')}</div>
+ ${cw.length?`<div class="wkback"><b class="f" style="font-size:20px">↩ Words coming back</b><div class="muted">These words from earlier weeks need a little more practice. They are mixed into your activities and games. Spell each one right 3 times in a row to send it away!</div><div class="wordgrid" style="margin-top:10px">${cw.map(w=>`<div class="wc ${wordLevel('wk',w)}" data-say="${esc(w)}">↩ ${esc(w)}</div>`).join('')}</div></div>`:''}
  <div class="acts">
   <div class="act" data-go="test"><div class="e">🎧</div><h3>Practice test</h3><p>Listen to the words and spell them.</p></div>
   <div class="act" data-go="lcwc"><div class="e">👀</div><h3>Look, Cover, Write</h3><p>Look at the word, cover it, write it, check it!</p></div>
