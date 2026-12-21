@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="cc-bank.js"></script>
 <script src="invite.js"></script>
 <script src="avatar.js"></script>
 <script src="spell.js"></script>
@@ -1186,9 +1187,14 @@ const AR_BANK={
  'ar:hmid':['الهمزة المتوسطة · Grades 4–5','سأل رأس فأر يأكل كأس سؤال مؤمن فؤاد مؤتمر رؤوس بئر ذئب رئيس طائرة قائد أسئلة بيئة قراءة تساءل'],
  'ar:hend':['الهمزة المتطرفة · Grades 4–5','سماء ماء دفء جزء شيء ضوء هدوء صحراء بدأ قرأ ملجأ خطأ يقرأ تباطؤ لؤلؤ شاطئ قارئ هادئ دافئ'],
  'ar:hadhf':['حذف الألف من بعض الكلمات · Grade 5','هذا هذه هؤلاء ذلك أولئك لكن هكذا الله الرحمن إله']};
-function wkBankWords(k){if(k&&k.startsWith('ar:')){const b=AR_BANK[k];return b?b[1].split(/\s+/).filter(Boolean):[]}if(k&&k.startsWith('team:'))return WROWS.filter(w=>w.team===k.slice(5)).map(w=>w.word);const b=WK_BANK[k];return b?b[1].split(/\s+/).filter(Boolean):[]}
+function wkBankWords(k){if(k&&k.startsWith('cc:')){const u=window.CC_UNIT&&window.CC_UNIT(k.slice(3));return u?u.w.split(/\s+/).filter(Boolean):[]}if(k&&k.startsWith('ar:')){const b=AR_BANK[k];return b?b[1].split(/\s+/).filter(Boolean):[]}if(k&&k.startsWith('team:'))return WROWS.filter(w=>w.team===k.slice(5)).map(w=>w.word);const b=WK_BANK[k];return b?b[1].split(/\s+/).filter(Boolean):[]}
+function wkUS(){return !AJAC_T&&!!(SCHOOL&&SCHOOL.settings&&SCHOOL.settings.spell==='us')}
+function wkCCOpts(){if(AJAC_T||!window.CC_GRADES)return [];return window.CC_GRADES.flatMap(g=>g.units.map(u=>['cc:'+u.id,`🇺🇸 Common Core · ${g.name} · ${u.t} (${u.code})`]))}
+function wkGradeBank(gr){if(wkUS()&&window.CC_GRADES){const g=window.CC_GRADES.find(x=>x.g===Math.max(0,Math.min(5,+gr||0)))||window.CC_GRADES[0];return 'cc:'+g.units[0].id}return gr<=0?'y1':gr===1?'y2':gr<=3?'y34':'y56'}
+function wkDefBank(){return wkUS()&&window.CC_GRADES?'cc:'+window.CC_GRADES[0].units[0].id:'y1'}
 function wkBankOpts(lang){if(lang==='ar')return Object.entries(AR_BANK).map(([k,v])=>[k,v[0]]);const t={buz:'Buzzy Bees',hon:'Honey Bees',bum:'Bumble Bees',cha:'Champion Bees'};
- return Object.entries(WK_BANK).map(([k,v])=>[k,v[0]]).concat(Object.keys(t).filter(x=>WROWS.some(w=>w.team===x)).map(x=>['team:'+x,'Your Spelling Bee list: '+t[x]]))}
+ const nc=Object.entries(WK_BANK).map(([k,v])=>[k,(wkUS()?'🇬🇧 ':'')+v[0]]),cc=wkCCOpts(),mine=Object.keys(t).filter(x=>WROWS.some(w=>w.team===x)).map(x=>['team:'+x,'Your Spelling Bee list: '+t[x]]);
+ return (wkUS()?cc.concat(nc):nc.concat(cc)).concat(mine)}
 function wkParse(txt){const out=[],seen=new Set();String(txt||'').split(/\n+/).forEach(line=>{let [w,...s]=line.split('|');w=(w||'').trim().replace(/\s+/g,' ');s=s.join('|').trim();
   if(!w||w.length>40)return;const k=w.toLowerCase();if(seen.has(k))return;seen.add(k);out.push(s?{w,s:s.slice(0,200)}:{w})});return out}
 function wkUnparse(ws){return (ws||[]).map(x=>x.s?x.w+' | '+x.s:x.w).join('\n')}
@@ -1243,7 +1249,7 @@ function wkTForm(){const f=WKF;const cls=xClasses(f.grade);const pool=KIDS.filte
   <div class="grid" style="grid-template-columns:minmax(260px,1fr) minmax(260px,1fr);gap:12px">
    <div><textarea id="wkf-w" rows="10" dir="${f.lang==='ar'?'rtl':'ltr'}" style="${f.lang==='ar'?"font-family:'Noto Naskh Arabic',serif;font-size:20px":''}" placeholder="${f.lang==='ar'?'كلمة واحدة في كل سطر.&#10;يمكنك إضافة جملة بعد العلامة |&#10;مَدْرَسَةٌ | ذَهَبْتُ إِلَى الْمَدْرَسَةِ صَبَاحًا.':'One word per line.&#10;Add a sentence after a | if you like:&#10;because | I stayed inside because it rained.'}">${esc(f.words)}</textarea>
     <div class="small muted">Sentences are optional. They are read aloud and used in <b>Fill the gap</b>.</div></div>
-   ${`<div><div class="row"><label style="margin:0">📚 Word bank</label><select id="wkf-bank" style="width:auto;flex:1" ${f.lang==='ar'?'dir="rtl"':''}>${wkBankOpts(f.lang).map(([k,l])=>`<option value="${k}" ${k===f.bank?'selected':''}>${esc(l)}</option>`).join('')}</select></div>
+   ${`<div><div class="row"><label style="margin:0">📚 Word bank</label><select id="wkf-bank" style="width:auto;flex:1;min-width:0;max-width:100%" ${f.lang==='ar'?'dir="rtl"':''}>${wkBankOpts(f.lang).map(([k,l])=>`<option value="${k}" ${k===f.bank?'selected':''}>${esc(l)}</option>`).join('')}</select></div>
     <div class="wkpick ${f.lang==='ar'?'arpick':''}" ${f.lang==='ar'?'dir="rtl"':''} style="max-height:230px;overflow:auto;margin-top:6px">${bank.map(w=>`<button class="wkw ${have.has(w.toLowerCase())?'on':''}" data-wkbank="${esc(w)}">${esc(w)}</button>`).join('')}</div>
     <div class="small muted">Click a word to add it to the list, or click again to take it out.${f.lang==='ar'?' Ready-made lists, organised by spelling rule. Please check them against your own Arabic programme.':''}</div></div>`}</div>
   ${f.lang==='ar'?`<div class="card" style="background:#FFFBEB;margin-top:12px"><b>Harakat (تشكيل)</b><div class="small muted" style="margin:4px 0 8px">How should harakat work in this list?</div>
@@ -1296,8 +1302,8 @@ function wkTCard(l){const {kids,ws,per,miss,errs}=wkTStats(l),td=xToday();const 
    <td class="small">${x.left.length===n?'<span class="muted">all words</span>':x.left.map(esc).join(', ')||'✅ all secure'}</td><td class="small">${x.back.length?x.back.map(esc).join(', '):'<span class="muted">—</span>'}</td></tr>`).join('')||`<tr><td colspan="7" class="muted">No children match this list yet.</td></tr>`}</tbody></table></div>
   <p class="small muted">↩ <b>Coming back</b>: words from this child’s earlier lists (last 5 weeks) that they spelt wrong in the test or never secured. They are added to this list’s practice automatically until the child secures them.</p>${paper?'<p class="small muted">Scores save as soon as you click away from the box.</p>':''}</details></div>`}
 function wkNewForm(src){const g=xGrades()[0];const mon=xMon();
- WKF={id:null,title:'Spelling: week of '+new Date(mon+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long'}),starts:xToday()>mon?xToday():mon,test_on:xThu(),who:'class',grade:WKV.grade==='all'?g:+WKV.grade,cls:'',grp:'',kids:[],pickG:WKV.grade==='all'?'all':WKV.grade,pickC:'all',gname:'',words:'',bank:'y1',mode:'online',pre:false,also:[],lang:'en',har:'ignore'};
- const f=WKF;f.cls=xClasses(f.grade)[0]||'';const gr=+f.grade;f.bank=gr<=0?'y1':gr===1?'y2':gr<=3?'y34':'y56';
+ WKF={id:null,title:'Spelling: week of '+new Date(mon+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long'}),starts:xToday()>mon?xToday():mon,test_on:xThu(),who:'class',grade:WKV.grade==='all'?g:+WKV.grade,cls:'',grp:'',kids:[],pickG:WKV.grade==='all'?'all':WKV.grade,pickC:'all',gname:'',words:'',bank:wkDefBank(),mode:'online',pre:false,also:[],lang:'en',har:'ignore'};
+ const f=WKF;f.cls=xClasses(f.grade)[0]||'';const gr=+f.grade;f.bank=wkGradeBank(gr);
  if(src){f.words=wkUnparse(src.words);f.mode=src.test_mode;f.pre=src.pretest;f.lang=src.lang||'en';f.har=(src.opts||{}).harakat||'ignore';if(f.lang==='ar')f.bank='ar:shams';
   if((src.student_ids||[]).length){const gp=WKGRP.find(x=>x.name===src.group_name);if(gp){f.who='group';f.grp=gp.id}else{f.who='kids';f.kids=[...src.student_ids]}}
   else if(src.class_name){f.who='class';f.grade=src.grade;f.cls=src.class_name}else{f.who='grade';f.grade=src.grade}}}
@@ -1330,7 +1336,7 @@ function wkTBind(){const v=$('#wkvg');if(v)v.onchange=e=>{WKV.grade=e.target.val
  const no=$('#wkf-none');if(no)no.onclick=()=>{keep();f.kids=[];renderWk()};
  const gd=$('#wkf-grpdel');if(gd)gd.onclick=()=>{keep();const gp=WKGRP.find(x=>+x.id===+f.grp);if(!gp)return;confirmBox('Delete the group “'+gp.name+'”?','Lists already set for this group stay as they are.','Delete',async()=>{const {error}=await sb.from('wk_groups').delete().eq('id',gp.id);if(error){toast('Couldn’t delete');return}WKGRP=WKGRP.filter(x=>x.id!==gp.id);f.grp=WKGRP[0]?WKGRP[0].id:'';renderWk();toast('Group deleted')},true)};
  {const ta=$('#toAr');if(ta)ta.onclick=e=>{e.preventDefault();try{sessionStorage.setItem('sb-lang','ar')}catch(x){}location.href='teacher-ar.html'}}
- document.querySelectorAll('[data-wklang]').forEach(b=>b.onclick=()=>{keep();f.lang=b.dataset.wklang;const gr=+f.grade;f.bank=f.lang==='ar'?(gr<=1?'ar:shams':gr<=3?'ar:wasl':'ar:hmid'):(gr<=0?'y1':gr===1?'y2':gr<=3?'y34':'y56');renderWk()});
+ document.querySelectorAll('[data-wklang]').forEach(b=>b.onclick=()=>{keep();f.lang=b.dataset.wklang;const gr=+f.grade;f.bank=f.lang==='ar'?(gr<=1?'ar:shams':gr<=3?'ar:wasl':'ar:hmid'):wkGradeBank(gr);renderWk()});
  {const bk=$('#wkf-bank');if(bk)bk.onchange=e=>{keep();f.bank=e.target.value;renderWk()}}
  document.querySelectorAll('[data-wkbank]').forEach(b=>b.onclick=()=>{keep();const w=b.dataset.wkbank,ws=wkParse(f.words);const i=ws.findIndex(x=>x.w.toLowerCase()===w.toLowerCase());
   if(i>=0)ws.splice(i,1);else{if(ws.length>=40){toast('A list can have up to 40 words');return}ws.push({w})}f.words=wkUnparse(ws);$('#wkf-w').value=f.words;b.classList.toggle('on',i<0);
