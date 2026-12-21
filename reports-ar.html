@@ -95,6 +95,13 @@ header{background:#14532D}header .right{margin-left:0;margin-right:auto}
 .rep .ar{font-family:'Noto Naskh Arabic','Geeza Pro',serif}.arm{color:#C62828;font-weight:900}
 .kids label{direction:rtl}
 .scale{transform-origin:top right}
+.rep .chart{border:.3mm solid #EFE6CC;border-radius:2.5mm;padding:2mm 3mm;margin-top:1.5mm}.rep .chart svg{width:100%;height:auto;display:block}
+.rep .lg{display:flex;gap:4mm;font-size:3mm;color:#46506B;font-weight:700}.rep .lg i{display:inline-block;width:3mm;height:3mm;border-radius:.8mm;margin-left:1mm;vertical-align:middle}
+.rep .grp{display:grid;grid-template-columns:repeat(4,1fr);gap:2.5mm}.rep .grp>div{border-radius:2.5mm;padding:2mm 2.5mm;min-height:22mm}.rep .grp .t{font-weight:900;margin-bottom:1mm}.rep .grp .nm{font-size:3.2mm;line-height:1.55}
+.rep .g1{background:#E3F0FF}.rep .g2{background:#E6F6EA}.rep .g3{background:#FFF3C4}.rep .g4{background:#F1F2F5}
+.rep .ct{width:100%;border-collapse:collapse;font-size:3.1mm}.rep .ct th{background:#14532D;color:#fff;padding:1.4mm 1.5mm;font-weight:800}.rep .ct td{padding:1.1mm 1.5mm;border-bottom:.3mm solid #EFE6CC}.rep .ct tr:nth-child(even) td{background:#FFFCF2}
+.rep .rl{display:flex;justify-content:space-between;gap:3mm;padding:1.5mm 0;border-bottom:.3mm solid #EFE6CC}
+.vt{display:inline-flex;border-radius:12px;overflow:hidden;border:2px solid #14532D}.vt button{border-radius:0;margin:0}
 </style>
 </head>
 <body dir="rtl">
@@ -159,7 +166,7 @@ function arRuleFor(w,typed){const rs=arRulesFor(w);if(!typed)return rs[0];const 
 
 let sb=null;try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){}
 let SCH=null,KIDS=[],PROG={},WKL=[],WKP=[],WKR=[],WKX=[],NOTES={},NOTESOK=false;
-let ST={grade:'all',cls:'all',sel:new Set(),prev:null,msg:'',sig:'',role:'معلّم الصف',sig2:'',role2:'',date:new Date().toLocaleDateString('ar-AE-u-nu-latn',{day:'numeric',month:'long',year:'numeric'}),showCode:true,logo:''};
+let ST={view:'kids',grade:'all',cls:'all',sel:new Set(),prev:null,msg:'',sig:'',role:'معلّم الصف',sig2:'',role2:'',date:new Date().toLocaleDateString('ar-AE-u-nu-latn',{day:'numeric',month:'long',year:'numeric'}),showCode:true,logo:''};
 try{const c=JSON.parse(localStorage.getItem('sb-cert')||'{}');if(c.logo)ST.logo=c.logo;const r=JSON.parse(localStorage.getItem('sb-report-ar')||'{}');Object.assign(ST,r,{sel:new Set(),prev:null})}catch(e){}
 function keep(){try{localStorage.setItem('sb-report-ar',JSON.stringify({msg:ST.msg,sig:ST.sig,role:ST.role,sig2:ST.sig2,role2:ST.role2,showCode:ST.showCode}))}catch(e){}}
 async function ALL(mk){const N=1000,out=[];for(let f=0;f<300000;){const {data,error}=await mk().range(f,f+N-1);if(error)return {data:out,error};const d=data||[];out.push(...d);if(d.length<N)break;f+=d.length}return {data:out,error:null}}
@@ -240,6 +247,7 @@ function page1(k,d){const p=d.p,pct=d.total?Math.round(d.sec.length/d.total*100)
  <div style="font-weight:800">التقدّم في قوائم الإملاء: ${pct}% متقنة</div><div class="bar"><i style="width:${pct}%;margin-right:0;margin-left:auto"></i></div>
  <h3>📋 القوائم الأسبوعية</h3>
  ${d.lists.length?d.lists.map(x=>`<div class="lst"><div><b>${esc(x.l.title)}</b> <span style="color:#6B7280">· الاختبار ${esc(fd(x.l.test_on))}</span></div><div>🔵 ${x.sec.length} من ${x.ws.length} متقنة</div><div>${x.test?`🏁 <b>${x.test.score} من ${x.test.total}</b>`:'<span style="color:#6B7280">لا يوجد اختبار بعد</span>'}</div></div>`).join(''):'<p style="margin:0">لا توجد قوائم إملاء عربية بعد.</p>'}
+ ${chartFor(k)}
  <h3>كيف ${gx(k,'يسير','تسير')} ${esc(k.first_name)} مع الكلمات</h3>
  <div class="cols"><div class="box b-sec"><div class="t">🔵 متقنة (${d.sec.length})</div><div class="small">كُتبت صحيحة 3 مرات متتالية</div>${wl(d.sec,12)}</div>
   <div class="box b-alm"><div class="t">🟢 قريبة من الإتقان (${d.alm.length})</div><div class="small">كُتبت صحيحة مؤخرًا</div>${wl(d.alm,12)}</div>
@@ -266,7 +274,7 @@ function page2(k,d,fb){const sch=s=>{const t=String((s.data||{}).t||''),w=s.word
  <div class="nx" style="grid-template-columns:1.3fr 1fr .9fr"><div><div class="t">🔤 الإملاء</div><ul>${fb.spell}</ul></div><div><div class="t">✍️ الجمل</div><ul>${fb.sent}</ul></div><div><div class="t">🏡 في البيت</div>${fb.home}</div></div>
  ${fb.comment?`<h3>🗒️ تعليق المعلّم</h3><div class="msg">${esc(fb.comment)}</div>`:''}
  ${ST.msg?`<h3>💬 رسالة من المدرسة</h3><div class="msg">${esc(ST.msg)}</div>`:''}
- ${practise.length?`<div data-opt="1"><h3>📝 كلمات للتدرّب في البيت</h3><table class="pr">${practise.map(w=>`<tr><td class="ar">${esc(w)}</td><td class="ar" style="color:#46506B">${d.sentFor(w)?esc(d.sentFor(w)):(()=>{const r=arRulesFor(w)[0];return r&&r.id!=='tricky'?`🔎 قاعدة: «${esc(r.name)}»`:''})()}</td></tr>`).join('')}</table></div>`:''}
+ ${practise.length?`<div data-opt="1"><h3>📝 كلمات للتدرّب في البيت</h3><table class="pr">${practise.map(w=>`<tr><td class="ar">${esc(w)}</td><td class="ar" style="color:#46506B">${d.sentFor(w)?esc(d.sentFor(w)):(()=>{const t=d.tricky.find(x=>x.w===w);let r=null;try{r=t?arRuleFor(w,t.typed[0]):arRulesFor(w)[0]}catch(e){r=arRulesFor(w)[0]}return r&&r.id!=='tricky'?`🔎 قاعدة: «${esc(r.name)}»`:''})()}</td></tr>`).join('')}</table></div>`:''}
  <h3>🏠 كيف تساعدون في البيت</h3>
  <div class="help"><div>📱 تدرّبوا معًا <b>10 دقائق كل يوم</b> على <b dir="ltr">${SITE}</b>${ST.showCode&&k.code?`<br>رمز النحلة: <span class="code" dir="ltr">${esc(fmtCode(k.code))}</span>`:''}<br><span style="color:#46506B">بعد الدخول اختاروا 🇦🇪 <b>الإملاء العربي</b>.</span></div>
   <div>🗣️ اطلبوا من ${esc(k.first_name)} أن <b>${gx(k,'يتهجّى','تتهجّى')} الكلمة بصوت عالٍ</b> حرفًا حرفًا، ثم ${gx(k,'يكتبها','تكتبها')}.</div>
@@ -274,6 +282,46 @@ function page2(k,d,fb){const sch=s=>{const t=String((s.data||{}).t||''),w=s.word
   <div data-opt="2">🌟 شجّعوا المحاولة! كل كلمة ${gx(k,'يتدرّب','تتدرّب')} عليها تصنع فرقًا.</div></div>
  <div class="foot">${sigs()}<div dir="ltr">Powered by ThinkNest</div></div>
  </div>`}
+function chartFor(k){const L=listsFor(k).map(l=>{const R=WKR.filter(r=>r.list_id===l.id&&r.student_id===k.id);const t=R.find(r=>r.kind==='test')||R.find(r=>r.kind==='paper'),p=R.find(r=>r.kind==='pre');return {l,t,p}}).filter(x=>x.t&&x.t.total).sort((a,b)=>String(a.l.test_on||'').localeCompare(String(b.l.test_on||''))).slice(-8);
+ if(!L.length)return '';const W=600,H=150,b=26,top=14,n=L.length,cw=(W-20)/n,bw=Math.min(46,cw*.32);const y=v=>top+(H-top-b)*(1-v);
+ let g=[0,.5,1].map(v=>`<line x1="10" x2="${W-10}" y1="${y(v)}" y2="${y(v)}" stroke="#EFE6CC" stroke-width="1"/><text x="${W-6}" y="${y(v)+4}" font-size="10" fill="#8A93A6" text-anchor="start">${v*100}%</text>`).join('');
+ L.forEach((x,i)=>{const cx=W-10-cw*(i+.5),tv=x.t.score/x.t.total;
+  if(x.p&&x.p.total){const pv=x.p.score/x.p.total;g+=`<rect x="${cx}" y="${y(pv)}" width="${bw}" height="${H-b-y(pv)}" rx="3" fill="#D6DAE3"/>`}
+  g+=`<rect x="${cx-bw}" y="${y(tv)}" width="${bw}" height="${H-b-y(tv)}" rx="3" fill="#14532D"/><text x="${cx-bw/2}" y="${y(tv)-3}" font-size="11" font-weight="800" fill="#14532D" text-anchor="middle">${x.t.score}/${x.t.total}</text>
+  <text x="${cx}" y="${H-8}" font-size="10" fill="#46506B" text-anchor="middle">${esc(fd(x.l.test_on))}</text>`});
+ return `<div data-opt="3"><h3>📈 التقدّم في الاختبارات</h3><div class="chart"><svg viewBox="0 0 ${W} ${H}" direction="rtl">${g}</svg><div class="lg"><span><i style="background:#14532D"></i>الاختبار</span>${L.some(x=>x.p)?'<span><i style="background:#D6DAE3"></i>الاختبار القبلي</span>':''}</div></div></div>`}
+function kidSum(k){const d=deep(k),has=hasData(k),pct=d.total?Math.round(d.sec.length/d.total*100):0;
+ const lvl=!has?4:(pct>=80||(d.tp!==null&&d.tp>=80&&pct>=50))?1:(pct>=50||(d.tp!==null&&d.tp>=60))?2:3;return {k,d,has,pct,lvl}}
+const LV={1:['🔵 متمكّن','g1'],2:['🟢 على المسار','g2'],3:['🟡 يحتاج دعمًا','g3'],4:['⚪ لم يبدأ بعد','g4']};
+function classLabel(){return (ST.grade==='all'?'كل الصفوف':GL(ST.grade))+(ST.cls==='all'?'':' · الشعبة '+ST.cls)}
+function classPages(kids){const S=kids.map(kidSum),act=S.filter(x=>x.has);
+ const avg=a=>a.length?Math.round(a.reduce((s,v)=>s+v,0)/a.length):null;const tps=act.map(x=>x.d.tp).filter(v=>v!==null);
+ const rules={},words={};act.forEach(x=>{const seen=new Set();x.d.tricky.forEach(t=>{(words[t.w]=words[t.w]||{w:t.w,n:0,kids:new Set()}).n+=t.n;words[t.w].kids.add(x.k.id);
+   let r=null;try{r=arRuleFor(t.w,t.typed[0])}catch(e){}if(r&&r.id!=='tricky'){const o=rules[r.id]=rules[r.id]||{r,kids:new Set(),ws:new Set()};o.kids.add(x.k.id);o.ws.add(t.w)}})});
+ const R=Object.values(rules).sort((a,b)=>b.kids.size-a.kids.size).slice(0,4),Wd=Object.values(words).sort((a,b)=>b.kids.size-a.kids.size||b.n-a.n).slice(0,10);
+ const grp=l=>S.filter(x=>x.lvl===l);const names=a=>a.length?a.map(x=>esc(x.k.first_name)).join('، '):'<span style="color:#8A93A6">—</span>';
+ const sup=grp(3);const supRule=(()=>{const c={};sup.forEach(x=>{if(x.d.top)(c[x.d.top.r.name]=(c[x.d.top.r.name]||0)+1)});return Object.entries(c).sort((a,b)=>b[1]-a[1])[0]})();
+ const p1=`<div class="rep">
+ <div class="hd">${ST.logo?`<div class="logo"><img src="${ST.logo}" alt=""></div>`:'<div style="font-size:11mm">🐝</div>'}<div><h1>ملخّص الصف — الإملاء العربي</h1><div class="sub">${esc(SCH?SCH.name:'')} · ${esc(classLabel())} · ${esc(ST.date)}</div></div></div>
+ <div class="stats" style="grid-template-columns:repeat(5,1fr);margin-top:3mm"><div class="st"><b>${kids.length}</b><span>👧👦 الطلاب</span></div><div class="st"><b>${act.length}</b><span>✏️ بدأوا التدرّب</span></div><div class="st"><b>${act.length?avg(act.map(x=>x.pct))+'%':'—'}</b><span>🔵 متوسط الإتقان</span></div><div class="st"><b>${tps.length?avg(tps)+'%':'—'}</b><span>🏁 متوسط الاختبارات</span></div><div class="st"><b>${act.reduce((s,x)=>s+x.d.sents.length,0)}</b><span>✍️ جمل مكتوبة</span></div></div>
+ <h3>👥 مجموعات الصف</h3>
+ <div class="grp">${[1,2,3,4].map(l=>`<div class="${LV[l][1]}"><div class="t">${LV[l][0]} (${grp(l).length})</div><div class="nm">${names(grp(l))}</div></div>`).join('')}</div>
+ <div class="small" style="color:#46506B;margin-top:1mm">متمكّن: 80% من الكلمات متقنة أو أكثر · على المسار: 50% أو أكثر · يحتاج دعمًا: أقل من 50%</div>
+ <h3>🔎 القواعد الإملائية الأكثر صعوبة في الصف</h3>
+ ${R.length?R.map(o=>`<div class="rl"><div><b>«${esc(o.r.name)}»</b> <span class="ar" style="color:#46506B">— ${[...o.ws].slice(0,4).map(esc).join('، ')}</span></div><div style="white-space:nowrap;font-weight:800">${o.kids.size} ${o.kids.size===1?'طالب':'طلاب'}</div></div>`).join(''):'<p style="margin:0">لا توجد أخطاء مسجّلة في الاختبارات بعد.</p>'}
+ <h3>🧩 الكلمات الأكثر خطأً</h3>
+ ${Wd.length?`<div class="words ar">${Wd.map(w=>`<span>${esc(w.w)} <small style="color:#B45309">(${w.kids.size})</small></span>`).join('')}</div>`:'<p style="margin:0">—</p>'}
+ <h3>🎯 اقتراحات للتخطيط</h3>
+ <div class="nx" style="grid-template-columns:1fr 1fr"><div><div class="t">للصف كاملًا</div><ul>${R[0]?`<li>درس قصير لمراجعة قاعدة «${esc(R[0].r.name)}» مع أمثلة من كلمات القائمة.</li>`:''}${Wd.length?`<li>إعادة التدرّب على: ${Wd.slice(0,4).map(w=>esc(w.w)).join('، ')}.</li>`:''}<li>تشجيع نشاط «استخدمها في جملة» و«اختبرني في البيت» كل أسبوع.</li></ul></div>
+ <div><div class="t">مجموعات صغيرة</div><ul>${sup.length?`<li>مجموعة دعم: ${names(sup)}${supRule?` — التركيز على قاعدة «${esc(supRule[0])}»`:''}.</li>`:''}${grp(4).length?`<li>متابعة من لم يبدأ بعد: ${names(grp(4))}.</li>`:''}${grp(1).length?`<li>تحدٍّ إضافي للمتمكّنين: ${names(grp(1))}.</li>`:''}${!sup.length&&!grp(4).length&&!grp(1).length?'<li>—</li>':''}</ul></div></div>
+ <div class="foot"><div>الصفحة 1 من 2 · ملخّص للمعلّم</div><div dir="ltr">Powered by ThinkNest</div></div></div>`;
+ const rows=S.slice().sort((a,b)=>a.lvl-b.lvl||b.pct-a.pct);
+ const p2=`<div class="rep"><div class="hd2"><span class="nm2">ملخّص الصف</span><span style="opacity:.8">· ${esc(classLabel())}</span><span style="margin-right:auto">الصفحة 2 من 2</span></div>
+ <h3>📋 تقدّم كل طالب</h3>
+ <table class="ct"><tr><th>الطالب</th><th>الشعبة</th><th>المتقنة</th><th>الاختبارات</th><th>جمل</th><th>في البيت</th><th>القاعدة للتركيز</th><th>المستوى</th></tr>
+ ${rows.map(x=>`<tr><td><b>${esc(x.k.first_name)} ${esc(x.k.last_name||'')}</b></td><td>${esc(x.k.class_name||'')}</td><td>${x.has?`${x.d.sec.length}/${x.d.total} (${x.pct}%)`:'—'}</td><td>${x.d.tp===null?'—':x.d.tp+'%'}</td><td>${x.d.sents.length||'—'}</td><td>${x.d.homes.length||'—'}</td><td>${x.d.top?'«'+esc(x.d.top.r.name)+'»':'—'}</td><td>${LV[x.lvl][0]}</td></tr>`).join('')}</table>
+ <div class="foot"><div>${sigs()}</div><div dir="ltr">Powered by ThinkNest</div></div></div>`;
+ return p1+p2}
 function report(k){const d=deep(k);return page1(k,d)+page2(k,d,feedback(k,d))}
 async function saveNote(id,patch,quiet){const cur=Object.assign({},NOTES[id]||{});cur.ar=Object.assign({},cur.ar||{},patch);NOTES[id]=cur;
  if(!NOTESOK){toast('لحفظ التعديلات، يجب تفعيل ملاحظات التقارير في Supabase أولًا',4200);return false}
@@ -309,10 +357,13 @@ function render(){const list=visible();const classes=[...new Set(KIDS.filter(k=>
   <label>🏡 في البيت</label><textarea data-f="home" rows="2">${val('home',strip(fb.auto.home))}</textarea>
   <label>🗒️ تعليق المعلّم (اختياري)</label><textarea data-f="comment" rows="3" placeholder="تعليق شخصي لأسرة ${esc(prev.first_name)}">${esc(n.comment||'')}</textarea>
  </div>`:''}
- </div><div><div class="card"><div class="row"><h3 style="font-size:19px">المعاينة</h3><span class="muted small">${prev?'تقرير '+esc(prev.first_name)+' · صفحتان':''}</span>${chosen.length>1&&ci>=0?`<button class="w sm" id="pvp">▶</button><span class="small muted">${ci+1} من ${chosen.length}</span><button class="w sm" id="pvn">◀</button>`:''}<div class="spacer"></div><button class="y" id="print" ${chosen.length?'':'disabled'}>🖨 طباعة ${chosen.length?chosen.length+' ':''}${chosen.length===1?'تقرير':'تقارير'}</button></div>
+ </div><div><div class="card"><div class="row" style="margin-bottom:10px"><div class="vt"><button class="${ST.view==='class'?'w':''} sm" data-view="kids">📄 تقارير الطلاب</button><button class="${ST.view==='class'?'':'w'} sm" data-view="class">📊 ملخّص الصف</button></div></div>
+ ${ST.view==='class'?`<div class="row"><h3 style="font-size:19px">ملخّص الصف</h3><span class="muted small">${esc(classLabel())} · ${visible().length} طالب · صفحتان للمعلّم</span><div class="spacer"></div><button class="y" id="printC" ${visible().length?'':'disabled'}>🖨 طباعة الملخّص</button></div>
+  <p class="small muted" style="margin:6px 0 0">يشمل الطلاب الظاهرين حسب الصف والشعبة المختارين في الخطوة 1.</p>
+  <div class="preview" style="margin-top:12px">${visible().length?`<div class="scale" id="sc">${classPages(visible())}</div>`:'<p class="muted">لا يوجد طلاب بعد.</p>'}</div></div></div></div>`:`<div class="row"><h3 style="font-size:19px">المعاينة</h3><span class="muted small">${prev?'تقرير '+esc(prev.first_name)+' · صفحتان':''}</span>${chosen.length>1&&ci>=0?`<button class="w sm" id="pvp">▶</button><span class="small muted">${ci+1} من ${chosen.length}</span><button class="w sm" id="pvn">◀</button>`:''}<div class="spacer"></div><button class="y" id="print" ${chosen.length?'':'disabled'}>🖨 طباعة ${chosen.length?chosen.length+' ':''}${chosen.length===1?'تقرير':'تقارير'}</button></div>
   <div class="preview" style="margin-top:12px">${prev?`<div class="scale" id="sc">${report(prev)}</div>`:'<p class="muted">لا يوجد طلاب بعد.</p>'}</div>
   ${chosen.filter(k=>!hasData(k)).length?`<p class="small" style="color:#B45309;font-weight:800;margin:10px 0 0">⚠️ ${chosen.filter(k=>!hasData(k)).length} من الطلاب المختارين لم يتدرّبوا على قوائم عربية بعد، وستكون تقاريرهم شبه فارغة.</p>`:''}
-  <p class="small muted">يُطبع على ورق A4، صفحتان لكل طالب. اطبعه على الوجهين ليصبح ورقة واحدة. أوقف <b>الرأس والتذييل</b> في نافذة الطباعة إن ظهرا.</p></div></div></div>`;
+  <p class="small muted">يُطبع على ورق A4، صفحتان لكل طالب. اطبعه على الوجهين ليصبح ورقة واحدة. أوقف <b>الرأس والتذييل</b> في نافذة الطباعة إن ظهرا.</p></div></div></div>`}`;
  fitPages($('#sc'));fit();bind(prev,chosen)}
 function fitPages(root){if(!root)return;root.querySelectorAll('.rep').forEach(rep=>{for(let o=1;o<=4&&rep.scrollHeight>rep.clientHeight+1;o++)rep.querySelectorAll(`[data-opt="${o}"]`).forEach(e=>e.remove())})}
 function fit(){const sc=$('#sc');if(!sc)return;const w=sc.parentElement.clientWidth-32;const k=Math.min(1,w/(210*3.78));sc.style.transform=`scale(${k})`;sc.parentElement.style.height=((297*2+6)*3.78*k+32)+'px'}
@@ -329,7 +380,9 @@ function bind(prev,chosen){$('#fg').onchange=e=>{ST.grade=e.target.value;ST.cls=
  if(prev){document.querySelectorAll('[data-f]').forEach(t=>t.onchange=async()=>{const f=t.dataset.f;const patch={[f]:t.value};if(f!=='comment')patch.src='edited';await saveNote(prev.id,patch);render()});
   document.querySelectorAll('[data-g]').forEach(b=>b.onclick=async()=>{await saveNote(prev.id,{g:b.dataset.g},true);render()});
   $('#reset').onclick=async()=>{const c=(((NOTES[prev.id]||{}).ar)||{}).comment||'';await saveNote(prev.id,{well:'',ebi:'',spell:'',sent:'',home:'',src:'auto',comment:c});render()}}
- $('#print').onclick=()=>{const pa=$('#printarea');pa.innerHTML=chosen.map(report).join('');fitPages(pa);setTimeout(()=>{window.print()},150)}}
+ document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{ST.view=b.dataset.view;render()});
+ if($('#printC'))$('#printC').onclick=()=>{const pa=$('#printarea');pa.innerHTML=classPages(visible());fitPages(pa);setTimeout(()=>{window.print()},150)};
+ if($('#print'))$('#print').onclick=()=>{const pa=$('#printarea');pa.innerHTML=chosen.map(report).join('');fitPages(pa);setTimeout(()=>{window.print()},150)}}
 start();
 })();
 </script>
