@@ -107,7 +107,12 @@ function newPassView(){$('#app').innerHTML=`<div class="card login"><h1 style="f
  $('#npb').onclick=async()=>{const v=$('#np').value;const m=$('#npm');if(v.length<8){m.textContent='8 characters or more, please.';m.className='msg show bad';return}const {error}=await sb.auth.updateUser({password:v});if(error){m.textContent='Couldn’t save. Please try the email link again.';m.className='msg show bad';return}history.replaceState(null,'',location.pathname);start()}}
 
 /* ---------- main page ---------- */
-async function load(){const {data,error}=await sb.rpc('parent_me');if(error||!data||data.error){$('#app').innerHTML='<div class="card">Couldn’t load your page. Please refresh.</div>';return false}ME=data;return true}
+async function load(){const {data,error}=await sb.rpc('parent_me');if(error||!data||data.error){$('#app').innerHTML='<div class="card">Couldn’t load your page. Please refresh.</div>';return false}ME=data;SPELL=null;if(ME.home){try{const r=await sb.rpc('parent_spell');if(!r.error)SPELL=r.data||'uk'}catch(e){}}return true}
+let SPELL=null;
+function spellCard(){if(!ME.home||!SPELL)return '';
+ return `<div class="card"><h2 style="font-size:20px">🔤 Spelling for home practice</h2><p class="muted small" style="margin-top:4px">Choose British or American spelling for your home account. Words, the voice and marking all follow this choice, and your children keep their progress if you change it.</p>
+  <div class="row">${[['uk','🇬🇧 British spelling','colour, favourite, centre'],['us','🇺🇸 American spelling','color, favorite, center']].map(([k,l,d])=>`<button class="${SPELL===k?'':'w'}" data-spell="${k}" style="text-align:left">${l}<br><span class="small" style="font-weight:600;opacity:.8">${d}</span></button>`).join('')}</div>
+  <p class="small muted" style="margin:8px 0 0">Children can also switch on their own device with the 🇬🇧 UK / 🇺🇸 US button at the top of their page.</p></div>`}
 async function start(){if(!sb){$('#app').innerHTML='<div class="card">Can’t connect. Please check the internet.</div>';return}
  if(RECOVERY||/type=recovery/.test(location.hash)){RECOVERY=false;newPassView();return}
  const {data:{session}}=await sb.auth.getSession();if(!session){loginView('in');return}
@@ -157,8 +162,9 @@ function render(){const kids=ME.kids||[];
    :ADD==='home'?`<p class="muted">Your child gets their own bee code to practise at home with home spelling words. It’s free for 7 days.</p><div class="row"><input id="hname" placeholder="First name" maxlength="40" style="max-width:220px"><select id="hgrade" style="max-width:160px">${[0,1,2,3,4,5].map(g=>`<option value="${g}">${GL(g)}</option>`).join('')}</select><button id="hdo">Make a home account</button><button class="w" data-add="">Cancel</button></div>`
    :`<div class="grid2"><button class="choice" data-add="link"><div class="e">🏫</div><div><b>My child’s school uses the Spelling Bee</b><span>Link to your child’s school account with their bee code.</span></div></button>
      <button class="choice" data-add="home"><div class="e">🏡</div><div><b>My child’s school doesn’t use it</b><span>Make a home account for your child. Free for 7 days.</span></div></button></div>`}</div>`;
- $('#app').innerHTML=hello+trialCard()+kidCards+addCard;bind()}
+ $('#app').innerHTML=hello+trialCard()+spellCard()+kidCards+addCard;bind()}
 function bind(){
+ document.querySelectorAll('[data-spell]').forEach(b=>b.onclick=async()=>{const v=b.dataset.spell;if(v===SPELL)return;b.disabled=true;const {data,error}=await sb.rpc('parent_set_spell',{p_spell:v});b.disabled=false;if(error||!data||data.error){toast('Couldn’t save. Please try again.');return}SPELL=v;render();toast(v==='us'?'🇺🇸 American spelling saved ✓':'🇬🇧 British spelling saved ✓')});
  document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{ADD=b.dataset.add||null;render()});
  const ld=$('#ldo');if(ld)ld.onclick=async()=>{const c=$('#lcode').value.trim();if(c.replace(/[^a-z0-9]/gi,'').length<4){toast('Please type the whole bee code');return}ld.disabled=true;
   const {data,error}=await sb.rpc('parent_link',{p_code:c});ld.disabled=false;

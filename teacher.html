@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="cc-bank.js"></script>
+<script src="us-spell.js"></script>
 <script src="invite.js"></script>
 <script src="avatar.js"></script>
 <script src="spell.js"></script>
@@ -486,7 +487,7 @@ function kidTimeline(id){const k=KIDS.find(x=>x.id===id);if(!k)return;const toda
 
 /* ---------- school settings, teachers, plan ---------- */
 let SCHOOL=null,PLANS=[],SDRAFT=null,TEACH=[];
-async function loadSchool(){try{const [{data:s},{data:p},{data:t}]=await Promise.all([sb.rpc('my_school_info'),sb.from('plans').select('*').order('sort'),sb.from('teachers').select('email')]);SCHOOL=s||null;PLANS=p||[];TEACH=(t||[]).map(x=>x.email).sort();if(SCHOOL&&SCHOOL.slug){try{localStorage.setItem('sb-teacher-slug',SCHOOL.slug)}catch(e){}}kidsLink()}catch(e){}}
+async function loadSchool(){try{const [{data:s},{data:p},{data:t}]=await Promise.all([sb.rpc('my_school_info'),sb.from('plans').select('*').order('sort'),sb.from('teachers').select('email')]);SCHOOL=s||null;PLANS=p||[];TEACH=(t||[]).map(x=>x.email).sort();if(SCHOOL&&SCHOOL.slug){try{localStorage.setItem('sb-teacher-slug',SCHOOL.slug)}catch(e){}}kidsLink();try{usTeach()}catch(e){}}catch(e){}}
 function kidsLink(){let sl=SCHOOL&&SCHOOL.slug;if(!sl){try{sl=localStorage.getItem('sb-teacher-slug')}catch(e){}}const u=sl?'./?s='+encodeURIComponent(sl):'./';document.querySelectorAll('#toKids,.toKids').forEach(a=>a.href=u)}
 function schoolBanner(){if(!SCHOOL)return '';const d=SCHOOL.days_left;
  if(!SCHOOL.active)return `<div class="card warn" style="margin-bottom:14px"><b>⏸ Your Spelling Bee plan has ended.</b> Children can’t practise until it’s renewed. <button class="y sm" data-goplan="1">Choose a plan</button></div>`;
@@ -1187,7 +1188,16 @@ const AR_BANK={
  'ar:hmid':['الهمزة المتوسطة · Grades 4–5','سأل رأس فأر يأكل كأس سؤال مؤمن فؤاد مؤتمر رؤوس بئر ذئب رئيس طائرة قائد أسئلة بيئة قراءة تساءل'],
  'ar:hend':['الهمزة المتطرفة · Grades 4–5','سماء ماء دفء جزء شيء ضوء هدوء صحراء بدأ قرأ ملجأ خطأ يقرأ تباطؤ لؤلؤ شاطئ قارئ هادئ دافئ'],
  'ar:hadhf':['حذف الألف من بعض الكلمات · Grade 5','هذا هذه هؤلاء ذلك أولئك لكن هكذا الله الرحمن إله']};
-function wkBankWords(k){if(k&&k.startsWith('cc:')){const u=window.CC_UNIT&&window.CC_UNIT(k.slice(3));return u?u.w.split(/\s+/).filter(Boolean):[]}if(k&&k.startsWith('ar:')){const b=AR_BANK[k];return b?b[1].split(/\s+/).filter(Boolean):[]}if(k&&k.startsWith('team:'))return WROWS.filter(w=>w.team===k.slice(5)).map(w=>w.word);const b=WK_BANK[k];return b?b[1].split(/\s+/).filter(Boolean):[]}
+function wkBankWords(k){const r=wkBankWords0(k);return wkUS()&&typeof usWord==='function'&&!(k&&(k.startsWith('cc:')||k.startsWith('ar:')))?r.map(usWord):r}
+function wkBankWords0(k){if(k&&k.startsWith('cc:')){const u=window.CC_UNIT&&window.CC_UNIT(k.slice(3));return u?u.w.split(/\s+/).filter(Boolean):[]}if(k&&k.startsWith('ar:')){const b=AR_BANK[k];return b?b[1].split(/\s+/).filter(Boolean):[]}if(k&&k.startsWith('team:'))return WROWS.filter(w=>w.team===k.slice(5)).map(w=>w.word);const b=WK_BANK[k];return b?b[1].split(/\s+/).filter(Boolean):[]}
+/* 🇺🇸 American schools: the teacher page shows words in American spelling (words are saved as before) */
+let US_OBS=null;
+function usTeachOn(){return typeof usText==='function'&&wkUS()}
+function usConv(root){const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const ns=[];while((n=tw.nextNode()))ns.push(n);
+ ns.forEach(x=>{const p=x.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName))return;const v=usText(x.nodeValue);if(v!==x.nodeValue)x.nodeValue=v})}
+function usTeach(){const app=document.getElementById('app');if(!app)return;
+ if(!usTeachOn()){if(US_OBS){US_OBS.disconnect();US_OBS=null;location.reload()}return}
+ usConv(app);if(!US_OBS){US_OBS=new MutationObserver(ms=>{if(!usTeachOn())return;ms.forEach(m=>{if(m.type==='characterData'){const t=m.target,p=t.parentNode;if(p&&!/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)){const v=usText(t.nodeValue);if(v!==t.nodeValue)t.nodeValue=v}}else m.addedNodes.forEach(nd=>{if(nd.nodeType===1)usConv(nd);else if(nd.nodeType===3&&nd.parentNode&&!/^(SCRIPT|STYLE|TEXTAREA)$/.test(nd.parentNode.nodeName)){const v=usText(nd.nodeValue);if(v!==nd.nodeValue)nd.nodeValue=v}})})});US_OBS.observe(app,{childList:true,subtree:true,characterData:true})}}
 function wkUS(){return !AJAC_T&&!!(SCHOOL&&SCHOOL.settings&&SCHOOL.settings.spell==='us')}
 function wkCCOpts(){if(AJAC_T||!window.CC_GRADES)return [];return window.CC_GRADES.flatMap(g=>g.units.map(u=>['cc:'+u.id,`🇺🇸 Common Core · ${g.name} · ${u.t} (${u.code})`]))}
 function wkGradeBank(gr){if(wkUS()&&window.CC_GRADES){const g=window.CC_GRADES.find(x=>x.g===Math.max(0,Math.min(5,+gr||0)))||window.CC_GRADES[0];return 'cc:'+g.units[0].id}return gr<=0?'y1':gr===1?'y2':gr<=3?'y34':'y56'}
