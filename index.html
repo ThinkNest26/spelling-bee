@@ -6,7 +6,7 @@
 <title>The Big Spelling Bee — for primary schools</title>
 <meta name="description" content="A fun Spelling Bee for primary schools: practice, games, avatars and streaks for children, plus class rounds, a Grand Final screen, certificates and reports for teachers.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="spell.js"></script>
 <style>
@@ -342,8 +342,8 @@ button.mv{font-size:28px;padding:10px 34px}
 .signbtn:hover{background:#FFF8E1}
 .signme{font-weight:800;font-size:15px;color:var(--aa);white-space:nowrap}
 .smodal{position:fixed;inset:0;background:rgba(20,26,43,.55);display:grid;place-items:center;z-index:80;padding:18px}
-.smodal .sbox{background:#FFFDF6;border-radius:28px;padding:26px;max-width:540px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25)}
-.schoices{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:18px}
+.smodal .sbox{background:#FFFDF6;border-radius:28px;padding:26px;max-width:760px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.schoices{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
 .schoice{background:#fff;border:3px solid #F1E3B3;border-radius:22px;padding:18px 12px;cursor:pointer;text-decoration:none;color:inherit;display:block;font:inherit}
 .schoice:hover{border-color:var(--y,#F5B800);transform:translateY(-2px)}
 .schoice .e{font-size:46px}.schoice b{display:block;font-size:20px;margin-top:6px;color:var(--aa)}.schoice span{display:block;font-size:14px;color:#6B7280;margin-top:4px}
@@ -388,6 +388,10 @@ button.sm{font-size:15px;padding:7px 14px}
 .wkban .e{font-size:48px}.wkban .rkl{color:#BFDBFE}.wkban .prog{background:rgba(255,255,255,.25);margin:8px 0 0;height:12px}.wkban .prog i{background:#FFD54A}
 .wklists{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 .wkcard{background:#fff;border:3px solid #93C5FD;border-radius:24px;padding:18px;text-align:left;box-shadow:0 5px 0 #BFDBFE}.wkcard.old{opacity:.75;border-color:var(--line);box-shadow:none}
+.wkar .ans,.wkar .big,.wkar .wc,.wkar .blanks,.wkar .tiles,.wkar .gapsent,.wkar .wordgrid,.wkar .wkback{font-family:'Noto Naskh Arabic',Fredoka,serif;direction:rtl}
+.wkar .ans{text-align:center}.wkar .blanks span{min-width:clamp(30px,6vw,50px)}.wkar .wc{font-size:24px}
+.arkb button{font-family:'Noto Naskh Arabic',serif;font-size:24px;min-width:44px}.arkb .r.har button{background:#FFF3C4}
+.wkcard .ttl,.wkar h1,.wkar .f{unicode-bidi:plaintext}
 .wkhome{display:inline-block;background:#FCE7F3;color:#9D174D;border-radius:999px;padding:2px 10px;font:800 13px Nunito,Arial;vertical-align:middle}
 .wkpct{font:700 28px Fredoka,Arial;color:#2563EB}
 .wkback{background:#F5F3FF;border:3px dashed #C4B5FD;border-radius:22px;padding:14px 16px;margin:0 0 16px;text-align:left}
@@ -757,7 +761,7 @@ function playClip(t){const n=CLIP[t];if(!n)return false;
  if(!HAVE.has(n))return false;
  try{playFile('audio/'+n+'.m4a',err=>{if(err&&err.name==='NotAllowedError'){note('Tap 🔊 to hear Kate.');return}HAVE.delete(n);say(t)});return true}catch(e){return false}}
 let lastU=null; /* keep a reference so Safari/Chrome don't cut the word off */
-function say(t,el,opts){if(!t)return;opts=opts||{};if(!CLIP[t]&&!Object.keys(CLIP).length)buildClips();
+function say(t,el,opts){if(!t)return;if(/[\u0600-\u06FF]/.test(String(t))){arSay(t,el);return}opts=opts||{};if(!CLIP[t]&&!Object.keys(CLIP).length)buildClips();
  if(!HAVE_LOADED&&!opts.noclip){HAVE_P.then(()=>say(t,el,opts));return}
  if(el){el.classList.add('talking');setTimeout(()=>el.classList.remove('talking'),1400)}
  if(!opts.noclip&&playClip(t))return;
@@ -1416,7 +1420,7 @@ document.addEventListener('input',e=>{if(e.target.id!=='ans')return;if(V.screen=
 
 function render(){
  try{champSplash()}catch(e){}
- document.body.classList.toggle('nocopy',!!ME);
+ document.body.classList.toggle('nocopy',!!ME);document.body.classList.toggle('wkar',!!ME&&V.team==='wk'&&!!WK.cur&&WK.cur.lang==='ar'&&!['wkhub','avatar'].includes(V.screen));
  const a=$('#app');
  if(V.screen==='home')a.innerHTML=home();
  else if(!ME){V={screen:'home',team:null};a.innerHTML=home()}
@@ -1927,14 +1931,14 @@ function testView(){
 
 /* Missing letters */
 let MS=null;
-function newMiss(){const t=T(V.team);const ws=WORDS[t.id].filter(w=>w.length>=3);const lf=ME&&V.team===ME.team?actLeftWords('missa'):[];const w=pick(lf.length?lf:ws);const idxs=shuffle([...w].map((c,i)=>i)).slice(0,Math.min(t.blanks,Math.max(1,w.length-2))).sort((a,b)=>a-b);
+function newMiss(){if(wkAr()){const ws=WORDS.wk.map(arStrip).filter(w=>w.length>=3);const w=pick(ws.length?ws:WORDS.wk.map(arStrip));const nb=Math.min(T('wk').blanks,Math.max(1,w.length-2));const idxs=shuffle([...w].map((c,i)=>i).filter(i=>w[i]!==' ')).slice(0,nb).sort((a,b)=>a-b);const need=idxs.map(i=>w[i]);const extra=shuffle([...AR_LETTERS+'أإءؤئى'].filter(c=>!need.includes(c))).slice(0,Math.max(3,6-need.length));MS={w,idxs,fill:[],tiles:shuffle(need.concat(extra)),fb:null};return}const t=T(V.team);const ws=WORDS[t.id].filter(w=>w.length>=3);const lf=ME&&V.team===ME.team?actLeftWords('missa'):[];const w=pick(lf.length?lf:ws);const idxs=shuffle([...w].map((c,i)=>i)).slice(0,Math.min(t.blanks,Math.max(1,w.length-2))).sort((a,b)=>a-b);
  const need=idxs.map(i=>w[i].toLowerCase());const letters='abcdefghijklmnopqrstuvwxyz';const extra=shuffle([...letters].filter(c=>!need.includes(c))).slice(0,Math.max(3,6-need.length));
  MS={w,idxs,fill:[],tiles:shuffle(need.concat(extra)),fb:null}}
 /* ---------- Fill the gap ---------- */
 let GP=null;
-function gapWords(){return WORDS[V.team].filter(w=>SENT[w]&&new RegExp('\\b'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i').test(SENT[w]))}
+function gapWords(){if(wkAr())return WORDS.wk.filter(w=>SENT[w]&&arStrip(SENT[w]).includes(arStrip(w)));return WORDS[V.team].filter(w=>SENT[w]&&new RegExp('\\b'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i').test(SENT[w]))}
 function newGap(){const p=prog(V.team);const ws=shuffle(gapWords());const fresh=ws.filter(w=>!wordDone(V.team,w));const list=(fresh.length>=10?fresh:fresh.concat(ws.filter(w=>!fresh.includes(w)))).slice(0,10);GP={list,i:0,val:'',fb:null,score:0,missed:[],done:false}}
-function gapSentence(w,reveal){const s=SENT[w]||'';const re=new RegExp('\\b('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')\\b','i');const m=s.match(re);if(!m)return esc(s);
+function gapSentence(w,reveal){if(wkAr()){const s=SENT[w]||'';const i=s.indexOf(w);if(i<0)return esc(s);return esc(s.slice(0,i))+(reveal?`<span class="gapw ${GP&&GP.fb==='ok'?'ok':'bad'}">${esc(w)}</span>`:'<span class="gapb">؟</span>')+esc(s.slice(i+w.length))}const s=SENT[w]||'';const re=new RegExp('\\b('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')\\b','i');const m=s.match(re);if(!m)return esc(s);
  const i=m.index;return esc(s.slice(0,i))+(reveal?`<span class="gapw ${GP&&GP.fb==='ok'?'ok':'bad'}">${esc(m[1])}</span>`:'<span class="gapb">?</span>')+esc(s.slice(i+m[1].length))}
 function sayGap(w){say(SENT[w]||w)}
 function gapView(){
@@ -1963,10 +1967,10 @@ function doneView(){const s=TS.score,n=TS.list.length;const stars=s===n?'🌟�
  ${TS.missed.length?`<p class="muted">Practise these words again:</p><div class="wordgrid" style="max-width:640px;margin:0 auto">${TS.missed.map(w=>`<div class="wc" data-say="${esc(w)}">🔊 ${esc(w)}</div>`).join('')}</div>`:''}
  <div class="row" style="margin-top:20px"><button class="y" data-ts="again">Another test 🎧</button><button class="w" data-go="team">Back to my bee</button></div></div>`}
 
-function kb(){if(!T(V.team).kb)return '';const rows=['qwertyuiop','asdfghjkl','zxcvbnm'];return `<div class="kb">${rows.map((r,i)=>`<div class="r">${[...r].map(c=>`<button data-k="${c}">${c}</button>`).join('')}${i===2?'<button class="wide" data-k="back">⌫</button>':''}</div>`).join('')}</div>`}
+function kb(){if(wkAr())return arKb();if(!T(V.team).kb)return '';const rows=['qwertyuiop','asdfghjkl','zxcvbnm'];return `<div class="kb">${rows.map((r,i)=>`<div class="r">${[...r].map(c=>`<button data-k="${c}">${c}</button>`).join('')}${i===2?'<button class="wide" data-k="back">⌫</button>':''}</div>`).join('')}</div>`}
 function after(){const i=$('#ans');if(i&&!i.disabled&&!T(V.team).kb)i.focus()}
 function readAns(){const i=$('#ans');const v=i?i.value.trim():'';if(v){LASTANS=v;LASTANST=Date.now()}return v}
-function same(a,b){return a.trim().toLowerCase()===b.toLowerCase()}
+function same(a,b){if(wkAr())return arSame(a,b);return a.trim().toLowerCase()===b.toLowerCase()}
 
 document.addEventListener('click',e=>{
  const cb=e.target.closest('[data-code],[data-logout]');
@@ -2046,7 +2050,7 @@ function gStart(id){if(id==='gdetect'){detStart();return}if(id==='gbuild'){hbSta
 function gamesView(){const w=gWins();
  return `<div class="row" style="justify-content:space-between;margin-bottom:6px"><button class="back" data-go="team">← Back</button><div class="f" style="font-size:22px">🎮 Spelling games</div></div>
  <p class="muted" style="text-align:center;margin-bottom:16px">Pick a game! Every word you spell right wins a ⭐.</p>
- <div class="acts">${GAMES.filter(g=>V.team!=='wk'||WK_GAMES.includes(g.id)).map(g=>`<div class="act game" data-g="${g.id}">${g.isNew?'<div class="gnew">NEW</div>':''}<div class="e">${g.e}</div><h3>${g.name}</h3><p>${g.p}</p>${w[g.id]?`<div class="gwon">🏆 Won ${w[g.id]} ${w[g.id]===1?'time':'times'}</div>`:''}</div>`).join('')}</div>`}
+ <div class="acts">${GAMES.filter(g=>V.team!=='wk'||(wkAr()?WK_GAMES_AR:WK_GAMES).includes(g.id)).map(g=>`<div class="act game" data-g="${g.id}">${g.isNew?'<div class="gnew">NEW</div>':''}<div class="e">${g.e}</div><h3>${g.name}</h3><p>${g.p}</p>${w[g.id]?`<div class="gwon">🏆 Won ${w[g.id]} ${w[g.id]===1?'time':'times'}</div>`:''}</div>`).join('')}</div>`}
 
 /* 1. Bee to the Hive */
 function hiveView(){const n=G.goal;
@@ -3023,8 +3027,8 @@ function wkMode(){const s=ME&&ME.school&&ME.school.settings;const m=s&&s.mode;re
 function wkOn(){return !!ME}
 function wkOnly(){return !!ME&&wkMode()==='weekly'}
 function WKT(){const g=ME?+ME.grade:3,c=WK.cur;return {id:'wk',name:c?c.title:'My spelling words',e:'📝',label:'My Spelling Words',yr:'',blanks:g<=1?1:g<=3?2:3,kb:g<=1}}
-function wkWords(l){return (l&&Array.isArray(l.words)?l.words:[]).map(x=>typeof x==='string'?x:x&&x.w).filter(Boolean)}
-function wkCarry(l){const own=new Set(wkWords(l).map(w=>w.toLowerCase()));return (l&&Array.isArray(l.carry)?l.carry:[]).filter(x=>x&&x.w&&!own.has(String(x.w).toLowerCase()))}
+function wkWords(l){return (l&&Array.isArray(l.words)?l.words:[]).map(x=>typeof x==='string'?x:x&&x.w).filter(Boolean).map(w=>wkShown(w,l))}
+function wkCarry(l){const own=new Set(wkWords(l).map(w=>w.toLowerCase()));return (l&&Array.isArray(l.carry)?l.carry:[]).filter(x=>x&&x.w).map(x=>Object.assign({},x,{w:wkShown(x.w,l)})).filter(x=>!own.has(String(x.w).toLowerCase()))}
 function wkFmt(d){try{return new Date(String(d).slice(0,10)+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}catch(e){return d}}
 function wkToday(l){return (l&&l.today)||dubaiDay()}
 function wkTestOpen(l){return l&&l.test_mode!=='paper'&&dubaiDay()>=String(l.test_on).slice(0,10)}
@@ -3032,7 +3036,7 @@ function wkNeedsPre(l){return l&&l.pretest&&!(l.res&&l.res.pre)}
 function wkSecure(l){const p=WK.pr[l.id];if(!p)return 0;return wkWords(l).filter(w=>p.sec&&p.sec[w]).length}
 function wkPrFrom(l){const old=WK.pr[l.id],busy=readQ().some(x=>x.t==='wk'&&x.l===l.id);
  const p={stars:0,ok:{},bad:{},run:{},sec:{},last:{},lrun:{},sday:{},gw:old&&old.gw||{}};
- Object.entries(l.prog||{}).forEach(([w,r])=>{p.ok[w]=+r.ok||0;p.bad[w]=+r.bad||0;p.run[w]=+r.run||0;if(r.sec)p.sec[w]=String(r.sec).slice(0,10);if(r.last!==null&&r.last!==undefined)p.last[w]=!!r.last});
+ Object.entries(l.prog||{}).forEach(([w0,r])=>{const w=wkShown(w0,l);p.ok[w]=+r.ok||0;p.bad[w]=+r.bad||0;p.run[w]=+r.run||0;if(r.sec)p.sec[w]=String(r.sec).slice(0,10);if(r.last!==null&&r.last!==undefined)p.last[w]=!!r.last});
  wkCarry(l).forEach(c=>{const w=c.w;p.ok[w]=+c.ok||0;p.bad[w]=Math.max(1,+c.bad||0);p.run[w]=Math.min(+c.run||0,SEC_RUN-1);p.last[w]=false;delete p.sec[w]});
  if(old&&busy){['ok','bad','run'].forEach(k=>{for(const w in old[k])p[k][w]=Math.max(+p[k][w]||0,+old[k][w]||0)});for(const w in old.sec)p.sec[w]=p.sec[w]||old.sec[w];for(const w in old.last)p.last[w]=old.last[w]}
  WK.pr[l.id]=p}
@@ -3042,13 +3046,13 @@ async function wkLoad(force){if(!ME||!db()||WK.loading)return;if(WK.code===ME.co
   if(WK.cur){const n=WK.lists.find(l=>l.id===WK.cur.id);if(n)wkUse(n);else WK.cur=null}
   if(['team','wkhub'].includes(V.screen))render()}
  catch(e){}finally{WK.loading=false}}
-function wkUse(l){WK.cur=l;WORDS.wk=wkWords(l).concat(wkCarry(l).map(c=>c.w));wkCarry(l).forEach(c=>{if(c.s&&!SENT[c.w])SENT[c.w]=c.s});if(!WK.pr[l.id])wkPrFrom(l);PR.wk=WK.pr[l.id];(l.words||[]).forEach(x=>{if(x&&x.w&&x.s)SENT[x.w]=x.s;else if(x&&x.w&&!SENT[x.w]&&SENT0[x.w])SENT[x.w]=SENT0[x.w]})}
+function wkUse(l){WK.cur=l;if(l.lang==='ar')wkArPrep(l);WORDS.wk=wkWords(l).concat(wkCarry(l).map(c=>c.w));wkCarry(l).forEach(c=>{if(c.s&&!SENT[c.w])SENT[c.w]=c.s});if(!WK.pr[l.id])wkPrFrom(l);PR.wk=WK.pr[l.id];(l.words||[]).forEach(x=>{if(!x||!x.w)return;const w=wkShown(x.w,l);if(x.s)SENT[w]=l.lang==='ar'&&wkHar(l)==='hide'?arStrip(x.s):x.s;else if(!SENT[w]&&SENT0[w])SENT[w]=SENT0[w]})}
 /* one practice attempt on a weekly word */
 function wkAward(w,ok){const l=WK.cur;if(!l||!ME)return;const p=prog('wk'),m=prog(ME.team);bumpStreak(m,ME.team);
  if(ok){p.run[w]=(p.run[w]||0)+1;if(!p.sec[w]){m.stars=(m.stars||0)+1;LASTSTAR=true;if(p.run[w]>=SEC_RUN){p.sec[w]=dubaiDay();setTimeout(()=>{try{note('🔵 “'+w+'” is now secure!')}catch(e){}},900)}}else LASTSTAR=false;p.ok[w]=(p.ok[w]||0)+1}
  else{p.bad[w]=(p.bad[w]||0)+1;p.run[w]=0}
  p.last[w]=!!ok;savePR();
- const q=readQ();q.push({id:Date.now()+'-'+Math.random().toString(36).slice(2,7),w,ok,a:V.screen,t:'wk',l:l.id});writeQ(q.slice(-500));flush()}
+ const q=readQ();q.push({id:Date.now()+'-'+Math.random().toString(36).slice(2,7),w:l.lang==='ar'?(WKMAP[w]||w):w,ok,a:V.screen,t:'wk',l:l.id});writeQ(q.slice(-500));flush()}
 
 /* ---------- 🏠 banner on the Spelling Bee page ---------- */
 function wkBanner(){if(!wkOn()){return ''}if(WK.lists===null){wkLoad();return ''}if(!WK.lists.length)return '';
@@ -3089,13 +3093,13 @@ function wkTeamView(){const l=WK.cur;if(!l){V.screen='wkhub';return wkHubView()}
   <div class="act" data-go="lcwc"><div class="e">👀</div><h3>Look, Cover, Write</h3><p>Look at the word, cover it, write it, check it!</p></div>
   <div class="act" data-go="miss"><div class="e">🧩</div><h3>Missing letters</h3><p>Find the letters that fell out of the word!</p></div>
   ${hasGap?'<div class="act" data-go="gap"><div class="e">📝</div><h3>Fill the gap</h3><p>Listen to the sentence and spell the missing word.</p></div>':''}
-  <div class="act" data-x="rules"><div class="e">💡</div><h3>Spelling rules</h3><p>Learn the rules behind your words and practise word families.</p></div>
+  ${l.lang==='ar'?'':`<div class="act" data-x="rules"><div class="e">💡</div><h3>Spelling rules</h3><p>Learn the rules behind your words and practise word families.</p></div>
   <div class="act" data-x="sent"><div class="e">✍️</div><h3>Use it in a sentence</h3><p>Choose one of your words and write your own sentence. +2 ⭐ each!</p></div>
-  <div class="act" data-x="family"><div class="e">🏡</div><h3>Test me at home</h3><p>Choose 5 of your words, lock them, and get tested by a grown-up! +5 ⭐</p></div>
-  <div class="act games" data-go="games"><div class="e">🎮</div><h3>Spelling games</h3><p>Bee to the Hive, Honey Catch, Grow a Garden, Bee Race and more, with your spelling words!</p></div>
+  <div class="act" data-x="family"><div class="e">🏡</div><h3>Test me at home</h3><p>Choose 5 of your words, lock them, and get tested by a grown-up! +5 ⭐</p></div>`}
+  <div class="act games" data-go="games"><div class="e">🎮</div><h3>Spelling games</h3><p>${l.lang==='ar'?'Bee to the Hive, Grow a Garden and Bee Race with your Arabic words!':'Bee to the Hive, Honey Catch, Grow a Garden, Bee Race and more, with your spelling words!'}</p></div>
   <div class="act shop" data-go="avatar"><div class="avact">${avatarSVG(myP().avatar,72)}</div><h3>My avatar & Bee Shop</h3><p>Spend your stars on clothes, hats, pets and more!</p></div>
  </div>`}
-const WK_GAMES=['ghive','gcatch','ggarden','grace','gballoon','gbuild'];
+const WK_GAMES=['ghive','gcatch','ggarden','grace','gballoon','gbuild'],WK_GAMES_AR=['ghive','ggarden','grace'];
 
 /* ---------- 📋 quick check (pre-test) and 🏁 end-of-week test: no help, one go ---------- */
 var WT=null;
@@ -3121,7 +3125,8 @@ async function wkTestNext(){if(!WT||WT.done)return;const w=WT.list[WT.i],v=readA
  const l=WT.l,kind=WT.kind;
  /* the quick check also seeds practice: words spelt right count once, words spelt wrong start as "keep practising" */
  if(kind==='pre'){const p=prog('wk');WT.list.forEach(x=>{if(!same(WT.ans[x]||'',x)&&!p.sec[x]){p.bad[x]=(p.bad[x]||0)+1;p.last[x]=false}});savePR()}
- const r=await xRun('wk_test_save',{p_code:ME.code,p_list:l.id,p_kind:kind,p_score:s,p_total:WT.list.length,p_answers:WT.ans});
+ const ans={};Object.entries(WT.ans).forEach(([k,v])=>{ans[l.lang==='ar'?(WKMAP[k]||k):k]=v});
+ const r=await xRun('wk_test_save',{p_code:ME.code,p_list:l.id,p_kind:kind,p_score:s,p_total:WT.list.length,p_answers:ans});
  if(!WT||WT.l!==l)return;WT.saving=false;WT.res=r||{};l.res=l.res||{};l.res[kind]={score:s,total:WT.list.length,answers:WT.ans};
  if(r&&r.give){const m=prog(ME.team);m.stars=(m.stars||0)+r.give;savePR()}
  if(V.screen==='wktest')render()}
@@ -3134,6 +3139,38 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-wk]');if(!
  if(k==='next'){wkTestNext();return}
  if(k==='quit'){WT=null;V={screen:'wkhub',team:null};render();window.scrollTo(0,0);return}});
 document.addEventListener('keydown',e=>{if(V.screen==='wktest'&&WT&&!WT.done&&e.key==='Enter'&&e.target.id==='ans'){e.preventDefault();wkTestNext()}});
+
+/* ================================================================
+   🇦🇪 ARABIC WEEKLY SPELLING (إملاء, Arabic A): right-to-left words, an on-screen Arabic keyboard,
+   a harakat setting for each list, and the teacher's own recordings (or the device's Arabic voice)
+   ================================================================ */
+const AR_RE=/[\u0600-\u06FF]/,AR_HARAKAT=/[\u064B-\u0652\u0670]/g;
+function wkAr(){return V.team==='wk'&&!!WK.cur&&WK.cur.lang==='ar'}
+function wkHar(l){const c=l||WK.cur;const o=(c&&c.opts)||{};return ['require','hide'].includes(o.harakat)?o.harakat:'ignore'}
+function arStrip(s){return String(s||'').replace(AR_HARAKAT,'')}
+function arNorm(s,keepHar){s=String(s||'').normalize('NFC').replace(/\u0640/g,'').replace(/\s+/g,' ').trim();return keepHar?s:arStrip(s)}
+function arSame(a,b){const k=wkHar()==='require';return arNorm(a,k)===arNorm(b,k)}
+var WKMAP={},WKAUD={};
+/* when harakat are hidden the child sees and plays with plain words; practice is still saved on the teacher's word */
+function wkArPrep(l){WKMAP={};WKAUD={};(l.words||[]).concat(l.carry||[]).forEach(x=>{if(!x||!x.w)return;const shown=wkHar(l)==='hide'?arStrip(x.w):x.w;WKMAP[shown]=x.w;WKMAP[arStrip(x.w)]=x.w;if(x.a){WKAUD[x.w]=x.a;WKAUD[shown]=x.a;WKAUD[arStrip(x.w)]=x.a}})}
+function wkShown(w,l){l=l||WK.cur;return l&&l.lang==='ar'&&wkHar(l)==='hide'?arStrip(w):w}
+/* 🎙 Arabic voice: the teacher's recording first, then the device's Arabic voice */
+let AR_VOICE=null;
+function arVoice(){if(AR_VOICE)return AR_VOICE;try{const v=speechSynthesis.getVoices().filter(x=>/^ar/i.test(x.lang));AR_VOICE=v.find(x=>/SA|AE/i.test(x.lang)&&/premium|enhanced|natural/i.test(x.name))||v.find(x=>/premium|enhanced|natural/i.test(x.name))||v.find(x=>/AE|SA/i.test(x.lang))||v[0]||null}catch(e){}return AR_VOICE}
+function arSay(t,el){if(el){el.classList.add('talking');setTimeout(()=>el.classList.remove('talking'),1400)}
+ const url=WKAUD[t]||WKAUD[arStrip(t)];if(url){try{playFile(url,()=>arTts(t));return}catch(e){}}
+ arTts(t)}
+function arTts(t){if(!HAS_SPEECH){note('صوت القراءة غير متوفر في هذا المتصفح.');return}
+ try{const s=window.speechSynthesis;if(s.speaking||s.pending)s.cancel();const v=arVoice();
+  if(!v&&!arTts.warned){arTts.warned=true;note('This device has no Arabic voice. Ask your teacher to record the words 🎙')}
+  const u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang:'ar-SA';if(v)u.voice=v;u.rate=0.8*kRate();lastU=u;s.resume();s.speak(u)}catch(e){}}
+/* ⌨️ on-screen Arabic keyboard (children don't need an Arabic keyboard on their device) */
+function arKb(){const rows=['ضصثقفغعهخحجد','شسيبلاتنمكط','ئءؤرىةوزظذ','أإآ'];
+ const har=wkHar()==='require'?['َ','ُ','ِ','ّ','ْ','ً','ٌ','ٍ']:[];
+ return `<div class="kb arkb" dir="rtl">${rows.map((r,i)=>`<div class="r">${[...r].map(c=>`<button data-k="${c}">${c}</button>`).join('')}${i===3?'<button data-k="لا">لا</button><button class="wide" data-k=" ">مسافة</button><button class="wide" data-k="back">⌫</button>':''}</div>`).join('')}
+  ${har.length?`<div class="r har">${har.map(c=>`<button data-k="${c}">ـ${c}</button>`).join('')}</div>`:''}</div>`}
+/* 🧩 missing letters with Arabic letters */
+const AR_LETTERS='ابتثجحخدذرزسشصضطظعغفقكلمنهوية';
 
 loadWords();loadSchoolPage();
 if(ME){refreshMe();flush();setTimeout(()=>wkLoad(),600)}

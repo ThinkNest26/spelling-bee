@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Spelling Bee – Teachers</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="invite.js"></script>
 <script src="avatar.js"></script>
@@ -99,6 +99,7 @@ td svg{border-radius:50%;flex:none}
 .wkkids{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin-top:8px;max-height:300px;overflow:auto}
 .wkkid{display:flex!important;align-items:center;gap:6px;margin:0!important;padding:6px 8px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-weight:700;cursor:pointer}.wkkid input{width:auto}.wkkid.on{background:#FFF3C4;border-color:var(--honey)}
 .wkgrid th span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-size:12px}.wkgrid td.g{text-align:center;min-width:26px;font-size:13px}.wkgrid td.g.sec{background:#DBEAFE}.wkgrid td.g.alm{background:#DCFCE7}.wkgrid td.g.tri{background:#FEF9C3}
+.arw{font-family:'Noto Naskh Arabic',serif;font-size:18px}.recgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}.recrow{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:6px 10px;background:#fff}.recrow .arw{flex:1;font-size:22px}
 .wkbar{height:8px;background:#F3EBD2;border-radius:99px;overflow:hidden;width:110px}.wkbar i{display:block;height:100%;background:#2563EB}
 .modepick{display:grid;gap:8px;margin-top:8px}.modepick label{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:0;cursor:pointer;font-weight:700}.modepick label.on{border-color:var(--honey);background:#FFFBEB}.modepick input{width:auto;margin-top:3px}
 .instype{background:#FFFDF6;border:1px solid var(--line);border-radius:14px;padding:12px}
@@ -1118,6 +1119,40 @@ const WK_BANK={
  y2:['Year 2 common exception words',`door floor poor because find kind mind behind child children wild climb most only both old cold gold hold told every everybody even great break steak pretty beautiful after fast last past father class grass pass plant path bath hour move prove improve sure sugar eye could should would who whole any many clothes busy people water again half money Mr Mrs parents Christmas`],
  y34:['Years 3–4 statutory words',`accident accidentally actual actually address answer appear arrive believe bicycle breath breathe build busy business calendar caught centre century certain circle complete consider continue decide describe different difficult disappear early earth eight eighth enough exercise experience experiment extreme famous favourite February forward forwards fruit grammar group guard guide heard heart height history imagine increase important interest island knowledge learn length library material medicine mention minute natural naughty notice occasion occasionally often opposite ordinary particular peculiar perhaps popular position possess possession possible potatoes pressure probably promise purpose quarter question recent regular reign remember sentence separate special straight strange strength suppose surprise therefore though although thought through various weight woman women`],
  y56:['Years 5–6 statutory words',`accommodate accompany according achieve aggressive amateur ancient apparent appreciate attached available average awkward bargain bruise category cemetery committee communicate community competition conscience conscious controversy convenience correspond criticise curiosity definite desperate determined develop dictionary disastrous embarrass environment equip equipped equipment especially exaggerate excellent existence explanation familiar foreign forty frequently government guarantee harass hindrance identity immediate immediately individual interfere interrupt language leisure lightning marvellous mischievous muscle necessary neighbour nuisance occupy occur opportunity parliament persuade physical prejudice privilege profession programme pronunciation queue recognise recommend relevant restaurant rhyme rhythm sacrifice secretary shoulder signature sincere sincerely soldier stomach sufficient suggest symbol system temperature thorough twelfth variety vegetable vehicle yacht`]};
+const AR_H=/[\u064B-\u0652\u0670]/g;
+function arS(s){return String(s||'').normalize('NFC').replace(/\u0640/g,'').replace(AR_H,'').trim()}
+function arErr(w,t){const a=arS(w),b=arS(t);if(a===b)return 'Harakat (vowel marks)';
+ const hz=s=>s.replace(/[أإآؤئء]/g,'ا');if(hz(a)===hz(b))return 'Hamza (ء أ إ ؤ ئ)';
+ const tm=s=>s.replace(/[ةت]/g,'ه');if(tm(a)===tm(b))return 'Taa marbuta (ة / ه / ت)';
+ const am=s=>s.replace(/ى/g,'ي');if(am(a)===am(b))return 'Alif maqsura (ى / ي)';
+ if(a.startsWith('ال')&&(b==='ا'+a.slice(2)||b===a.slice(2)))return 'Lam shamsiya / qamariya (ال)';
+ if(/[اً]$|ٌ$|ٍ$/.test(w)&&/ن$/.test(b))return 'Tanween (ـًـ / ن)';
+ const lv=s=>s.replace(/[اوي]/g,'');if(lv(a)===lv(b))return 'Long vowels (ا و ي)';
+ return 'Other letters'}
+function wkArSame(l,t,w){const req=((l.opts||{}).harakat)==='require';const n=s=>req?String(s||'').normalize('NFC').replace(/\u0640/g,'').trim():arS(s);return n(t)===n(w)}
+function wkRight(l,t,w){return (l.lang==='ar')?wkArSame(l,t,w):String(t).trim().toLowerCase()===w.toLowerCase()}
+let WKREC=null;
+function wkRecPanel(l){const ws=l.words||[],n=ws.filter(x=>x.a).length,har=(l.opts||{}).harakat||'ignore';
+ return `<details style="margin-bottom:8px" ${WKREC&&WKREC.l===l.id?'open':''}><summary style="cursor:pointer;font-weight:800">🎙 Record the words <span class="muted small">(${n} of ${ws.length} recorded · harakat: ${har==='require'?'shown and marked':har==='hide'?'hidden':'shown, not marked'})</span></summary>
+  <p class="small muted">Click 🎙 Record, say the word clearly, then click ■ Stop. Children hear your voice instead of the device’s Arabic voice.</p>
+  <div class="recgrid">${ws.map((x,i)=>{const on=WKREC&&WKREC.l===l.id&&WKREC.i===i;return `<div class="recrow"><span class="arw" dir="rtl">${esc(x.w)}</span>
+   ${x.a?`<button class="w sm" data-recplay="${esc(x.a)}">▶</button>`:'<span class="small muted">no recording</span>'}
+   <button class="${on?'r':'y'} sm" data-rec="${l.id}" data-i="${i}">${on?'■ Stop':x.a?'🎙 Again':'🎙 Record'}</button></div>`}).join('')}</div></details>`}
+async function wkRecToggle(lid,i){const l=WKL.find(x=>x.id===lid);if(!l)return;
+ if(WKREC&&WKREC.rec&&WKREC.rec.state==='recording'){const same=WKREC.l===lid&&WKREC.i===i;WKREC.rec.stop();if(same)return}
+ if(!navigator.mediaDevices||!window.MediaRecorder){toast('Recording isn’t available in this browser. Try Chrome or Safari.');return}
+ let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast('Please allow the microphone to record.');return}
+ const type=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+ const rec=new MediaRecorder(stream,type?{mimeType:type}:undefined),chunks=[];WKREC={l:lid,i,rec};
+ rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ rec.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());const mt=(rec.mimeType||type||'audio/webm').split(';')[0];const blob=new Blob(chunks,{type:mt});WKREC=null;renderWk();
+  if(blob.size<800){toast('That was too short. Try again.');return}
+  const ext=/mp4|m4a|aac/.test(mt)?'m4a':'webm',path=`${SCHOOL.id}/${lid}/${Date.now()}-${i}.${ext}`;
+  const up=await sb.storage.from('wk-audio').upload(path,blob,{contentType:mt,upsert:false});if(up.error){toast('Couldn’t save the recording. Please try again.');return}
+  const url=sb.storage.from('wk-audio').getPublicUrl(path).data.publicUrl;const words=(l.words||[]).map((x,k)=>k===i?Object.assign({},x,{a:url}):x);
+  const {error}=await sb.from('wk_lists').update({words}).eq('id',lid);if(error){toast('Couldn’t save the recording. Please try again.');return}
+  l.words=words;WKREC={l:lid,i:-1};renderWk();toast('Recording saved ✓')};
+ rec.start();renderWk();setTimeout(()=>{if(rec.state==='recording')rec.stop()},6000)}
 function wkBankWords(k){if(k&&k.startsWith('team:'))return WROWS.filter(w=>w.team===k.slice(5)).map(w=>w.word);const b=WK_BANK[k];return b?b[1].split(/\s+/).filter(Boolean):[]}
 function wkBankOpts(){const t={buz:'Buzzy Bees',hon:'Honey Bees',bum:'Bumble Bees',cha:'Champion Bees'};
  return Object.entries(WK_BANK).map(([k,v])=>[k,v[0]]).concat(Object.keys(t).filter(x=>WROWS.some(w=>w.team===x)).map(x=>['team:'+x,'Your Spelling Bee list: '+t[x]]))}
@@ -1159,6 +1194,8 @@ function wkTForm(){const f=WKF;const cls=xClasses(f.grade);const pool=KIDS.filte
    <div><label>Title</label><input id="wkf-t" value="${esc(f.title)}" maxlength="80"></div>
    <div><label>Opens for children on</label><input type="date" id="wkf-s" value="${f.starts}"></div>
    <div><label>Test day</label><input type="date" id="wkf-d" value="${f.test_on}"></div></div>
+  <label style="margin-top:14px">Language</label>
+  <div class="row" style="gap:6px">${[['en','🇬🇧 English'],['ar','🇦🇪 العربية (Arabic A)']].map(([k,l])=>`<button class="${(f.lang||'en')===k?'y':'w'} sm" data-wklang="${k}">${l}</button>`).join('')}</div>
   <label style="margin-top:14px">1. Who is it for?</label>
   <div class="row" style="flex-wrap:wrap;gap:6px">${[['grade','A whole grade'],['class','One class'],['group','A saved group'],['kids','Choose children']].map(([k,l])=>`<button class="${f.who===k?'y':'w'} sm" data-wkwho="${k}">${l}</button>`).join('')}</div>
   <div class="row" style="margin-top:8px;flex-wrap:wrap">
@@ -1172,11 +1209,13 @@ function wkTForm(){const f=WKF;const cls=xClasses(f.grade);const pool=KIDS.filte
    <div class="row" style="margin-top:8px"><label style="margin:0">Save these children as a group (optional)</label><input id="wkf-gname" placeholder="e.g. Blue group, 3B" value="${esc(f.gname)}" maxlength="40" style="max-width:220px"></div></div>`:''}
   <label style="margin-top:14px">2. This week’s words <span class="muted">(${n} words · up to 40)</span></label>
   <div class="grid" style="grid-template-columns:minmax(260px,1fr) minmax(260px,1fr);gap:12px">
-   <div><textarea id="wkf-w" rows="10" placeholder="One word per line.&#10;Add a sentence after a | if you like:&#10;because | I stayed inside because it rained.">${esc(f.words)}</textarea>
+   <div><textarea id="wkf-w" rows="10" dir="${f.lang==='ar'?'rtl':'ltr'}" style="${f.lang==='ar'?"font-family:'Noto Naskh Arabic',serif;font-size:20px":''}" placeholder="${f.lang==='ar'?'كلمة واحدة في كل سطر.&#10;يمكنك إضافة جملة بعد العلامة |&#10;مَدْرَسَةٌ | ذَهَبْتُ إِلَى الْمَدْرَسَةِ صَبَاحًا.':'One word per line.&#10;Add a sentence after a | if you like:&#10;because | I stayed inside because it rained.'}">${esc(f.words)}</textarea>
     <div class="small muted">Sentences are optional. They are read aloud and used in <b>Fill the gap</b>.</div></div>
-   <div><div class="row"><label style="margin:0">📚 Word bank</label><select id="wkf-bank" style="width:auto;flex:1">${wkBankOpts().map(([k,l])=>`<option value="${k}" ${k===f.bank?'selected':''}>${esc(l)}</option>`).join('')}</select></div>
+   ${f.lang==='ar'?`<div class="card" style="background:#FFFBEB"><b>Harakat (تشكيل)</b><div class="small muted" style="margin:4px 0 8px">How should harakat work in this list?</div>
+    ${[['ignore','Show harakat, but don’t mark them','Children see the harakat. A word is right if the letters are right.'],['require','Show harakat and mark them','Children must type the harakat too (the Arabic keyboard gets a harakat row).'],['hide','Hide harakat','Children see and spell the words without harakat.']].map(([k,t,d])=>`<label style="display:flex;gap:8px;align-items:flex-start;font-weight:700;margin:6px 0"><input type="radio" name="wkhar" value="${k}" ${f.har===k?'checked':''} style="width:auto;margin-top:4px"><span>${t}<br><span class="small muted" style="font-weight:600">${d}</span></span></label>`).join('')}
+    <p class="small muted" style="margin:8px 0 0">🎙 After you save, you can record each word in your own voice from the list card. Children hear your recording. Words without one use the device’s Arabic voice.</p></div>`:`<div><div class="row"><label style="margin:0">📚 Word bank</label><select id="wkf-bank" style="width:auto;flex:1">${wkBankOpts().map(([k,l])=>`<option value="${k}" ${k===f.bank?'selected':''}>${esc(l)}</option>`).join('')}</select></div>
     <div class="wkpick" style="max-height:230px;overflow:auto;margin-top:6px">${bank.map(w=>`<button class="wkw ${have.has(w.toLowerCase())?'on':''}" data-wkbank="${esc(w)}">${esc(w)}</button>`).join('')}</div>
-    <div class="small muted">Click a word to add it to the list, or click again to take it out.</div></div></div>
+    <div class="small muted">Click a word to add it to the list, or click again to take it out.</div></div>`}</div>
   <label style="margin-top:14px">3. The test</label>
   <div class="row" style="flex-wrap:wrap;gap:6px">${[['online','💻 On the website'],['paper','✏️ On paper (you type the scores)'],['both','💻 + ✏️ Both']].map(([k,l])=>`<button class="${f.mode===k?'y':'w'} sm" data-wkmode="${k}">${l}</button>`).join('')}</div>
   <p class="small muted" style="margin:6px 0 0">${f.mode==='paper'?'Children practise on the website and you give the test in class. Type each child’s score on the list after the test.':f.mode==='both'?'The test opens on the website on test day, and you can also type paper scores.':'The test opens on the website on test day. Children can take it once and get their score straight away.'}</p>
@@ -1186,34 +1225,35 @@ function wkTCarry(l,k){const own=new Set((l.words||[]).map(x=>x.w.toLowerCase())
  WKL.filter(x=>x.id!==l.id&&(x.lang||'en')===(l.lang||'en')&&x.test_on<l.starts&&x.test_on>=xAdd(l.starts,-35)&&wkKids(x).some(c=>c.id===k.id)).sort((a,b)=>b.test_on.localeCompare(a.test_on)).forEach(x=>{
   const t=WKRS.find(r=>r.list_id===x.id&&r.student_id===k.id&&r.kind==='test'),a=t?t.answers||{}:{};
   (x.words||[]).forEach(o=>{const w=o.w,lw=w.toLowerCase();if(own.has(lw)||seen.has(lw))return;const p=WKPG.find(q=>q.list_id===x.id&&q.student_id===k.id&&q.word===w);
-   const wrong=a[w]!==undefined&&String(a[w]).trim().toLowerCase()!==lw,again=p&&p.secure_on&&p.secure_on>x.test_on;
+   const wrong=a[w]!==undefined&&!wkRight(x,a[w],w),again=p&&p.secure_on&&p.secure_on>x.test_on;
    if((wrong&&!again)||(a[w]===undefined&&!(p&&p.secure_on))){seen.add(lw);out.push(w)}})});return out}
 function wkLevel(p){if(!p||!(p.ok||p.bad))return '';if(p.secure_on)return 'sec';if(p.bad&&!p.run)return 'tri';return 'alm'}
 function wkTStats(l){const kids=wkKids(l),ws=(l.words||[]).map(x=>x.w),P=WKPG.filter(p=>p.list_id===l.id),R=WKRS.filter(r=>r.list_id===l.id);
  const per=kids.map(k=>{const mp=P.filter(p=>p.student_id===k.id);const sec=mp.filter(p=>p.secure_on&&ws.includes(p.word)).length;const tried=mp.filter(p=>ws.includes(p.word)&&(p.ok||p.bad)).length;
   const r=kind=>R.find(x=>x.student_id===k.id&&x.kind===kind);return {k,sec,tried,mp,pre:r('pre'),test:r('test'),paper:r('paper'),left:ws.filter(w=>!mp.some(p=>p.word===w&&p.secure_on)),back:wkTCarry(l,k)}});
- const miss={};per.forEach(x=>{[x.pre,x.test].forEach(r=>{if(!r)return;const a=r.answers||{};ws.forEach(w=>{if(a[w]!==undefined&&String(a[w]).trim().toLowerCase()!==w.toLowerCase())miss[w]=(miss[w]||0)+1})})});
- const errs={};per.forEach(x=>{[x.pre,x.test].forEach(r=>{if(!r||!SX)return;const a=r.answers||{};ws.forEach(w=>{const t=a[w];if(t===undefined||String(t).trim().toLowerCase()===w.toLowerCase())return;
-  let ru=null;try{ru=SX.ruleFor(w,String(t))}catch(e){}const nm=ru&&ru.id!=='tricky'?ru.name:'Tricky parts of words';const e=errs[nm]=errs[nm]||{n:0,ex:[]};e.n++;if(e.ex.length<3&&!e.ex.some(z=>z[1]===w))e.ex.push([String(t),w])})})});
+ const miss={};per.forEach(x=>{[x.pre,x.test].forEach(r=>{if(!r)return;const a=r.answers||{};ws.forEach(w=>{if(a[w]!==undefined&&!wkRight(l,a[w],w))miss[w]=(miss[w]||0)+1})})});
+ const errs={};per.forEach(x=>{[x.pre,x.test].forEach(r=>{if(!r||(!SX&&l.lang!=='ar'))return;const a=r.answers||{};ws.forEach(w=>{const t=a[w];if(t===undefined||wkRight(l,t,w))return;
+  let ru=null;if(l.lang!=='ar')try{ru=SX.ruleFor(w,String(t))}catch(e){}const nm=l.lang==='ar'?arErr(w,String(t)):ru&&ru.id!=='tricky'?ru.name:'Tricky parts of words';const e=errs[nm]=errs[nm]||{n:0,ex:[]};e.n++;if(e.ex.length<3&&!e.ex.some(z=>z[1]===w))e.ex.push([String(t),w])})})});
  return {kids,ws,per,miss,errs}}
 function wkCsv(l){const {ws,per}=wkTStats(l);const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';const lab={sec:'secure',alm:'almost',tri:'tricky','':''};
  const head=['Child','Class','Secure','Of'].concat(l.pretest?['Quick check']:[]).concat(l.test_mode!=='paper'?['Website test']:[]).concat(l.test_mode!=='online'?['Paper test']:[]).concat(ws).concat(['Coming back']);
  const L=[head.map(q).join(',')].concat(per.map(x=>[x.k.first_name+' '+(x.k.last_name||''),x.k.class_name||'',x.sec,ws.length].concat(l.pretest?[x.pre?x.pre.score+'/'+x.pre.total:'']:[]).concat(l.test_mode!=='paper'?[x.test?x.test.score+'/'+x.test.total:'']:[]).concat(l.test_mode!=='online'?[x.paper?x.paper.score+'/'+x.paper.total:'']:[])
-  .concat(ws.map(w=>{const t=x.test&&(x.test.answers||{})[w];const lv=lab[wkLevel(x.mp.find(p=>p.word===w))];return lv+(t!==undefined&&String(t).trim().toLowerCase()!==w.toLowerCase()?' (test: '+t+')':'')})).concat([x.back.join(', ')]).map(q).join(',')));
+  .concat(ws.map(w=>{const t=x.test&&(x.test.answers||{})[w];const lv=lab[wkLevel(x.mp.find(p=>p.word===w))];return lv+(t!==undefined&&!wkRight(l,t,w)?' (test: '+t+')':'')})).concat([x.back.join(', ')]).map(q).join(',')));
  saveBlob(new Blob(['\ufeff'+L.join('\r\n')],{type:'text/csv;charset=utf-8'}),(l.title||'weekly-spelling').replace(/[^a-z0-9 ]+/gi,' ').trim()+'.csv');toast('Downloaded ✓')}
 function wkTCard(l){const {kids,ws,per,miss,errs}=wkTStats(l),td=xToday();const n=ws.length;const E=Object.entries(errs).sort((a,b)=>b[1].n-a[1].n).slice(0,4);
  const started=per.filter(x=>x.tried>0).length,avg=per.length?Math.round(per.reduce((a,x)=>a+(n?x.sec/n:0),0)/per.length*100):0;
  const tests=per.map(x=>x.test||x.paper).filter(Boolean),tavg=tests.length?Math.round(tests.reduce((a,r)=>a+r.score/r.total,0)/tests.length*100):null;
  const status=l.starts>td?`opens ${xFd(l.starts)}`:l.test_on>td?`open now · test ${xFd(l.test_on)}`:l.test_on===td?'<b style="color:var(--ok)">test day today</b>':`test was ${xFd(l.test_on)}`;
  const top=Object.entries(miss).sort((a,b)=>b[1]-a[1]).slice(0,8);const paper=l.test_mode!=='online';
- return `<div class="card" style="margin-bottom:14px"><div class="row"><div><h3 style="margin:0">📝 ${esc(l.title)}</h3><div class="small muted">${wkWho(l)} · ${status} · ${l.test_mode==='paper'?'✏️ paper test':l.test_mode==='both'?'💻 + ✏️ test':'💻 website test'}${l.pretest?' · 📋 quick check':''}</div></div><div class="spacer"></div>
+ return `<div class="card" style="margin-bottom:14px"><div class="row"><div><h3 style="margin:0">📝 ${esc(l.title)}${l.lang==='ar'?' <span class="pill cha">🇦🇪 Arabic A</span>':''}</h3><div class="small muted">${wkWho(l)} · ${status} · ${l.test_mode==='paper'?'✏️ paper test':l.test_mode==='both'?'💻 + ✏️ test':'💻 website test'}${l.pretest?' · 📋 quick check':''}</div></div><div class="spacer"></div>
    <button class="w sm" data-wkcsv="${l.id}">⬇ Excel</button><button class="w sm" data-wkedit="${l.id}">✏️ Edit</button><button class="w sm" data-wkcopy="${l.id}">📄 Copy for next week</button><button class="w sm" data-wkdel="${l.id}">Delete</button></div>
-  <div style="margin:10px 0" class="row">${(l.words||[]).map(x=>`<span class="pill bum" ${x.s?`title="${esc(x.s)}"`:''}>${esc(x.w)}${x.s?' 💬':''}</span>`).join(' ')}</div>
+  <div style="margin:10px 0" class="row" ${l.lang==='ar'?'dir="rtl"':''}>${(l.words||[]).map(x=>`<span class="pill bum ${l.lang==='ar'?'arw':''}" ${x.s?`title="${esc(x.s)}"`:''}>${esc(x.w)}${x.s?' 💬':''}${x.a?' 🎙':''}</span>`).join(' ')}</div>
+  ${l.lang==='ar'?wkRecPanel(l):''}
   <div class="grid g4" style="margin:10px 0"><div class="card"><div class="stat">${started}/${kids.length}</div><div class="small muted">children have practised</div></div><div class="card"><div class="stat">${avg}%</div><div class="small muted">of words secure (average)</div></div><div class="card"><div class="stat">${tests.length}/${kids.length}</div><div class="small muted">tests done</div></div><div class="card"><div class="stat">${tavg===null?'—':tavg+'%'}</div><div class="small muted">average test score</div></div></div>
   ${top.length?`<div class="small" style="margin-bottom:8px"><b>Most missed in tests:</b> ${top.map(([x,c])=>`${esc(x)} <span class="muted">(${c})</span>`).join(' · ')}</div>`:''}
   ${E.length?`<div class="small" style="margin-bottom:8px"><b>Common mistakes:</b> ${E.map(([nm,e])=>`${esc(nm)} <span class="muted">(${e.n}, e.g. ${e.ex.map(z=>`<s>${esc(z[0])}</s> → ${esc(z[1])}`).join(', ')})</span>`).join(' · ')}</div>`:''}
   <details style="margin-bottom:8px"><summary style="cursor:pointer;font-weight:800">📊 Word grid</summary><div style="overflow:auto"><table class="wkgrid"><thead><tr><th>Child</th>${ws.map(w=>`<th><span>${esc(w)}</span></th>`).join('')}</tr></thead><tbody>
-   ${per.map(x=>`<tr><td><b>${esc(x.k.first_name)}</b> <span class="muted small">${esc(x.k.class_name||'')}</span></td>${ws.map(w=>{const lv=wkLevel(x.mp.find(p=>p.word===w));const t=x.test&&(x.test.answers||{})[w];const bad=t!==undefined&&String(t).trim().toLowerCase()!==w.toLowerCase();
+   ${per.map(x=>`<tr><td><b>${esc(x.k.first_name)}</b> <span class="muted small">${esc(x.k.class_name||'')}</span></td>${ws.map(w=>{const lv=wkLevel(x.mp.find(p=>p.word===w));const t=x.test&&(x.test.answers||{})[w];const bad=t!==undefined&&!wkRight(l,t,w);
     return `<td class="g ${lv}" title="${esc(w)}${bad?' · test: '+esc(t):''}">${lv==='sec'?'🔵':lv==='alm'?'🟢':lv==='tri'?'🟡':''}${bad?'✗':''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>
    <p class="small muted">🔵 secure · 🟢 almost there · 🟡 keep practising · ✗ spelt wrong in the website test (hover to see what they wrote)</p></details>
   <details ${paper&&l.test_on<=td?'open':''}><summary style="cursor:pointer;font-weight:800">Each child${paper?' · type paper scores here':''}</summary><div style="overflow:auto"><table><thead><tr><th>Child</th><th>Class</th><th>Secure 🔵</th>${l.pretest?'<th>Quick check</th>':''}${l.test_mode!=='paper'?'<th>Website test</th>':''}${paper?`<th>Paper test (out of ${n})</th>`:''}<th>Still to secure</th><th>↩ Coming back</th></tr></thead><tbody>
@@ -1223,15 +1263,17 @@ function wkTCard(l){const {kids,ws,per,miss,errs}=wkTStats(l),td=xToday();const 
    <td class="small">${x.left.length===n?'<span class="muted">all words</span>':x.left.map(esc).join(', ')||'✅ all secure'}</td><td class="small">${x.back.length?x.back.map(esc).join(', '):'<span class="muted">—</span>'}</td></tr>`).join('')||`<tr><td colspan="7" class="muted">No children match this list yet.</td></tr>`}</tbody></table></div>
   <p class="small muted">↩ <b>Coming back</b>: words from this child’s earlier lists (last 5 weeks) that they spelt wrong in the test or never secured. They are added to this list’s practice automatically until the child secures them.</p>${paper?'<p class="small muted">Scores save as soon as you click away from the box.</p>':''}</details></div>`}
 function wkNewForm(src){const g=xGrades()[0];const mon=xMon();
- WKF={id:null,title:'Spelling: week of '+new Date(mon+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long'}),starts:xToday()>mon?xToday():mon,test_on:xThu(),who:'class',grade:WKV.grade==='all'?g:+WKV.grade,cls:'',grp:'',kids:[],pickG:WKV.grade==='all'?'all':WKV.grade,pickC:'all',gname:'',words:'',bank:'y1',mode:'online',pre:false,also:[]};
+ WKF={id:null,title:'Spelling: week of '+new Date(mon+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long'}),starts:xToday()>mon?xToday():mon,test_on:xThu(),who:'class',grade:WKV.grade==='all'?g:+WKV.grade,cls:'',grp:'',kids:[],pickG:WKV.grade==='all'?'all':WKV.grade,pickC:'all',gname:'',words:'',bank:'y1',mode:'online',pre:false,also:[],lang:'en',har:'ignore'};
  const f=WKF;f.cls=xClasses(f.grade)[0]||'';const gr=+f.grade;f.bank=gr<=0?'y1':gr===1?'y2':gr<=3?'y34':'y56';
- if(src){f.words=wkUnparse(src.words);f.mode=src.test_mode;f.pre=src.pretest;
+ if(src){f.words=wkUnparse(src.words);f.mode=src.test_mode;f.pre=src.pretest;f.lang=src.lang||'en';f.har=(src.opts||{}).harakat||'ignore';
   if((src.student_ids||[]).length){const gp=WKGRP.find(x=>x.name===src.group_name);if(gp){f.who='group';f.grp=gp.id}else{f.who='kids';f.kids=[...src.student_ids]}}
   else if(src.class_name){f.who='class';f.grade=src.grade;f.cls=src.class_name}else{f.who='grade';f.grade=src.grade}}}
 function wkTBind(){const v=$('#wkvg');if(v)v.onchange=e=>{WKV.grade=e.target.value;renderWk()};
  const p=$('#wk-past');if(p)p.onclick=()=>{WKV.past=!WKV.past;renderWk()};
  $('#wkt-new').onclick=()=>{wkNewForm(null);renderWk();window.scrollTo(0,0)};
  document.querySelectorAll('[data-wkcopy]').forEach(b=>b.onclick=()=>{const l=WKL.find(x=>x.id===+b.dataset.wkcopy);wkNewForm(l);const f=WKF;f.starts=xAdd(l.starts,7)<xToday()?xToday():xAdd(l.starts,7);f.test_on=xAdd(l.test_on,7)<f.starts?xAdd(f.starts,3):xAdd(l.test_on,7);f.title='Spelling: week of '+new Date(f.starts+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long'});f.words='';renderWk();window.scrollTo(0,0);toast('Copied who it’s for and the test settings. Add next week’s words.')});
+ document.querySelectorAll('[data-rec]').forEach(b=>b.onclick=()=>wkRecToggle(+b.dataset.rec,+b.dataset.i));
+ document.querySelectorAll('[data-recplay]').forEach(b=>b.onclick=()=>{try{new Audio(b.dataset.recplay).play()}catch(e){}});
  document.querySelectorAll('[data-wkcsv]').forEach(b=>b.onclick=()=>wkCsv(WKL.find(x=>x.id===+b.dataset.wkcsv)));
  document.querySelectorAll('[data-wkedit]').forEach(b=>b.onclick=()=>{const l=WKL.find(x=>x.id===+b.dataset.wkedit);wkNewForm(l);Object.assign(WKF,{id:l.id,title:l.title,starts:l.starts,test_on:l.test_on});renderWk();window.scrollTo(0,0)});
  document.querySelectorAll('[data-wkdel]').forEach(b=>b.onclick=()=>confirmBox('Delete this spelling list?','The children’s practice and test results for this list will be deleted too.','Delete',async()=>{const {error}=await sb.from('wk_lists').delete().eq('id',+b.dataset.wkdel);if(error){toast('Couldn’t delete');return}WKL=WKL.filter(x=>x.id!==+b.dataset.wkdel);renderWk();toast('Deleted')},true));
@@ -1241,7 +1283,7 @@ function wkTBind(){const v=$('#wkvg');if(v)v.onchange=e=>{WKV.grade=e.target.val
   const {data,error}=await sb.from('wk_results').upsert({list_id:lid,student_id:kid,kind:'paper',score:s,total:n},{onConflict:'list_id,student_id,kind'}).select();if(error){toast('Couldn’t save that score');return}
   WKRS=WKRS.filter(r=>!(r.list_id===lid&&r.student_id===kid&&r.kind==='paper')).concat(data||[]);toast('Score saved ✓')});
  if(!WKF)return;const f=WKF;
- const keep=()=>{f.title=$('#wkf-t').value;f.starts=$('#wkf-s').value;f.test_on=$('#wkf-d').value;f.words=$('#wkf-w').value;f.pre=$('#wkf-pre').checked;
+ const keep=()=>{{const hr=document.querySelector('input[name=wkhar]:checked');if(hr)f.har=hr.value}f.title=$('#wkf-t').value;f.starts=$('#wkf-s').value;f.test_on=$('#wkf-d').value;f.words=$('#wkf-w').value;f.pre=$('#wkf-pre').checked;
   const g=$('#wkf-g');if(g)f.grade=+g.value;const c=$('#wkf-c');if(c)f.cls=c.value;const gp=$('#wkf-grp');if(gp)f.grp=+gp.value;const gn=$('#wkf-gname');if(gn)f.gname=gn.value;
   f.also=[...document.querySelectorAll('[data-wkalso]')].filter(x=>x.checked).map(x=>x.dataset.wkalso)};
  document.querySelectorAll('[data-wkwho]').forEach(b=>b.onclick=()=>{keep();f.who=b.dataset.wkwho;if(f.who==='group'&&!f.grp&&WKGRP[0])f.grp=WKGRP[0].id;renderWk()});
@@ -1254,7 +1296,8 @@ function wkTBind(){const v=$('#wkvg');if(v)v.onchange=e=>{WKV.grade=e.target.val
  const al=$('#wkf-all');if(al)al.onclick=()=>{keep();document.querySelectorAll('[data-wkkid]').forEach(x=>{if(!f.kids.includes(x.dataset.wkkid))f.kids.push(x.dataset.wkkid)});renderWk()};
  const no=$('#wkf-none');if(no)no.onclick=()=>{keep();f.kids=[];renderWk()};
  const gd=$('#wkf-grpdel');if(gd)gd.onclick=()=>{keep();const gp=WKGRP.find(x=>+x.id===+f.grp);if(!gp)return;confirmBox('Delete the group “'+gp.name+'”?','Lists already set for this group stay as they are.','Delete',async()=>{const {error}=await sb.from('wk_groups').delete().eq('id',gp.id);if(error){toast('Couldn’t delete');return}WKGRP=WKGRP.filter(x=>x.id!==gp.id);f.grp=WKGRP[0]?WKGRP[0].id:'';renderWk();toast('Group deleted')},true)};
- $('#wkf-bank').onchange=e=>{keep();f.bank=e.target.value;renderWk()};
+ document.querySelectorAll('[data-wklang]').forEach(b=>b.onclick=()=>{keep();f.lang=b.dataset.wklang;renderWk()});
+ {const bk=$('#wkf-bank');if(bk)bk.onchange=e=>{keep();f.bank=e.target.value;renderWk()}}
  document.querySelectorAll('[data-wkbank]').forEach(b=>b.onclick=()=>{keep();const w=b.dataset.wkbank,ws=wkParse(f.words);const i=ws.findIndex(x=>x.w.toLowerCase()===w.toLowerCase());
   if(i>=0)ws.splice(i,1);else{if(ws.length>=40){toast('A list can have up to 40 words');return}ws.push({w})}f.words=wkUnparse(ws);$('#wkf-w').value=f.words;b.classList.toggle('on',i<0);
   const l=b.closest('.card').querySelectorAll('label .muted')[0];if(l)l.textContent=`(${ws.length} words · up to 40)`});
@@ -1269,11 +1312,12 @@ function wkTBind(){const v=$('#wkvg');if(v)v.onchange=e=>{WKV.grade=e.target.val
   else if(f.who==='group'){const gp=WKGRP.find(x=>+x.id===+f.grp);if(!gp){toast('Choose a group');return}target.student_ids=gp.student_ids||[];target.group_name=gp.name;if(!target.student_ids.length){toast('That group has no children');return}}
   else{if(!f.kids.length){toast('Choose at least 1 child');return}target.student_ids=f.kids;target.group_name=f.gname.trim();
    const ks=KIDS.filter(k=>f.kids.includes(k.id)),gs=[...new Set(ks.map(k=>+k.grade))];if(gs.length===1)target.grade=gs[0]}
+  if(f.id){const old=(WKL.find(x=>x.id===f.id)||{}).words||[];words.forEach(x=>{const o=old.find(y=>y.w===x.w);if(o&&o.a)x.a=o.a})}
   const btn=$('#wkf-save');btn.disabled=true;
   if(f.who==='kids'&&target.group_name){const ex=WKGRP.find(x=>x.name.toLowerCase()===target.group_name.toLowerCase());
    const q=ex?sb.from('wk_groups').update({student_ids:target.student_ids,grade:target.grade}).eq('id',ex.id).select():sb.from('wk_groups').insert({name:target.group_name,student_ids:target.student_ids,grade:target.grade}).select();
    const {data,error}=await q;if(!error&&data&&data[0]){WKGRP=WKGRP.filter(x=>x.id!==data[0].id).concat(data).sort((a,b)=>a.name.localeCompare(b.name))}}
-  const row=Object.assign({title:f.title.trim().slice(0,80),words,starts:f.starts,test_on:f.test_on,test_mode:f.mode,pretest:!!f.pre,lang:'en'},target);
+  const row=Object.assign({title:f.title.trim().slice(0,80),words,starts:f.starts,test_on:f.test_on,test_mode:f.mode,pretest:!!f.pre,lang:f.lang==='ar'?'ar':'en',opts:f.lang==='ar'?{harakat:f.har||'ignore'}:{}},target);
   let error;
   if(f.id){({error}=await sb.from('wk_lists').update(row).eq('id',f.id))}
   else{const rows=[row].concat(f.who==='class'?f.also.map(c=>Object.assign({},row,{class_name:c})):[]);({error}=await sb.from('wk_lists').insert(rows))}
