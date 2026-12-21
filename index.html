@@ -1441,6 +1441,8 @@ const TROPHY=`<svg viewBox="0 0 240 290" aria-hidden="true"><defs><linearGradien
 <rect x="106" y="178" width="28" height="34" fill="url(#tg)" stroke="#9A5F0E" stroke-width="3"/><ellipse cx="120" cy="212" rx="34" ry="9" fill="url(#tg)" stroke="#9A5F0E" stroke-width="3"/>
 <path d="M66 228 H174 L184 266 H56 Z" fill="#7A4A12" stroke="#5A360C" stroke-width="3"/><rect x="88" y="236" width="64" height="22" rx="4" fill="url(#tg)" stroke="#9A5F0E" stroke-width="2"/>
 <text x="120" y="252" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-weight="700" font-size="15" fill="#5A360C">2027</text></svg>`;
+function isAjac(sc){return !!sc&&/ajman/i.test(sc.name||'')}
+function champWho(sc){if(isAjac(sc))return 'AJAC 2027 Spelling Bee Champion';const n=String((sc&&sc.name)||'').replace(/spelling bee/i,'').trim();return (n?n+' ':'')+'2027 Spelling Bee Champion'}
 function champMsg(sc){const S=sc.settings||{};if(S.champion&&String(S.champion).trim())return String(S.champion).trim();
  if(/ajman/i.test(sc.name||''))return 'Who will be the AJAC 2027 Spelling Bee Champion?';const n=String(sc.name||'').replace(/spelling bee/i,'').trim();return `Who will be the ${n?n+' ':''}2027 Spelling Bee Champion?`}
 /* ❄️ winter break: snow instead of fireworks on the opening screen (until school starts again) */
@@ -1466,8 +1468,8 @@ function champSplash(){if(wkOnly())return;if(CHAMP_DONE||document.getElementById
  const WIN=winterNow();
  if(WIN){o.classList.add('winter');const nm=ME&&ME.first_name?', '+esc(ME.first_name):'',dl=winterDays();o.setAttribute('aria-label','Happy winter break! Keep practising!');
   o.querySelector('.chmsg').innerHTML=`❄️ Happy Winter Break${nm}! ❄️<br><span>Keep those spellings sparkling!</span>`;
-  o.querySelector('.chsub').innerHTML=`Snow way you’re stopping now! 😄 A few words a day keeps your brain bee-utifully sharp. The <b>AJAC 2027 Spelling Bee Champion</b> could be <b>YOU!</b> 🐝`;
-  if(dl>0)o.querySelector('.chsub').insertAdjacentHTML('afterend',`<div class="wcount">⏳ Semi-finals in <b>${dl}</b> days. Let’s get ready!</div>`);
+  o.querySelector('.chsub').innerHTML=`Snow way you’re stopping now! 😄 A few words a day keeps your brain bee-utifully sharp. The <b>${esc(champWho(sc))}</b> could be <b>YOU!</b> 🐝`;
+  if(dl>0&&isAjac(sc))o.querySelector('.chsub').insertAdjacentHTML('afterend',`<div class="wcount">⏳ Semi-finals in <b>${dl}</b> days. Let’s get ready!</div>`);
   o.querySelector('#chenter').textContent='❄️ Let’s go, snow champion!';
   o.insertAdjacentHTML('beforeend',`<svg class="snowdrift" viewBox="0 0 1200 90" preserveAspectRatio="none"><path d="M0 50 Q150 10 300 45 T600 40 T900 48 T1200 35 V90 H0Z" fill="#EAF5FF"/><path d="M0 70 Q200 40 400 66 T800 60 T1200 62 V90 H0Z" fill="#FFFFFF"/></svg>`)}
  document.body.appendChild(o);const sky=o.querySelector('.chsky');if(WIN)snowFall(sky,70);
@@ -1620,7 +1622,7 @@ function semiNewsText(){const ph=semiPhase(),m=XS.semi;if(ph==='over')return nul
  if(ph==='live')return {e:'🏅',t:'The semi-finals are on now!',d:m?`${SEMI_DATES}. Open your semi-final page and do your best, ${esc(ME.first_name)}! 🐝`:`${SEMI_DATES}. Good luck to all our semi-finalists! Keep practising your words. 🐝`};
  const n=Math.round((Date.parse(SEMI_START+'T12:00:00Z')-Date.parse(dubaiDay()+'T12:00:00Z'))/864e5);
  return {e:'📣',t:'Semi-finals: '+SEMI_DATES,d:`That’s ${n===1?'tomorrow':'in '+n+' days'}! `+(m?'You’re in — keep practising to get ready! 🏅':'Secure 85% of your words and finish every activity to reach the semi-final! 🐝')}}
-function semiTicker(){if(!ME||wkOnly())return '';const x=semiNewsText();if(!x)return '';const m=`${x.e} ${x.t} — ${x.d}`;
+function semiTicker(){if(!ME||wkOnly()||!isAjac(curSchool()))return '';const x=semiNewsText();if(!x)return '';const m=`${x.e} ${x.t} — ${x.d}`;
  return `<div class="ticker" role="status" aria-label="${m.replace(/"/g,'&quot;')}"><div class="tk"><span>${m}</span><span aria-hidden="true">${m}</span></div></div>`}
 /* ===================== 🐝 MY BEE (ranks + gear) and 🍯 GRADE HIVE ===================== */
 const RANKS=[
