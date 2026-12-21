@@ -99,6 +99,7 @@ td svg{border-radius:50%;flex:none}
 .wkkids{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin-top:8px;max-height:300px;overflow:auto}
 .wkkid{display:flex!important;align-items:center;gap:6px;margin:0!important;padding:6px 8px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-weight:700;cursor:pointer}.wkkid input{width:auto}.wkkid.on{background:#FFF3C4;border-color:var(--honey)}
 .wkgrid th span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-size:12px}.wkgrid td.g{text-align:center;min-width:26px;font-size:13px}.wkgrid td.g.sec{background:#DBEAFE}.wkgrid td.g.alm{background:#DCFCE7}.wkgrid td.g.tri{background:#FEF9C3}
+.arpick .wkw{font-family:'Noto Naskh Arabic',serif;font-size:18px}
 .arw{font-family:'Noto Naskh Arabic',serif;font-size:18px}.recgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}.recrow{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:6px 10px;background:#fff}.recrow .arw{flex:1;font-size:22px}
 .wkbar{height:8px;background:#F3EBD2;border-radius:99px;overflow:hidden;width:110px}.wkbar i{display:block;height:100%;background:#2563EB}
 .modepick{display:grid;gap:8px;margin-top:8px}.modepick label{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:0;cursor:pointer;font-weight:700}.modepick label.on{border-color:var(--honey);background:#FFFBEB}.modepick input{width:auto;margin-top:3px}
@@ -1153,8 +1154,24 @@ async function wkRecToggle(lid,i){const l=WKL.find(x=>x.id===lid);if(!l)return;
   const {error}=await sb.from('wk_lists').update({words}).eq('id',lid);if(error){toast('Couldn’t save the recording. Please try again.');return}
   l.words=words;WKREC={l:lid,i:-1};renderWk();toast('Recording saved ✓')};
  rec.start();renderWk();setTimeout(()=>{if(rec.state==='recording')rec.stop()},6000)}
-function wkBankWords(k){if(k&&k.startsWith('team:'))return WROWS.filter(w=>w.team===k.slice(5)).map(w=>w.word);const b=WK_BANK[k];return b?b[1].split(/\s+/).filter(Boolean):[]}
-function wkBankOpts(){const t={buz:'Buzzy Bees',hon:'Honey Bees',bum:'Bumble Bees',cha:'Champion Bees'};
+const AR_BANK={
+ 'ar:shams':['اللام الشمسية · Grades 1–2','الشمس التفاح الثعلب الدب الذهب الرمل الزهرة السمك الشجرة الصقر الضفدع الطائرة الظل اللون النمر النهر الطالب السماء الزيت الدرس'],
+ 'ar:qamar':['اللام القمرية · Grades 1–2','القمر الأرنب الباب الجمل الحصان الخروف العين الغيمة الفيل الكتاب الملعب الهدية الولد اليد البيت المدرسة القلم الحديقة الأسد الوردة'],
+ 'ar:madd_a':['المد بالألف · Grade 1','باب نار دار ماء نام قال جار سار طار ثمار كتاب حصان غزال تاج ساق شال'],
+ 'ar:madd_w':['المد بالواو · Grade 1','نور فول حوت توت سور يقول عصفور صندوق خروف طيور زهور قلوب دروس بيوت يصوم سبورة'],
+ 'ar:madd_y':['المد بالياء · Grade 1','فيل تين عيد سرير كبير صغير جميل طويل حليب ريش بعيد قريب صديق طبيب سعيد كريم نشيط'],
+ 'ar:tanween':['التنوين · Grades 1–2','كتابٌ قلمٌ ولدٌ بابٌ كتابًا قلمًا ولدًا بابًا ماءً سماءً كتابٍ قلمٍ ولدٍ بيتٍ'],
+ 'ar:shadda':['الشدة · Grades 1–2','سكّر قطّة تفّاح رمّان بطّة مدرّس جدّة حمّام دبّ سلّم شبّاك صفّ خدّ عمّ جدّ مظلّة'],
+ 'ar:ta_m':['التاء المربوطة · Grades 1–2','مدرسة شجرة حديقة سيارة تفاحة وردة طاولة نافذة معلمة قطة بقرة غيمة كرة مكتبة فراشة سمكة ساعة ورقة'],
+ 'ar:ta_f':['التاء المفتوحة · Grades 1–3','بنت بيت زيت توت صوت وقت أخت سكت كتبت بنات معلمات سيارات طالبات نبات أصوات ذهبت قالت'],
+ 'ar:wasl':['همزة الوصل · Grades 2–3','اسم ابن ابنة اثنان اثنتان امرأة استمع استخدم انطلق اجتمع اكتب اجلس ادخل انتبه استيقظ اقرأ'],
+ 'ar:qat':['همزة القطع · Grades 2–3','أب أم أخ أخت أرنب أسد أكل أحمد إبرة إصبع إبريق إنسان أمل أنا إلى أين أمير أرض'],
+ 'ar:alif':['الألف اللينة (ا / ى) · Grade 3','مستشفى مصطفى على إلى حتى متى مشى بنى هدى ليلى موسى بكى دعا سما عصا علا دنيا رجا'],
+ 'ar:hmid':['الهمزة المتوسطة · Grades 4–5','سأل رأس فأر يأكل كأس سؤال مؤمن فؤاد مؤتمر رؤوس بئر ذئب رئيس طائرة قائد أسئلة بيئة قراءة تساءل'],
+ 'ar:hend':['الهمزة المتطرفة · Grades 4–5','سماء ماء دفء جزء شيء ضوء هدوء صحراء بدأ قرأ ملجأ خطأ يقرأ تباطؤ لؤلؤ شاطئ قارئ هادئ دافئ'],
+ 'ar:hadhf':['حذف الألف من بعض الكلمات · Grade 5','هذا هذه هؤلاء ذلك أولئك لكن هكذا الله الرحمن إله']};
+function wkBankWords(k){if(k&&k.startsWith('ar:')){const b=AR_BANK[k];return b?b[1].split(/\s+/).filter(Boolean):[]}if(k&&k.startsWith('team:'))return WROWS.filter(w=>w.team===k.slice(5)).map(w=>w.word);const b=WK_BANK[k];return b?b[1].split(/\s+/).filter(Boolean):[]}
+function wkBankOpts(lang){if(lang==='ar')return Object.entries(AR_BANK).map(([k,v])=>[k,v[0]]);const t={buz:'Buzzy Bees',hon:'Honey Bees',bum:'Bumble Bees',cha:'Champion Bees'};
  return Object.entries(WK_BANK).map(([k,v])=>[k,v[0]]).concat(Object.keys(t).filter(x=>WROWS.some(w=>w.team===x)).map(x=>['team:'+x,'Your Spelling Bee list: '+t[x]]))}
 function wkParse(txt){const out=[],seen=new Set();String(txt||'').split(/\n+/).forEach(line=>{let [w,...s]=line.split('|');w=(w||'').trim().replace(/\s+/g,' ');s=s.join('|').trim();
   if(!w||w.length>40)return;const k=w.toLowerCase();if(seen.has(k))return;seen.add(k);out.push(s?{w,s:s.slice(0,200)}:{w})});return out}
@@ -1211,11 +1228,12 @@ function wkTForm(){const f=WKF;const cls=xClasses(f.grade);const pool=KIDS.filte
   <div class="grid" style="grid-template-columns:minmax(260px,1fr) minmax(260px,1fr);gap:12px">
    <div><textarea id="wkf-w" rows="10" dir="${f.lang==='ar'?'rtl':'ltr'}" style="${f.lang==='ar'?"font-family:'Noto Naskh Arabic',serif;font-size:20px":''}" placeholder="${f.lang==='ar'?'كلمة واحدة في كل سطر.&#10;يمكنك إضافة جملة بعد العلامة |&#10;مَدْرَسَةٌ | ذَهَبْتُ إِلَى الْمَدْرَسَةِ صَبَاحًا.':'One word per line.&#10;Add a sentence after a | if you like:&#10;because | I stayed inside because it rained.'}">${esc(f.words)}</textarea>
     <div class="small muted">Sentences are optional. They are read aloud and used in <b>Fill the gap</b>.</div></div>
-   ${f.lang==='ar'?`<div class="card" style="background:#FFFBEB"><b>Harakat (تشكيل)</b><div class="small muted" style="margin:4px 0 8px">How should harakat work in this list?</div>
+   ${`<div><div class="row"><label style="margin:0">📚 Word bank</label><select id="wkf-bank" style="width:auto;flex:1" ${f.lang==='ar'?'dir="rtl"':''}>${wkBankOpts(f.lang).map(([k,l])=>`<option value="${k}" ${k===f.bank?'selected':''}>${esc(l)}</option>`).join('')}</select></div>
+    <div class="wkpick ${f.lang==='ar'?'arpick':''}" ${f.lang==='ar'?'dir="rtl"':''} style="max-height:230px;overflow:auto;margin-top:6px">${bank.map(w=>`<button class="wkw ${have.has(w.toLowerCase())?'on':''}" data-wkbank="${esc(w)}">${esc(w)}</button>`).join('')}</div>
+    <div class="small muted">Click a word to add it to the list, or click again to take it out.${f.lang==='ar'?' Ready-made lists, organised by spelling rule. Please check them against your own Arabic programme.':''}</div></div>`}</div>
+  ${f.lang==='ar'?`<div class="card" style="background:#FFFBEB;margin-top:12px"><b>Harakat (تشكيل)</b><div class="small muted" style="margin:4px 0 8px">How should harakat work in this list?</div>
     ${[['ignore','Show harakat, but don’t mark them','Children see the harakat. A word is right if the letters are right.'],['require','Show harakat and mark them','Children must type the harakat too (the Arabic keyboard gets a harakat row).'],['hide','Hide harakat','Children see and spell the words without harakat.']].map(([k,t,d])=>`<label style="display:flex;gap:8px;align-items:flex-start;font-weight:700;margin:6px 0"><input type="radio" name="wkhar" value="${k}" ${f.har===k?'checked':''} style="width:auto;margin-top:4px"><span>${t}<br><span class="small muted" style="font-weight:600">${d}</span></span></label>`).join('')}
-    <p class="small muted" style="margin:8px 0 0">🎙 After you save, you can record each word in your own voice from the list card. Children hear your recording. Words without one use the device’s Arabic voice.</p></div>`:`<div><div class="row"><label style="margin:0">📚 Word bank</label><select id="wkf-bank" style="width:auto;flex:1">${wkBankOpts().map(([k,l])=>`<option value="${k}" ${k===f.bank?'selected':''}>${esc(l)}</option>`).join('')}</select></div>
-    <div class="wkpick" style="max-height:230px;overflow:auto;margin-top:6px">${bank.map(w=>`<button class="wkw ${have.has(w.toLowerCase())?'on':''}" data-wkbank="${esc(w)}">${esc(w)}</button>`).join('')}</div>
-    <div class="small muted">Click a word to add it to the list, or click again to take it out.</div></div>`}</div>
+    <p class="small muted" style="margin:8px 0 0">🎙 After you save, you can record each word in your own voice from the list card. Children hear your recording. Words without one use the device’s Arabic voice.</p></div>`:''}
   <label style="margin-top:14px">3. The test</label>
   <div class="row" style="flex-wrap:wrap;gap:6px">${[['online','💻 On the website'],['paper','✏️ On paper (you type the scores)'],['both','💻 + ✏️ Both']].map(([k,l])=>`<button class="${f.mode===k?'y':'w'} sm" data-wkmode="${k}">${l}</button>`).join('')}</div>
   <p class="small muted" style="margin:6px 0 0">${f.mode==='paper'?'Children practise on the website and you give the test in class. Type each child’s score on the list after the test.':f.mode==='both'?'The test opens on the website on test day, and you can also type paper scores.':'The test opens on the website on test day. Children can take it once and get their score straight away.'}</p>
@@ -1265,7 +1283,7 @@ function wkTCard(l){const {kids,ws,per,miss,errs}=wkTStats(l),td=xToday();const 
 function wkNewForm(src){const g=xGrades()[0];const mon=xMon();
  WKF={id:null,title:'Spelling: week of '+new Date(mon+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long'}),starts:xToday()>mon?xToday():mon,test_on:xThu(),who:'class',grade:WKV.grade==='all'?g:+WKV.grade,cls:'',grp:'',kids:[],pickG:WKV.grade==='all'?'all':WKV.grade,pickC:'all',gname:'',words:'',bank:'y1',mode:'online',pre:false,also:[],lang:'en',har:'ignore'};
  const f=WKF;f.cls=xClasses(f.grade)[0]||'';const gr=+f.grade;f.bank=gr<=0?'y1':gr===1?'y2':gr<=3?'y34':'y56';
- if(src){f.words=wkUnparse(src.words);f.mode=src.test_mode;f.pre=src.pretest;f.lang=src.lang||'en';f.har=(src.opts||{}).harakat||'ignore';
+ if(src){f.words=wkUnparse(src.words);f.mode=src.test_mode;f.pre=src.pretest;f.lang=src.lang||'en';f.har=(src.opts||{}).harakat||'ignore';if(f.lang==='ar')f.bank='ar:shams';
   if((src.student_ids||[]).length){const gp=WKGRP.find(x=>x.name===src.group_name);if(gp){f.who='group';f.grp=gp.id}else{f.who='kids';f.kids=[...src.student_ids]}}
   else if(src.class_name){f.who='class';f.grade=src.grade;f.cls=src.class_name}else{f.who='grade';f.grade=src.grade}}}
 function wkTBind(){const v=$('#wkvg');if(v)v.onchange=e=>{WKV.grade=e.target.value;renderWk()};
@@ -1296,7 +1314,7 @@ function wkTBind(){const v=$('#wkvg');if(v)v.onchange=e=>{WKV.grade=e.target.val
  const al=$('#wkf-all');if(al)al.onclick=()=>{keep();document.querySelectorAll('[data-wkkid]').forEach(x=>{if(!f.kids.includes(x.dataset.wkkid))f.kids.push(x.dataset.wkkid)});renderWk()};
  const no=$('#wkf-none');if(no)no.onclick=()=>{keep();f.kids=[];renderWk()};
  const gd=$('#wkf-grpdel');if(gd)gd.onclick=()=>{keep();const gp=WKGRP.find(x=>+x.id===+f.grp);if(!gp)return;confirmBox('Delete the group “'+gp.name+'”?','Lists already set for this group stay as they are.','Delete',async()=>{const {error}=await sb.from('wk_groups').delete().eq('id',gp.id);if(error){toast('Couldn’t delete');return}WKGRP=WKGRP.filter(x=>x.id!==gp.id);f.grp=WKGRP[0]?WKGRP[0].id:'';renderWk();toast('Group deleted')},true)};
- document.querySelectorAll('[data-wklang]').forEach(b=>b.onclick=()=>{keep();f.lang=b.dataset.wklang;renderWk()});
+ document.querySelectorAll('[data-wklang]').forEach(b=>b.onclick=()=>{keep();f.lang=b.dataset.wklang;const gr=+f.grade;f.bank=f.lang==='ar'?(gr<=1?'ar:shams':gr<=3?'ar:wasl':'ar:hmid'):(gr<=0?'y1':gr===1?'y2':gr<=3?'y34':'y56');renderWk()});
  {const bk=$('#wkf-bank');if(bk)bk.onchange=e=>{keep();f.bank=e.target.value;renderWk()}}
  document.querySelectorAll('[data-wkbank]').forEach(b=>b.onclick=()=>{keep();const w=b.dataset.wkbank,ws=wkParse(f.words);const i=ws.findIndex(x=>x.w.toLowerCase()===w.toLowerCase());
   if(i>=0)ws.splice(i,1);else{if(ws.length>=40){toast('A list can have up to 40 words');return}ws.push({w})}f.words=wkUnparse(ws);$('#wkf-w').value=f.words;b.classList.toggle('on',i<0);

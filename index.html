@@ -3142,7 +3142,7 @@ document.addEventListener('keydown',e=>{if(V.screen==='wktest'&&WT&&!WT.done&&e.
 
 /* ================================================================
    🇦🇪 ARABIC WEEKLY SPELLING (إملاء, Arabic A): right-to-left words, an on-screen Arabic keyboard,
-   a harakat setting for each list, and the teacher's own recordings (or the device's Arabic voice)
+   a harakat setting for each list, and the teacher's own recordings (or the natural cloud voice, then the device's Arabic voice)
    ================================================================ */
 const AR_RE=/[\u0600-\u06FF]/,AR_HARAKAT=/[\u064B-\u0652\u0670]/g;
 function wkAr(){return V.team==='wk'&&!!WK.cur&&WK.cur.lang==='ar'}
@@ -3158,8 +3158,15 @@ function wkShown(w,l){l=l||WK.cur;return l&&l.lang==='ar'&&wkHar(l)==='hide'?arS
 let AR_VOICE=null;
 function arVoice(){if(AR_VOICE)return AR_VOICE;try{const v=speechSynthesis.getVoices().filter(x=>/^ar/i.test(x.lang));AR_VOICE=v.find(x=>/SA|AE/i.test(x.lang)&&/premium|enhanced|natural/i.test(x.name))||v.find(x=>/premium|enhanced|natural/i.test(x.name))||v.find(x=>/AE|SA/i.test(x.lang))||v[0]||null}catch(e){}return AR_VOICE}
 function arSay(t,el){if(el){el.classList.add('talking');setTimeout(()=>el.classList.remove('talking'),1400)}
- const url=WKAUD[t]||WKAUD[arStrip(t)];if(url){try{playFile(url,()=>arTts(t));return}catch(e){}}
- arTts(t)}
+ const url=WKAUD[t]||WKAUD[arStrip(t)];if(url){try{playFile(url,()=>arCloud(t,()=>arTts(t)));return}catch(e){}}
+ arCloud(t,()=>arTts(t))}
+/* ☁️ natural Arabic voice (Azure "Fatima", UAE) through the ThinkNest voice function; each word is made once and kept.
+   Order: the teacher's recording, then this voice, then the device's Arabic voice. */
+const AR_TTS='https://xpbkdnkfufkahaszfycd.supabase.co/functions/v1/ar-tts',AR_URLS={};let AR_CLOUD_OFF=false,AR_TOK=0;
+function arCloud(t,fail){if(AR_CLOUD_OFF||!window.fetch){fail();return}const go=u=>playFile(u,err=>{if(err&&err.name==='NotAllowedError'){note('اضغط 🔊 لتسمع الكلمة.');return}fail()});
+ if(AR_URLS[t]){go(AR_URLS[t]);return}const tok=++AR_TOK;
+ fetch(AR_TTS,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t,rate:-10})}).then(r=>r.ok?r.json():Promise.reject(r.status))
+  .then(j=>{if(!j||!j.url)throw 0;AR_URLS[t]=j.url;if(tok===AR_TOK)go(j.url)}).catch(()=>{AR_CLOUD_OFF=true;if(tok===AR_TOK)fail()})}
 function arTts(t){if(!HAS_SPEECH){note('صوت القراءة غير متوفر في هذا المتصفح.');return}
  try{const s=window.speechSynthesis;if(s.speaking||s.pending)s.cancel();const v=arVoice();
   if(!v&&!arTts.warned){arTts.warned=true;note('This device has no Arabic voice. Ask your teacher to record the words 🎙')}
