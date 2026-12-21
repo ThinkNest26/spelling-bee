@@ -101,6 +101,7 @@ td svg{border-radius:50%;flex:none}
 .wkgrid th span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-size:12px}.wkgrid td.g{text-align:center;min-width:26px;font-size:13px}.wkgrid td.g.sec{background:#DBEAFE}.wkgrid td.g.alm{background:#DCFCE7}.wkgrid td.g.tri{background:#FEF9C3}
 .arpick .wkw{font-family:'Noto Naskh Arabic',serif;font-size:18px}
 .arw{font-family:'Noto Naskh Arabic',serif;font-size:18px}.recgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}.recrow{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:6px 10px;background:#fff}.recrow .arw{flex:1;font-size:22px}
+.langpick{display:flex;flex-direction:column;align-items:center;gap:8px;padding:26px;border:3px solid var(--line);border-radius:22px;background:#fff;cursor:pointer;font-family:inherit;color:var(--ink)}.langpick:hover{border-color:var(--honey)}
 .wkbar{height:8px;background:#F3EBD2;border-radius:99px;overflow:hidden;width:110px}.wkbar i{display:block;height:100%;background:#2563EB}
 .modepick{display:grid;gap:8px;margin-top:8px}.modepick label{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:0;cursor:pointer;font-weight:700}.modepick label.on{border-color:var(--honey);background:#FFFBEB}.modepick input{width:auto;margin-top:3px}
 .instype{background:#FFFDF6;border:1px solid var(--line);border-radius:14px;padding:12px}
@@ -119,7 +120,7 @@ td svg{border-radius:50%;flex:none}
 </style>
 </head>
 <body>
-<header><div style="font-size:30px">🐝</div><div><div class="t">Spelling Bee — Teachers</div><div class="s">Bee codes and progress</div></div><nav class="hnav"><a href="./" id="toKids">👧 Students’ page</a><a href="teacher.html" class="on">👩‍🏫 Teachers’ page</a><a href="parent.html">👪 Parents’ page</a></nav><div class="right" id="who"></div></header>
+<header><div style="font-size:30px">🐝</div><div><div class="t">Spelling Bee — Teachers</div><div class="s">Bee codes and progress</div></div><nav class="hnav"><a href="./" id="toKids">👧 Students’ page</a><a href="teacher.html" class="on">👩‍🏫 Teachers’ page</a><a href="parent.html">👪 Parents’ page</a><a href="teacher-ar.html" id="toArH" onclick="try{sessionStorage.setItem('sb-lang','ar')}catch(e){}">🇦🇪 العربية</a></nav><div class="right" id="who"></div></header>
 <main id="app"></main>
 <footer style="text-align:center;padding:24px;font-size:13px;color:#6B7280;font-weight:700">Powered by <span style="color:#1B3A6B">ThinkNest</span> · © 2026 ThinkNest LLC, Shams Free Zone, Sharjah, UAE</footer>
 <div id="cards"></div>
@@ -192,7 +193,14 @@ async function start(){
   if(r&&r.ok){({data:t}=await sb.from('teachers').select('email'));TAB='settings'}else if(r&&r.error==='taken'){await sb.rpc('create_school',{p_name:m.name,p_slug:m.slug+'-'+Math.floor(Math.random()*900+100),p_contact_name:m.contact||'',p_phone:m.phone||'',p_city:m.city||''});({data:t}=await sb.from('teachers').select('email'));TAB='settings'}}
  if(!t||!t.length){await sb.auth.signOut();renderLogin('This email isn’t on a school’s teacher list yet. Ask a teacher at your school to add you in ⚙️ School settings → Teachers.');return}
  $('#who').innerHTML=`<span>${esc(USER.email)}</span><button class="sm" id="so">Sign out</button>`;
- $('#so').onclick=async()=>{await sb.auth.signOut();location.href='./'};
+ $('#so').onclick=async()=>{await sb.auth.signOut();try{sessionStorage.removeItem('sb-lang')}catch(e){}location.href='./'};
+ let lang='';try{lang=sessionStorage.getItem('sb-lang')||''}catch(e){}
+ if(lang==='ar'){location.href='teacher-ar.html';return}
+ if(lang!=='en'&&!NEXT_ADMIN){$('#app').innerHTML=`<div class="card" style="max-width:720px;margin:30px auto;text-align:center"><h2 style="font-size:26px">Which spelling would you like to open?</h2><p class="muted">ماذا تريد أن تفتح؟</p>
+   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:16px">
+    <button class="langpick" data-lang="en"><div style="font-size:54px">🇬🇧</div><b style="font-size:22px">English Spelling Bee</b><span class="muted">Spelling Bee, word lists and English weekly spelling</span></button>
+    <button class="langpick" data-lang="ar" dir="rtl"><div style="font-size:54px">🇦🇪</div><b style="font-size:22px">الإملاء العربي</b><span class="muted">قوائم الإملاء العربية من الروضة الثانية إلى الصف الخامس</span></button></div></div>`;
+  await new Promise(res=>document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{try{sessionStorage.setItem('sb-lang',b.dataset.lang)}catch(e){}if(b.dataset.lang==='ar'){location.href='teacher-ar.html';return}res()}))}
  await load();
 }
 async function load(){
@@ -1183,7 +1191,7 @@ function wkWho(l){if((l.student_ids||[]).length)return (l.group_name?'👥 '+esc
  return (l.grade===null||l.grade===undefined?'Every grade':GL(l.grade))+(l.class_name?' · class '+esc(l.class_name):' · every class')}
 async function wkTLoad(){const [a,b,c,d]=await Promise.all([sb.from('wk_lists').select('*').order('test_on',{ascending:false}).limit(300),sb.from('wk_groups').select('*').order('name'),
   ALL(()=>sb.from('wk_progress').select('student_id,list_id,word,run,ok,bad,secure_on').order('student_id').order('list_id').order('word'),60000),ALL(()=>sb.from('wk_results').select('*').order('id'),30000)]);
- if(a.error||b.error){WKERR=true;WKL=[];return}WKERR=false;WKH=(a.data||[]).filter(l=>l.parent_id);WKL=(a.data||[]).filter(l=>!l.parent_id);WKGRP=b.data||[];WKPG=c.data||[];WKRS=d.data||[]}
+ if(a.error||b.error){WKERR=true;WKL=[];return}WKERR=false;WKH=(a.data||[]).filter(l=>l.parent_id&&(l.lang||'en')==='en');WKL=(a.data||[]).filter(l=>!l.parent_id&&(l.lang||'en')==='en');WKGRP=b.data||[];WKPG=c.data||[];WKRS=d.data||[]}
 async function renderWk(){if(WKL===null||Date.now()-(renderWk.t||0)>60000){renderWk.t=Date.now();$('#app').innerHTML=tabs()+'<p class="muted">Loading Weekly Spelling…</p>';await wkTLoad()}
  if(WKERR){$('#app').innerHTML=tabs()+`<div class="card" style="text-align:center;padding:30px"><div style="font-size:44px">🛠️</div><h2>One quick step first</h2><p class="muted">Run <b>setup-sb-wk.sql</b> in Supabase to switch on Weekly Spelling.</p></div>`;bindTabs();return}
  const gs=xGrades(),td=xToday();
@@ -1211,8 +1219,7 @@ function wkTForm(){const f=WKF;const cls=xClasses(f.grade);const pool=KIDS.filte
    <div><label>Title</label><input id="wkf-t" value="${esc(f.title)}" maxlength="80"></div>
    <div><label>Opens for children on</label><input type="date" id="wkf-s" value="${f.starts}"></div>
    <div><label>Test day</label><input type="date" id="wkf-d" value="${f.test_on}"></div></div>
-  <label style="margin-top:14px">Language</label>
-  <div class="row" style="gap:6px">${[['en','🇬🇧 English'],['ar','🇦🇪 العربية (Arabic A)']].map(([k,l])=>`<button class="${(f.lang||'en')===k?'y':'w'} sm" data-wklang="${k}">${l}</button>`).join('')}</div>
+  <p class="small muted" style="margin:10px 0 0">🇦🇪 Arabic lists are in the <a href="#" id="toAr">Arabic section (الإملاء العربي)</a>.</p>
   <label style="margin-top:14px">1. Who is it for?</label>
   <div class="row" style="flex-wrap:wrap;gap:6px">${[['grade','A whole grade'],['class','One class'],['group','A saved group'],['kids','Choose children']].map(([k,l])=>`<button class="${f.who===k?'y':'w'} sm" data-wkwho="${k}">${l}</button>`).join('')}</div>
   <div class="row" style="margin-top:8px;flex-wrap:wrap">
@@ -1314,6 +1321,7 @@ function wkTBind(){const v=$('#wkvg');if(v)v.onchange=e=>{WKV.grade=e.target.val
  const al=$('#wkf-all');if(al)al.onclick=()=>{keep();document.querySelectorAll('[data-wkkid]').forEach(x=>{if(!f.kids.includes(x.dataset.wkkid))f.kids.push(x.dataset.wkkid)});renderWk()};
  const no=$('#wkf-none');if(no)no.onclick=()=>{keep();f.kids=[];renderWk()};
  const gd=$('#wkf-grpdel');if(gd)gd.onclick=()=>{keep();const gp=WKGRP.find(x=>+x.id===+f.grp);if(!gp)return;confirmBox('Delete the group “'+gp.name+'”?','Lists already set for this group stay as they are.','Delete',async()=>{const {error}=await sb.from('wk_groups').delete().eq('id',gp.id);if(error){toast('Couldn’t delete');return}WKGRP=WKGRP.filter(x=>x.id!==gp.id);f.grp=WKGRP[0]?WKGRP[0].id:'';renderWk();toast('Group deleted')},true)};
+ {const ta=$('#toAr');if(ta)ta.onclick=e=>{e.preventDefault();try{sessionStorage.setItem('sb-lang','ar')}catch(x){}location.href='teacher-ar.html'}}
  document.querySelectorAll('[data-wklang]').forEach(b=>b.onclick=()=>{keep();f.lang=b.dataset.wklang;const gr=+f.grade;f.bank=f.lang==='ar'?(gr<=1?'ar:shams':gr<=3?'ar:wasl':'ar:hmid'):(gr<=0?'y1':gr===1?'y2':gr<=3?'y34':'y56');renderWk()});
  {const bk=$('#wkf-bank');if(bk)bk.onchange=e=>{keep();f.bank=e.target.value;renderWk()}}
  document.querySelectorAll('[data-wkbank]').forEach(b=>b.onclick=()=>{keep();const w=b.dataset.wkbank,ws=wkParse(f.words);const i=ws.findIndex(x=>x.w.toLowerCase()===w.toLowerCase());

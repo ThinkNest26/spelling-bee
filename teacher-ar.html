@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الإملاء العربي · المعلمون</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="ar-bank.js"></script>
+<style>
+:root{--aa:#1B3A6B;--honey:#F5B700;--honeyL:#FFF3C4;--ink:#1F2A44;--ink2:#46506B;--muted:#6B7280;--bg:#FFFBEF;--line:#EFE6CC;--ok:#1E9E5A;--okL:#E3F6EA;--bad:#D64545;--badL:#FDE8E8;--green:#0F766E;--greenL:#E6F6F2}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,'Noto Naskh Arabic',system-ui,sans-serif;font-size:16px}
+h1,h2,h3{margin:0;font-weight:800}
+header{background:var(--green);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header .t{font-size:22px;font-weight:800}header .s{font-size:13px;opacity:.85}
+.hnav{display:flex;gap:6px;flex-wrap:wrap;margin-inline-start:14px}.hnav a{color:#fff;text-decoration:none;font-weight:800;font-size:14px;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.14)}.hnav a.on{background:var(--honey);color:var(--ink)}
+.right{margin-inline-start:auto;display:flex;align-items:center;gap:8px;font-size:14px}
+main{max-width:1180px;margin:0 auto;padding:18px}
+.card{background:#fff;border:2px solid var(--line);border-radius:18px;padding:16px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.spacer{flex:1}
+.grid{display:grid;gap:12px}.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+button,.btn{font-family:inherit;font-weight:800;font-size:15px;border:0;border-radius:999px;padding:9px 16px;cursor:pointer;background:var(--honey);color:var(--ink);text-decoration:none;display:inline-block}
+button.w{background:#fff;border:2px solid var(--line)}button.sm{font-size:13px;padding:6px 12px}button.r{background:#fff;border:2px solid #F5C2C2;color:var(--bad)}button.g{background:var(--green);color:#fff}
+button:disabled{opacity:.5}
+header button{background:rgba(255,255,255,.15);color:#fff;border:2px solid rgba(255,255,255,.35)}
+input,select,textarea{font:inherit;width:100%;padding:9px 11px;border:2px solid var(--line);border-radius:12px;background:#FFFDF6}
+label{display:block;font-weight:800;font-size:14px;margin:10px 0 4px}
+.muted{color:var(--muted)}.small{font-size:13.5px}
+.stat{font-size:30px;font-weight:800}
+.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-weight:800;font-size:14px;background:#E0F2FE;color:#075985}
+.aw{font-family:'Noto Naskh Arabic',serif;font-size:19px}
+.wkpick{display:flex;flex-wrap:wrap;gap:6px;max-height:240px;overflow:auto;padding:8px;border:2px solid var(--line);border-radius:12px;background:#FFFDF6}
+.wkw{background:#fff;border:1.5px solid var(--line);padding:4px 12px;border-radius:999px;font-family:'Noto Naskh Arabic',serif;font-size:18px;font-weight:700}.wkw.on{background:var(--honey);border-color:var(--honey)}
+.wkkids{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin-top:8px;max-height:300px;overflow:auto}
+.wkkid{display:flex;align-items:center;gap:6px;margin:0;padding:6px 8px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-weight:700;cursor:pointer}.wkkid input{width:auto}.wkkid.on{background:#FFF3C4;border-color:var(--honey)}
+.wkbar{height:8px;background:#F3EBD2;border-radius:99px;overflow:hidden;width:110px}.wkbar i{display:block;height:100%;background:var(--green)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 8px;border-bottom:1px solid #F1EAD6;text-align:right;vertical-align:top}th{font-size:12.5px;color:var(--muted)}
+.wkgrid th span{writing-mode:vertical-rl;white-space:nowrap;font-family:'Noto Naskh Arabic',serif;font-size:15px}.wkgrid td.g{text-align:center;min-width:28px}.wkgrid td.g.sec{background:#DBEAFE}.wkgrid td.g.alm{background:#DCFCE7}.wkgrid td.g.tri{background:#FEF9C3}
+.recgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}.recrow{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:6px 10px;background:#fff}.recrow .aw{flex:1;font-size:22px}
+.gradebox{border:2px solid var(--line);border-radius:16px;padding:12px;margin-top:10px}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin-top:8px}
+.unit{border:2px solid #CDEDE6;background:var(--greenL);border-radius:14px;padding:10px 12px}
+.choice{display:flex;flex-direction:column;align-items:center;gap:8px;padding:26px;border:3px solid var(--line);border-radius:22px;background:#fff;cursor:pointer;font-family:inherit;color:var(--ink)}
+.choice .e{font-size:56px}.choice b{font-size:22px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1F2A44;color:#fff;padding:12px 18px;border-radius:14px;font-weight:800;display:none;z-index:9}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:8}.modal .card{max-width:440px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 0 30px}
+</style>
+</head>
+<body>
+<header><div style="font-size:30px">🐝</div><div><div class="t">الإملاء العربي — المعلمون</div><div class="s" id="sch">القوائم الأسبوعية والتقدّم</div></div>
+ <nav class="hnav"><a href="./">👧 صفحة الطلاب</a><a href="teacher-ar.html" class="on">👩‍🏫 صفحة المعلمين</a><a href="parent.html">👪 صفحة أولياء الأمور</a><a href="#" id="toEn">🇬🇧 English</a></nav>
+ <div class="right" id="who"></div></header>
+<main id="app"><div class="card muted">جارٍ التحميل…</div></main>
+<footer>Powered by ThinkNest · © 2026 ThinkNest LLC</footer>
+<div class="toast" id="toast"></div><div id="modal"></div>
+<script>
+(function(){"use strict";
+const SUPABASE_URL='https://xpbkdnkfufkahaszfycd.supabase.co',SUPABASE_KEY='sb_publishable_QIAV_9tLUBbDCu7FHqaTEw_zYQ0teEG';
+const $=s=>document.querySelector(s);const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let sb=null;try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){}
+let tT;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tT);tT=setTimeout(()=>t.style.display='none',3000)}
+function confirmBox(title,text,btn,fn){$('#modal').innerHTML=`<div class="modal"><div class="card"><h3>${esc(title)}</h3><p>${esc(text)}</p><div class="row"><div class="spacer"></div><button class="w" id="mc">إلغاء</button><button class="r" id="mo">${esc(btn)}</button></div></div></div>`;$('#mc').onclick=()=>$('#modal').innerHTML='';$('#mo').onclick=()=>{$('#modal').innerHTML='';fn()}}
+async function ALL(mk,max){const N=1000,out=[];max=max||100000;for(let f=0;f<max;){const {data,error}=await mk().range(f,Math.min(f+N,max)-1);if(error)return {data:out,error};const d=data||[];out.push(...d);if(d.length<Math.min(N,max-f))break;f+=d.length}return {data:out,error:null}}
+const GN=g=>AR_GNAME(g);
+function today(){return new Date(Date.now()+4*3600e3).toISOString().slice(0,10)}
+function addD(d,n){return new Date(Date.parse(d+'T12:00:00Z')+n*864e5).toISOString().slice(0,10)}
+function fd(d){return new Date(String(d).slice(0,10)+'T12:00:00Z').toLocaleDateString('ar-AE',{weekday:'long',day:'numeric',month:'long'})}
+function mon(){const t=today(),w=(new Date(t+'T12:00:00Z').getUTCDay()+6)%7;return addD(t,-w)}
+function thu(){const t=today(),w=(new Date(t+'T12:00:00Z').getUTCDay()+6)%7;return w<=3?addD(t,3-w):addD(t,10-w)}
+const H=/[\u064B-\u0652\u0670]/g;
+function arS(s){return String(s||'').normalize('NFC').replace(/\u0640/g,'').replace(H,'').trim()}
+function right(l,t,w){const req=((l.opts||{}).harakat)==='require';const n=s=>req?String(s||'').normalize('NFC').replace(/\u0640/g,'').trim():arS(s);return n(t)===n(w)}
+function arErr(w,t){const a=arS(w),b=arS(t);if(a===b)return 'الحركات (التشكيل)';
+ const hz=s=>s.replace(/[أإآؤئء]/g,'ا');if(hz(a)===hz(b))return 'الهمزة';
+ const tm=s=>s.replace(/[ةت]/g,'ه');if(tm(a)===tm(b))return 'التاء المربوطة والمفتوحة والهاء';
+ const am=s=>s.replace(/ى/g,'ي');if(am(a)===am(b))return 'الألف اللينة (ى / ي)';
+ if(a.startsWith('ال')&&(b==='ا'+a.slice(2)||b===a.slice(2)))return 'اللام الشمسية والقمرية';
+ if(/[اً]$|ٌ$|ٍ$/.test(w)&&/ن$/.test(b))return 'التنوين والنون';
+ const lv=s=>s.replace(/[اوي]/g,'');if(lv(a)===lv(b))return 'المدود (ا و ي)';
+ return 'حروف أخرى'}
+function parse(t){const out=[],seen=new Set();String(t||'').split(/\n+/).forEach(line=>{let [w,...s]=line.split('|');w=(w||'').trim().replace(/\s+/g,' ');s=s.join('|').trim();if(!w||w.length>40)return;const k=arS(w);if(seen.has(k))return;seen.add(k);out.push(s?{w,s:s.slice(0,200)}:{w})});return out}
+const unparse=ws=>(ws||[]).map(x=>x.s?x.w+' | '+x.s:x.w).join('\n');
+const unitWords=u=>u.w.split(/\s+/).filter(Boolean);
+
+let USER=null,SCHOOL=null,KIDS=[],WKL=[],WKH=[],WKPG=[],WKRS=[],WKGRP=[],F=null,V={grade:'all',past:false,tab:'lists',bankG:null},REC=null;
+$('#toEn').onclick=e=>{e.preventDefault();try{sessionStorage.setItem('sb-lang','en')}catch(x){}location.href='teacher.html'};
+
+async function start(){if(!sb){$('#app').innerHTML='<div class="card">تعذّر الاتصال.</div>';return}
+ const {data:{session}}=await sb.auth.getSession();if(!session){location.href='teacher.html';return}
+ USER=session.user;const {data:t}=await sb.from('teachers').select('email');if(!t||!t.length){location.href='teacher.html';return}
+ try{sessionStorage.setItem('sb-lang','ar')}catch(e){}
+ $('#who').innerHTML=`<span>${esc(USER.email)}</span><button class="sm" id="so">تسجيل الخروج</button>`;$('#so').onclick=async()=>{await sb.auth.signOut();try{sessionStorage.removeItem('sb-lang')}catch(e){}location.href='./'};
+ await load();render()}
+async function load(){$('#app').innerHTML='<div class="card muted">جارٍ التحميل…</div>';
+ const [k,s,a,b,c,d]=await Promise.all([ALL(()=>sb.from('students').select('id,first_name,last_name,grade,class_name,active').order('grade').order('class_name').order('first_name').order('id')),sb.rpc('my_school_info'),
+  sb.from('wk_lists').select('*').eq('lang','ar').order('test_on',{ascending:false}).limit(400),sb.from('wk_groups').select('*').order('name'),
+  ALL(()=>sb.from('wk_progress').select('student_id,list_id,word,run,ok,bad,secure_on').order('student_id').order('list_id').order('word'),60000),ALL(()=>sb.from('wk_results').select('*').order('id'),30000)]);
+ KIDS=(k.data||[]).filter(x=>x.active!==false);SCHOOL=s.data||null;if(SCHOOL&&SCHOOL.name)$('#sch').textContent=SCHOOL.name+' · القوائم الأسبوعية والتقدّم';
+ WKL=(a.data||[]).filter(l=>!l.parent_id);WKH=(a.data||[]).filter(l=>l.parent_id);WKGRP=b.data||[];
+ const ids=new Set((a.data||[]).map(l=>l.id));WKPG=(c.data||[]).filter(p=>ids.has(p.list_id));WKRS=(d.data||[]).filter(r=>ids.has(r.list_id))}
+function grades(){const g=[...new Set(KIDS.map(k=>+k.grade))].sort((a,b)=>a-b);return g.length?g:[0,1,2,3,4,5]}
+function classes(g){return [...new Set(KIDS.filter(k=>g==='all'||+k.grade===+g).map(k=>k.class_name).filter(Boolean))].sort()}
+function kidsOf(l){return KIDS.filter(k=>(l.student_ids||[]).length?l.student_ids.includes(k.id):((l.grade===null||l.grade===undefined||+k.grade===+l.grade)&&(!l.class_name||String(k.class_name||'').toLowerCase()===String(l.class_name).toLowerCase()))).sort((a,b)=>(a.class_name||'').localeCompare(b.class_name||'')||a.first_name.localeCompare(b.first_name))}
+function who(l){if((l.student_ids||[]).length)return (l.group_name?'👥 '+esc(l.group_name)+' · ':'')+l.student_ids.length+' طالب/ة';return (l.grade===null||l.grade===undefined?'كل الصفوف':GN(l.grade))+(l.class_name?' · الشعبة '+esc(l.class_name):' · كل الشعب')}
+const HAR={ignore:'تظهر الحركات ولا تُحتسب',require:'تظهر الحركات وتُحتسب',hide:'تُخفى الحركات'};
+
+function render(){
+ const head=`<div class="card" style="margin-bottom:14px"><div class="row"><h2>📝 الإملاء العربي</h2><div class="spacer"></div>
+  <button class="${V.tab==='lists'?'':'w'}" data-tab="lists">📋 قوائمي الأسبوعية</button><button class="${V.tab==='bank'?'':'w'}" data-tab="bank">📚 قوائم جاهزة حسب الصف</button><button class="g" id="new">➕ قائمة جديدة</button></div>
+  <p class="muted small" style="margin:8px 0 0">حدّد كلمات الإملاء الأسبوعية لصف كامل أو شعبة أو مجموعة أو طلاب محدّدين. يجد الطلاب كلماتهم في <b>📝 كلماتي الإملائية</b> ويتدرّبون عليها بالأنشطة والألعاب نفسها، وكل شيء بالعربية. تصبح الكلمة <b>متقنة 🔵</b> بعد كتابتها صحيحة ثلاث مرات متتالية.</p></div>`;
+ $('#app').innerHTML=head+(F?formHTML():'')+(V.tab==='bank'?bankView():listsView());bind()}
+function listsView(){const td=today();
+ const mine=WKL.filter(l=>V.grade==='all'||((l.student_ids||[]).length?kidsOf(l).some(k=>+k.grade===+V.grade):+l.grade===+V.grade));
+ const cur=mine.filter(l=>l.test_on>=addD(td,-7)).sort((a,b)=>a.test_on.localeCompare(b.test_on)),old=mine.filter(l=>l.test_on<addD(td,-7));
+ return `<div class="row" style="margin-bottom:10px"><label style="margin:0">عرض</label><select id="vg" style="width:auto"><option value="all">كل الصفوف</option>${grades().map(g=>`<option value="${g}" ${String(g)===String(V.grade)?'selected':''}>${GN(g)}</option>`).join('')}</select></div>
+  ${cur.length?cur.map(card).join(''):(F?'':'<div class="card muted" style="text-align:center;padding:26px">لا توجد قوائم بعد. اضغط <b>➕ قائمة جديدة</b> أو اختر من <b>📚 قوائم جاهزة حسب الصف</b>.</div>')}
+  ${homeCard()}
+  ${old.length?`<div class="card" style="margin-top:6px"><button class="w sm" id="past">${V.past?'إخفاء':'عرض'} القوائم السابقة (${old.length})</button></div>${V.past?old.map(card).join(''):''}`:''}`}
+function bankView(){const G=AR_GRADES;const sel=V.bankG===null?(grades()[0]||0):V.bankG;
+ return `<div class="card"><h3>📚 قوائم جاهزة حسب الصف</h3><p class="muted small">كل قائمة مبنية على أحد نواتج التعلّم في الإملاء من وثيقة معايير اللغة العربية لوزارة التربية والتعليم (نواتج التعلّم بحسب الصفوف). اختر قائمة لتعيينها كما هي، أو عدّلها قبل الحفظ. يُرجى مراجعة الكلمات مع منسّق/ة اللغة العربية.</p>
+  <div class="row">${G.map(g=>`<button class="${g.g===+sel?'':'w'} sm" data-bg="${g.g}">${g.ar}</button>`).join('')}</div>
+  ${G.filter(g=>g.g===+sel).map(g=>`<div class="gradebox"><h3>${g.ar}</h3><div class="units">${g.units.map(u=>`<div class="unit"><div class="row"><b style="font-size:17px">${esc(u.t)}</b><div class="spacer"></div><span class="small muted" dir="ltr">${esc(u.code)}</span></div>
+   <div class="small muted" style="margin:2px 0 6px">${esc(u.note)}</div><div class="aw">${unitWords(u).map(esc).join('، ')}</div>
+   <div class="row" style="margin-top:8px"><button class="sm g" data-use="${u.id}">استخدم هذه القائمة</button></div></div>`).join('')}</div></div>`).join('')}</div>`}
+function formHTML(){const f=F;const cls=classes(f.grade);const pool=KIDS.filter(k=>(f.pickG==='all'||+k.grade===+f.pickG)&&(f.pickC==='all'||k.class_name===f.pickC));
+ const ws=parse(f.words),have=new Set(ws.map(x=>arS(x.w)));const bg=AR_GRADES.find(g=>g.g===+f.bankG)||AR_GRADES[0];const bu=bg.units.find(u=>u.id===f.bankU)||bg.units[0];
+ const others=f.who==='class'?classes(f.grade).filter(c=>c!==f.cls):[];
+ return `<div class="card" style="margin-bottom:14px;border-color:var(--honey)"><h3>${f.id?'تعديل القائمة':'قائمة إملاء جديدة'}</h3>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))"><div><label>العنوان</label><input id="ft" maxlength="80" value="${esc(f.title)}"></div><div><label>تُفتح للطلاب يوم</label><input type="date" id="fs" value="${f.starts}"></div><div><label>يوم الاختبار</label><input type="date" id="fd" value="${f.test_on}"></div></div>
+  <label style="margin-top:14px">١. لمن هذه القائمة؟</label>
+  <div class="row">${[['grade','صف كامل'],['class','شعبة واحدة'],['group','مجموعة محفوظة'],['kids','اختيار طلاب']].map(([k,l])=>`<button class="${f.who===k?'':'w'} sm" data-who="${k}">${l}</button>`).join('')}</div>
+  <div class="row" style="margin-top:8px">${f.who==='grade'||f.who==='class'?`<div><label>الصف</label><select id="fg">${grades().map(g=>`<option value="${g}" ${+g===+f.grade?'selected':''}>${GN(g)}</option>`).join('')}</select></div>`:''}
+   ${f.who==='class'?`<div><label>الشعبة</label><select id="fc">${cls.map(c=>`<option ${c===f.cls?'selected':''}>${esc(c)}</option>`).join('')||'<option value="">لا توجد شعب</option>'}</select></div>`:''}
+   ${f.who==='group'?(WKGRP.length?`<div><label>المجموعة</label><select id="fgr">${WKGRP.map(g=>`<option value="${g.id}" ${+g.id===+f.grp?'selected':''}>${esc(g.name)} (${(g.student_ids||[]).length})</option>`).join('')}</select></div>`:'<p class="small muted">لا توجد مجموعات محفوظة بعد. اختر <b>اختيار طلاب</b> لإنشاء مجموعة.</p>'):''}</div>
+  ${others.length?`<div class="small" style="margin-top:8px"><b>أعطِ القائمة نفسها أيضًا لـ:</b> ${others.map(c=>`<label style="display:inline-flex;gap:4px;margin:0 0 0 10px;font-weight:700"><input type="checkbox" data-also="${esc(c)}" ${f.also.includes(c)?'checked':''} style="width:auto"> ${esc(c)}</label>`).join('')}</div>`:''}
+  ${f.who==='kids'?`<div class="card" style="margin-top:8px;background:#FFFBEB"><div class="row"><select id="pg" style="width:auto"><option value="all">كل الصفوف</option>${grades().map(g=>`<option value="${g}" ${String(g)===String(f.pickG)?'selected':''}>${GN(g)}</option>`).join('')}</select><select id="pc" style="width:auto"><option value="all">كل الشعب</option>${classes(f.pickG).map(c=>`<option ${c===f.pickC?'selected':''}>${esc(c)}</option>`).join('')}</select><div class="spacer"></div><span class="small">المختارون: <b id="nk">${f.kids.length}</b></span><button class="w sm" id="kall">اختيار الكل</button><button class="w sm" id="knone">مسح</button></div>
+   <div class="wkkids">${pool.map(k=>`<label class="wkkid ${f.kids.includes(k.id)?'on':''}"><input type="checkbox" data-kid="${k.id}" ${f.kids.includes(k.id)?'checked':''}> ${esc(k.first_name)} ${esc(k.last_name||'')} <span class="muted small">${esc(k.class_name||GN(k.grade))}</span></label>`).join('')||'<span class="muted small">لا يوجد طلاب.</span>'}</div>
+   <div class="row" style="margin-top:8px"><label style="margin:0">احفظهم كمجموعة (اختياري)</label><input id="gname" maxlength="40" style="max-width:220px" value="${esc(f.gname)}" placeholder="مثال: المجموعة الزرقاء"></div></div>`:''}
+  <label style="margin-top:14px">٢. كلمات هذا الأسبوع <span class="muted" id="fn">(${ws.length} · حتى ٤٠ كلمة)</span></label>
+  <div class="grid" style="grid-template-columns:minmax(260px,1fr) minmax(260px,1fr)">
+   <div><textarea id="fw" rows="11" class="aw" style="font-size:20px" placeholder="كلمة واحدة في كل سطر.&#10;يمكنك إضافة جملة بعد العلامة |&#10;مَدْرَسَةٌ | ذَهَبْتُ إِلَى الْمَدْرَسَةِ صَبَاحًا.">${esc(f.words)}</textarea><div class="small muted">الجمل اختيارية؛ تُقرأ للطلاب وتُستخدم في نشاط «أكمل الفراغ».</div></div>
+   <div><label style="margin-top:0">📚 من القوائم الجاهزة</label><div class="row"><select id="bg" style="width:auto">${AR_GRADES.map(g=>`<option value="${g.g}" ${g.g===bg.g?'selected':''}>${g.ar}</option>`).join('')}</select><select id="bu" style="flex:1;width:auto">${bg.units.map(u=>`<option value="${u.id}" ${u.id===bu.id?'selected':''}>${esc(u.t)}</option>`).join('')}</select></div>
+    <div class="small muted" style="margin:4px 0">${esc(bu.note)} · <span dir="ltr">${esc(bu.code)}</span></div>
+    <div class="wkpick">${unitWords(bu).map(w=>`<button class="wkw ${have.has(arS(w))?'on':''}" data-bw="${esc(w)}">${esc(w)}</button>`).join('')}</div>
+    <div class="row" style="margin-top:6px"><button class="w sm" id="addall">إضافة كل كلمات هذه القائمة</button></div></div></div>
+  <label style="margin-top:14px">٣. الحركات (التشكيل)</label>
+  <div class="row">${Object.entries(HAR).map(([k,l])=>`<button class="${f.har===k?'':'w'} sm" data-har="${k}">${l}</button>`).join('')}</div>
+  <p class="small muted" style="margin:6px 0 0">${f.har==='require'?'يجب أن يكتب الطلاب الحركات أيضًا (تظهر الحركات في لوحة المفاتيح).':f.har==='hide'?'يرى الطلاب الكلمات ويكتبونها بدون حركات.':'يرى الطلاب الحركات، وتُعدّ الكلمة صحيحة إذا كانت الحروف صحيحة.'}</p>
+  <label style="margin-top:14px">٤. الاختبار</label>
+  <div class="row">${[['online','💻 على الموقع'],['paper','✏️ ورقيّ (تُدخل الدرجات)'],['both','💻 + ✏️ كلاهما']].map(([k,l])=>`<button class="${f.mode===k?'':'w'} sm" data-mode="${k}">${l}</button>`).join('')}</div>
+  <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="fpre" ${f.pre?'checked':''} style="width:auto"> ابدأ باختبار قبليّ قصير (يكتب الطلاب كل كلمة مرة واحدة عند فتح القائمة)</label>
+  <p class="small muted">🎙 بعد الحفظ يمكنك تسجيل كل كلمة بصوتك من بطاقة القائمة. الكلمات غير المسجّلة يقرؤها صوت عربي طبيعي.</p>
+  <div class="row" style="margin-top:12px"><div class="spacer"></div><button class="w" id="fcancel">إلغاء</button><button id="fsave">${f.id?'حفظ التعديلات':'حفظ القائمة'}</button></div></div>`}
+function stats(l){const kids=kidsOf(l),ws=(l.words||[]).map(x=>x.w),P=WKPG.filter(p=>p.list_id===l.id),R=WKRS.filter(r=>r.list_id===l.id);
+ const per=kids.map(k=>{const mp=P.filter(p=>p.student_id===k.id);const sec=mp.filter(p=>p.secure_on&&ws.includes(p.word)).length;const tried=mp.filter(p=>ws.includes(p.word)&&(p.ok||p.bad)).length;const r=kind=>R.find(x=>x.student_id===k.id&&x.kind===kind);
+  return {k,mp,sec,tried,pre:r('pre'),test:r('test'),paper:r('paper'),left:ws.filter(w=>!mp.some(p=>p.word===w&&p.secure_on))}});
+ const miss={},errs={};per.forEach(x=>[x.pre,x.test].forEach(r=>{if(!r)return;const a=r.answers||{};ws.forEach(w=>{const t=a[w];if(t===undefined||right(l,t,w))return;miss[w]=(miss[w]||0)+1;const nm=arErr(w,String(t));const e=errs[nm]=errs[nm]||{n:0,ex:[]};e.n++;if(e.ex.length<3)e.ex.push([String(t),w])})}));
+ return {kids,ws,per,miss,errs}}
+const lvl=p=>{if(!p||!(p.ok||p.bad))return '';if(p.secure_on)return 'sec';if(p.bad&&!p.run)return 'tri';return 'alm'};
+function card(l){const {kids,ws,per,miss,errs}=stats(l),td=today(),n=ws.length;const started=per.filter(x=>x.tried).length,avg=per.length?Math.round(per.reduce((a,x)=>a+(n?x.sec/n:0),0)/per.length*100):0;
+ const tests=per.map(x=>x.test||x.paper).filter(Boolean),tavg=tests.length?Math.round(tests.reduce((a,r)=>a+r.score/r.total,0)/tests.length*100):null;
+ const status=l.starts>td?`تُفتح ${fd(l.starts)}`:l.test_on>td?`مفتوحة الآن · الاختبار ${fd(l.test_on)}`:l.test_on===td?'<b style="color:var(--ok)">يوم الاختبار اليوم</b>':`كان الاختبار ${fd(l.test_on)}`;
+ const top=Object.entries(miss).sort((a,b)=>b[1]-a[1]).slice(0,8),E=Object.entries(errs).sort((a,b)=>b[1].n-a[1].n).slice(0,4),paper=l.test_mode!=='online';const rec=(l.words||[]).filter(x=>x.a).length;
+ return `<div class="card" style="margin-bottom:14px"><div class="row"><div><h3>📝 ${esc(l.title)}</h3><div class="small muted">${who(l)} · ${status} · ${l.test_mode==='paper'?'✏️ اختبار ورقي':l.test_mode==='both'?'💻 + ✏️':'💻 اختبار على الموقع'}${l.pretest?' · 📋 اختبار قبلي':''} · ${HAR[(l.opts||{}).harakat||'ignore']}</div></div><div class="spacer"></div>
+   <button class="w sm" data-csv="${l.id}">⬇ Excel</button><button class="w sm" data-edit="${l.id}">✏️ تعديل</button><button class="w sm" data-copy="${l.id}">📄 نسخ للأسبوع القادم</button><button class="r sm" data-del="${l.id}">حذف</button></div>
+  <div class="row" style="margin:10px 0">${(l.words||[]).map(x=>`<span class="pill aw" ${x.s?`title="${esc(x.s)}"`:''}>${esc(x.w)}${x.s?' 💬':''}${x.a?' 🎙':''}</span>`).join(' ')}</div>
+  <details ${REC&&REC.l===l.id?'open':''} style="margin-bottom:8px"><summary style="cursor:pointer;font-weight:800">🎙 تسجيل الكلمات <span class="muted small">(${rec} من ${n})</span></summary>
+   <p class="small muted">اضغط 🎙 تسجيل، وانطق الكلمة بوضوح، ثم اضغط ■ إيقاف. يسمع الطلاب صوتك بدلًا من الصوت الآلي.</p>
+   <div class="recgrid">${(l.words||[]).map((x,i)=>{const on=REC&&REC.l===l.id&&REC.i===i;return `<div class="recrow"><span class="aw">${esc(x.w)}</span>${x.a?`<button class="w sm" data-play="${esc(x.a)}">▶</button>`:'<span class="small muted">غير مسجّلة</span>'}<button class="${on?'r':''} sm" data-rec="${l.id}" data-i="${i}">${on?'■ إيقاف':x.a?'🎙 إعادة':'🎙 تسجيل'}</button></div>`}).join('')}</div></details>
+  <div class="grid g4" style="margin:10px 0"><div class="card"><div class="stat">${started}/${kids.length}</div><div class="small muted">طلاب بدأوا التدرّب</div></div><div class="card"><div class="stat">${avg}%</div><div class="small muted">متوسط الكلمات المتقنة</div></div><div class="card"><div class="stat">${tests.length}/${kids.length}</div><div class="small muted">اختبارات منجزة</div></div><div class="card"><div class="stat">${tavg===null?'—':tavg+'%'}</div><div class="small muted">متوسط درجة الاختبار</div></div></div>
+  ${top.length?`<div class="small" style="margin-bottom:6px"><b>الكلمات الأكثر خطأً:</b> <span class="aw" style="font-size:16px">${top.map(([x,c])=>`${esc(x)} (${c})`).join(' · ')}</span></div>`:''}
+  ${E.length?`<div class="small" style="margin-bottom:8px"><b>الأخطاء الشائعة:</b> ${E.map(([nm,e])=>`${esc(nm)} <span class="muted">(${e.n}، مثل: ${e.ex.map(z=>`<s>${esc(z[0])}</s> ← ${esc(z[1])}`).join('، ')})</span>`).join(' · ')}</div>`:''}
+  <details style="margin-bottom:8px"><summary style="cursor:pointer;font-weight:800">📊 شبكة الكلمات</summary><div style="overflow:auto"><table class="wkgrid"><thead><tr><th>الطالب</th>${ws.map(w=>`<th><span>${esc(w)}</span></th>`).join('')}</tr></thead><tbody>
+   ${per.map(x=>`<tr><td><b>${esc(x.k.first_name)}</b> <span class="muted small">${esc(x.k.class_name||'')}</span></td>${ws.map(w=>{const v=lvl(x.mp.find(p=>p.word===w));const t=x.test&&(x.test.answers||{})[w];const bad=t!==undefined&&!right(l,t,w);return `<td class="g ${v}" title="${esc(w)}${bad?' · كتب: '+esc(t):''}">${v==='sec'?'🔵':v==='alm'?'🟢':v==='tri'?'🟡':''}${bad?'✗':''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>
+   <p class="small muted">🔵 متقنة · 🟢 قريبة من الإتقان · 🟡 تحتاج تدريبًا · ✗ خطأ في الاختبار</p></details>
+  <details ${paper&&l.test_on<=td?'open':''}><summary style="cursor:pointer;font-weight:800">كل طالب${paper?' · أدخل درجات الاختبار الورقي هنا':''}</summary><div style="overflow:auto"><table><thead><tr><th>الطالب</th><th>الشعبة</th><th>متقنة 🔵</th>${l.pretest?'<th>الاختبار القبلي</th>':''}${l.test_mode!=='paper'?'<th>اختبار الموقع</th>':''}${paper?`<th>الاختبار الورقي (من ${n})</th>`:''}<th>لم تُتقن بعد</th></tr></thead><tbody>
+   ${per.map(x=>`<tr><td><b>${esc(x.k.first_name)}</b> ${esc(x.k.last_name||'')}</td><td>${esc(x.k.class_name||'')}</td><td><div class="wkbar"><i style="width:${n?Math.round(x.sec/n*100):0}%"></i></div><span class="small">${x.sec}/${n}${x.tried?'':' · لم يبدأ'}</span></td>
+    ${l.pretest?`<td>${x.pre?`${x.pre.score}/${x.pre.total}`:'—'}</td>`:''}${l.test_mode!=='paper'?`<td>${x.test?`<b>${x.test.score}/${x.test.total}</b>`:'—'}</td>`:''}
+    ${paper?`<td><input type="number" min="0" max="${n}" style="width:70px" data-paper="${l.id}" data-kid="${x.k.id}" value="${x.paper?x.paper.score:''}" placeholder="—"></td>`:''}
+    <td class="aw" style="font-size:16px">${x.left.length===n?'<span class="muted small">كل الكلمات</span>':x.left.map(esc).join('، ')||'✅ كلها متقنة'}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">لا يوجد طلاب لهذه القائمة بعد.</td></tr>'}</tbody></table></div></details></div>`}
+function homeCard(){const td=today();const L=WKH.filter(l=>l.test_on>=addD(td,-14)).map(l=>({l,k:KIDS.find(k=>(l.student_ids||[]).includes(k.id))})).filter(x=>x.k&&(V.grade==='all'||+x.k.grade===+V.grade));if(!L.length)return '';
+ return `<div class="card" style="margin-bottom:14px;border:2px dashed #F9A8D4"><h3>🏡 كلمات منزلية من أولياء الأمور <span class="small muted">(للاطلاع فقط)</span></h3><div style="overflow:auto"><table><thead><tr><th>الطالب</th><th>الشعبة</th><th>القائمة</th><th>الكلمات</th><th>متقنة</th></tr></thead><tbody>
+  ${L.map(({l,k})=>{const ws=(l.words||[]).map(x=>x.w);const sec=WKPG.filter(p=>p.list_id===l.id&&p.student_id===k.id&&p.secure_on&&ws.includes(p.word)).length;return `<tr><td><b>${esc(k.first_name)}</b></td><td>${esc(k.class_name||'')}</td><td>${esc(l.title)}</td><td class="aw" style="font-size:16px">${ws.map(esc).join('، ')}</td><td>${sec}/${ws.length}</td></tr>`}).join('')}</tbody></table></div></div>`}
+function csv(l){const {ws,per}=stats(l);const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';const lab={sec:'متقنة',alm:'قريبة',tri:'تحتاج تدريبًا','':''};
+ const head=['الطالب','الشعبة','متقنة','من'].concat(l.test_mode!=='paper'?['اختبار الموقع']:[]).concat(l.test_mode!=='online'?['الاختبار الورقي']:[]).concat(ws);
+ const L=[head.map(q).join(',')].concat(per.map(x=>[x.k.first_name+' '+(x.k.last_name||''),x.k.class_name||'',x.sec,ws.length].concat(l.test_mode!=='paper'?[x.test?x.test.score+'/'+x.test.total:'']:[]).concat(l.test_mode!=='online'?[x.paper?x.paper.score+'/'+x.paper.total:'']:[]).concat(ws.map(w=>lab[lvl(x.mp.find(p=>p.word===w))])).map(q).join(',')));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+L.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download=(l.title||'arabic-spelling')+'.csv';document.body.appendChild(a);a.click();a.remove();toast('تم التنزيل ✓')}
+function newForm(src,unit){const g=grades()[0]??1;const m=mon();
+ F={id:null,title:'إملاء: أسبوع '+new Date(m+'T12:00:00Z').toLocaleDateString('ar-AE',{day:'numeric',month:'long'}),starts:today()>m?today():m,test_on:thu(),who:'class',grade:V.grade==='all'?g:+V.grade,cls:'',grp:'',kids:[],pickG:'all',pickC:'all',gname:'',words:'',mode:'online',pre:false,also:[],har:'ignore',bankG:null,bankU:null};
+ const f=F;f.cls=classes(f.grade)[0]||'';f.bankG=Math.max(0,Math.min(5,+f.grade));f.bankU=(AR_GRADES.find(x=>x.g===f.bankG)||AR_GRADES[0]).units[0].id;
+ if(unit){const u=AR_UNIT(unit);if(u){f.words=unitWords(u).join('\n');f.title=u.t;f.bankG=u.grade;f.bankU=u.id;f.grade=grades().includes(u.grade)?u.grade:f.grade;f.cls=classes(f.grade)[0]||''}}
+ if(src){f.words=unparse(src.words);f.mode=src.test_mode;f.pre=src.pretest;f.har=(src.opts||{}).harakat||'ignore';
+  if((src.student_ids||[]).length){const gp=WKGRP.find(x=>x.name===src.group_name);if(gp){f.who='group';f.grp=gp.id}else{f.who='kids';f.kids=[...src.student_ids]}}else if(src.class_name){f.who='class';f.grade=src.grade;f.cls=src.class_name}else{f.who='grade';f.grade=src.grade}}}
+function bind(){
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{V.tab=b.dataset.tab;render()});
+ $('#new').onclick=()=>{newForm(null);render();window.scrollTo(0,0)};
+ const vg=$('#vg');if(vg)vg.onchange=e=>{V.grade=e.target.value;render()};
+ const pa=$('#past');if(pa)pa.onclick=()=>{V.past=!V.past;render()};
+ document.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{V.bankG=+b.dataset.bg;render()});
+ document.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{newForm(null,b.dataset.use);V.tab='lists';render();window.scrollTo(0,0)});
+ document.querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>csv(WKL.find(x=>x.id===+b.dataset.csv)));
+ document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const l=WKL.find(x=>x.id===+b.dataset.edit);newForm(l);Object.assign(F,{id:l.id,title:l.title,starts:l.starts,test_on:l.test_on});render();window.scrollTo(0,0)});
+ document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{const l=WKL.find(x=>x.id===+b.dataset.copy);newForm(l);F.words='';F.starts=addD(l.starts,7)<today()?today():addD(l.starts,7);F.test_on=addD(l.test_on,7)<F.starts?addD(F.starts,3):addD(l.test_on,7);render();window.scrollTo(0,0);toast('نُسخت الإعدادات. أضف كلمات الأسبوع القادم.')});
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>confirmBox('حذف هذه القائمة؟','سيُحذف تدرّب الطلاب ونتائجهم في هذه القائمة أيضًا.','حذف',async()=>{const {error}=await sb.from('wk_lists').delete().eq('id',+b.dataset.del);if(error){toast('تعذّر الحذف');return}WKL=WKL.filter(x=>x.id!==+b.dataset.del);render();toast('تم الحذف')}));
+ document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{try{new Audio(b.dataset.play).play()}catch(e){}});
+ document.querySelectorAll('[data-rec]').forEach(b=>b.onclick=()=>recToggle(+b.dataset.rec,+b.dataset.i));
+ document.querySelectorAll('[data-paper]').forEach(i=>i.onchange=async()=>{const lid=+i.dataset.paper,kid=i.dataset.kid,l=WKL.find(x=>x.id===lid),n=(l.words||[]).length,v=i.value.trim();
+  if(v===''){const {error}=await sb.from('wk_results').delete().eq('list_id',lid).eq('student_id',kid).eq('kind','paper');if(error){toast('تعذّر الحفظ');return}WKRS=WKRS.filter(r=>!(r.list_id===lid&&r.student_id===kid&&r.kind==='paper'));toast('حُذفت الدرجة');return}
+  const s=Math.round(+v);if(!(s>=0&&s<=n)){toast('أدخل درجة من 0 إلى '+n);return}
+  const {data,error}=await sb.from('wk_results').upsert({list_id:lid,student_id:kid,kind:'paper',score:s,total:n},{onConflict:'list_id,student_id,kind'}).select();if(error){toast('تعذّر حفظ الدرجة');return}
+  WKRS=WKRS.filter(r=>!(r.list_id===lid&&r.student_id===kid&&r.kind==='paper')).concat(data||[]);toast('حُفظت الدرجة ✓')});
+ if(!F)return;const f=F;
+ const keep=()=>{f.title=$('#ft').value;f.starts=$('#fs').value;f.test_on=$('#fd').value;f.words=$('#fw').value;f.pre=$('#fpre').checked;
+  const g=$('#fg');if(g)f.grade=+g.value;const c=$('#fc');if(c)f.cls=c.value;const gr=$('#fgr');if(gr)f.grp=+gr.value;const gn=$('#gname');if(gn)f.gname=gn.value;
+  f.also=[...document.querySelectorAll('[data-also]')].filter(x=>x.checked).map(x=>x.dataset.also)};
+ document.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{keep();f.who=b.dataset.who;if(f.who==='group'&&!f.grp&&WKGRP[0])f.grp=WKGRP[0].id;render()});
+ document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{keep();f.mode=b.dataset.mode;render()});
+ document.querySelectorAll('[data-har]').forEach(b=>b.onclick=()=>{keep();f.har=b.dataset.har;render()});
+ const fg=$('#fg');if(fg)fg.onchange=()=>{keep();f.cls=classes(f.grade)[0]||'';f.also=[];if(!f.words.trim()){f.bankG=Math.max(0,Math.min(5,f.grade));f.bankU=(AR_GRADES.find(x=>x.g===f.bankG)||AR_GRADES[0]).units[0].id}render()};
+ const fc=$('#fc');if(fc)fc.onchange=()=>{keep();f.also=f.also.filter(x=>x!==f.cls);render()};
+ const pg=$('#pg');if(pg)pg.onchange=e=>{keep();f.pickG=e.target.value;f.pickC='all';render()};
+ const pc=$('#pc');if(pc)pc.onchange=e=>{keep();f.pickC=e.target.value;render()};
+ document.querySelectorAll('[data-kid]').forEach(x=>x.onchange=()=>{const id=x.dataset.kid;f.kids=x.checked?[...new Set([...f.kids,id])]:f.kids.filter(k=>k!==id);x.closest('.wkkid').classList.toggle('on',x.checked);$('#nk').textContent=f.kids.length});
+ const ka=$('#kall');if(ka)ka.onclick=()=>{keep();document.querySelectorAll('[data-kid]').forEach(x=>{if(!f.kids.includes(x.dataset.kid))f.kids.push(x.dataset.kid)});render()};
+ const kn=$('#knone');if(kn)kn.onclick=()=>{keep();f.kids=[];render()};
+ $('#bg').onchange=e=>{keep();f.bankG=+e.target.value;f.bankU=(AR_GRADES.find(x=>x.g===f.bankG)||AR_GRADES[0]).units[0].id;render()};
+ $('#bu').onchange=e=>{keep();f.bankU=e.target.value;render()};
+ const cnt=()=>{$('#fn').textContent=`(${parse($('#fw').value).length} · حتى ٤٠ كلمة)`};$('#fw').oninput=cnt;
+ document.querySelectorAll('[data-bw]').forEach(b=>b.onclick=()=>{const w=b.dataset.bw,ws=parse($('#fw').value);const i=ws.findIndex(x=>arS(x.w)===arS(w));if(i>=0)ws.splice(i,1);else{if(ws.length>=40){toast('حتى ٤٠ كلمة');return}ws.push({w})}$('#fw').value=unparse(ws);b.classList.toggle('on',i<0);cnt()});
+ $('#addall').onclick=()=>{keep();const ws=parse(f.words);const have=new Set(ws.map(x=>arS(x.w)));const u=AR_UNIT(f.bankU);unitWords(u).forEach(w=>{if(!have.has(arS(w))&&ws.length<40)ws.push({w})});f.words=unparse(ws);if(!f.title.trim()||/^إملاء: أسبوع/.test(f.title))f.title=u.t;render()};
+ $('#fcancel').onclick=()=>{F=null;render()};
+ $('#fsave').onclick=async()=>{keep();const words=parse(f.words);if(!f.title.trim()){toast('اكتب عنوانًا للقائمة');return}if(!words.length){toast('أضف كلمة واحدة على الأقل');return}if(words.length>40){toast('حتى ٤٠ كلمة');return}
+  if(!f.starts||!f.test_on||f.test_on<f.starts){toast('يجب أن يكون يوم الاختبار بعد يوم الفتح أو فيه');return}
+  let t={grade:null,class_name:'',student_ids:[],group_name:''};
+  if(f.who==='grade')t.grade=+f.grade;else if(f.who==='class'){if(!f.cls){toast('اختر الشعبة');return}t.grade=+f.grade;t.class_name=f.cls}
+  else if(f.who==='group'){const gp=WKGRP.find(x=>+x.id===+f.grp);if(!gp||!(gp.student_ids||[]).length){toast('اختر مجموعة فيها طلاب');return}t.student_ids=gp.student_ids;t.group_name=gp.name}
+  else{if(!f.kids.length){toast('اختر طالبًا واحدًا على الأقل');return}t.student_ids=f.kids;t.group_name=f.gname.trim();const gs=[...new Set(KIDS.filter(k=>f.kids.includes(k.id)).map(k=>+k.grade))];if(gs.length===1)t.grade=gs[0]}
+  if(f.id){const old=(WKL.find(x=>x.id===f.id)||{}).words||[];words.forEach(x=>{const o=old.find(y=>y.w===x.w);if(o&&o.a)x.a=o.a})}
+  const btn=$('#fsave');btn.disabled=true;
+  if(f.who==='kids'&&t.group_name){const ex=WKGRP.find(x=>x.name===t.group_name);await (ex?sb.from('wk_groups').update({student_ids:t.student_ids,grade:t.grade}).eq('id',ex.id):sb.from('wk_groups').insert({name:t.group_name,student_ids:t.student_ids,grade:t.grade}))}
+  const row=Object.assign({title:f.title.trim().slice(0,80),words,starts:f.starts,test_on:f.test_on,test_mode:f.mode,pretest:!!f.pre,lang:'ar',opts:{harakat:f.har}},t);
+  let error;if(f.id)({error}=await sb.from('wk_lists').update(row).eq('id',f.id));else({error}=await sb.from('wk_lists').insert([row].concat(f.who==='class'?f.also.map(c=>Object.assign({},row,{class_name:c})):[])));
+  btn.disabled=false;if(error){toast('تعذّر الحفظ، حاول مرة أخرى');return}const was=!!f.id;F=null;await load();render();toast(was?'حُفظت التعديلات ✓':'حُفظت القائمة ✓')}}
+async function recToggle(lid,i){const l=WKL.find(x=>x.id===lid);if(!l)return;
+ if(REC&&REC.rec&&REC.rec.state==='recording'){const same=REC.l===lid&&REC.i===i;REC.rec.stop();if(same)return}
+ if(!navigator.mediaDevices||!window.MediaRecorder){toast('التسجيل غير متاح في هذا المتصفح. جرّب Chrome أو Safari.');return}
+ let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast('يُرجى السماح باستخدام الميكروفون.');return}
+ const type=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+ const rec=new MediaRecorder(stream,type?{mimeType:type}:undefined),chunks=[];REC={l:lid,i,rec};
+ rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ rec.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());const mt=(rec.mimeType||type||'audio/webm').split(';')[0];const blob=new Blob(chunks,{type:mt});REC=null;render();
+  if(blob.size<800){toast('التسجيل قصير جدًا، حاول مرة أخرى.');return}
+  const path=`${SCHOOL.id}/${lid}/${Date.now()}-${i}.${/mp4|m4a|aac/.test(mt)?'m4a':'webm'}`;const up=await sb.storage.from('wk-audio').upload(path,blob,{contentType:mt});if(up.error){toast('تعذّر حفظ التسجيل.');return}
+  const url=sb.storage.from('wk-audio').getPublicUrl(path).data.publicUrl;const words=(l.words||[]).map((x,k)=>k===i?Object.assign({},x,{a:url}):x);
+  const {error}=await sb.from('wk_lists').update({words}).eq('id',lid);if(error){toast('تعذّر حفظ التسجيل.');return}l.words=words;REC={l:lid,i:-1};render();toast('حُفظ التسجيل ✓')};
+ rec.start();render();setTimeout(()=>{if(rec.state==='recording')rec.stop()},6000)}
+start();
+})();
+</script>
+</body>
+</html>
