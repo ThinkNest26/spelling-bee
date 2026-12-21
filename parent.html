@@ -151,7 +151,7 @@ function render(){const kids=ME.kids||[];
  const hello=`<div class="card"><h1 style="font-size:28px">Hello${ME.name?' '+esc(ME.name):''}! 👋</h1><p class="muted" style="margin-bottom:0">Set home spelling words for your child, and see how they are doing with their school words.</p></div>`;
  const kidCards=kids.map(k=>{const L=(k.lists||[]).filter(l=>l.lang!=='ar');const sch=L.filter(l=>l.by==='teacher'),mine=L.filter(l=>l.by==='home');
   return `<div class="card kid"><div class="kidtop"><div class="av">🐝</div><div style="flex:1"><h2 style="font-size:24px">${esc(k.first_name)}</h2><div class="muted small">${k.home?'🏡 Home account':esc(k.school||'')+(k.class?' · '+esc(k.class):'')} · ${GL(k.grade)} · ⭐ ${k.stars} stars</div></div>
-   ${k.home?'':`<button class="w sm" data-unlink="${k.id}" data-name="${esc(k.first_name)}">Unlink</button>`}</div>
+   <button class="sm" data-rep="${k.id}" style="margin-inline-end:6px">📄 Progress report</button>${k.home?'':`<button class="w sm" data-unlink="${k.id}" data-name="${esc(k.first_name)}">Unlink</button>`}</div>
    ${k.home?`<div style="margin-top:12px"><div class="small muted">${esc(k.first_name)}’s bee code: they type it on the Spelling Bee website to practise.</div><div class="row" style="margin-top:6px"><span class="code">${esc(k.code)}</span><a class="btn w" href="./" target="_blank">Open the Spelling Bee ↗</a></div></div>`:''}
    ${sch.length?`<h3 style="font-size:18px;margin-top:16px">🏫 Words from school</h3>${sch.map(l=>listCard(k,l)).join('')}`:''}
    <div class="row" style="margin-top:16px"><h3 style="font-size:18px">🏡 Home words</h3><div class="sp"></div>${FORM&&FORM.kid===k.id?'':`<button class="sm" data-new="${k.id}">➕ Set home words</button>`}</div>
@@ -164,6 +164,8 @@ function render(){const kids=ME.kids||[];
      <button class="choice" data-add="home"><div class="e">🏡</div><div><b>My child’s school doesn’t use it</b><span>Make a home account for your child. Free for 7 days.</span></div></button></div>`}</div>`;
  $('#app').innerHTML=hello+trialCard()+spellCard()+kidCards+addCard;bind()}
 function bind(){
+ document.querySelectorAll('[data-rep]').forEach(b=>b.onclick=async()=>{const w=window.open('about:blank','_blank');b.disabled=true;const {data,error}=await sb.rpc('parent_report_token',{p_student:b.dataset.rep});b.disabled=false;
+  if(error||!data||!data.token){if(w)w.close();toast('Couldn’t open the report. Please try again.');return}const u='grownup.html?p='+encodeURIComponent(data.token);if(w)w.location.href=u;else location.href=u});
  document.querySelectorAll('[data-spell]').forEach(b=>b.onclick=async()=>{const v=b.dataset.spell;if(v===SPELL)return;b.disabled=true;const {data,error}=await sb.rpc('parent_set_spell',{p_spell:v});b.disabled=false;if(error||!data||data.error){toast('Couldn’t save. Please try again.');return}SPELL=v;render();toast(v==='us'?'🇺🇸 American spelling saved ✓':'🇬🇧 British spelling saved ✓')});
  document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{ADD=b.dataset.add||null;render()});
  const ld=$('#ldo');if(ld)ld.onclick=async()=>{const c=$('#lcode').value.trim();if(c.replace(/[^a-z0-9]/gi,'').length<4){toast('Please type the whole bee code');return}ld.disabled=true;

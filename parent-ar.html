@@ -156,7 +156,7 @@ function render(){const kids=ME.kids||[];
  const hello=`<div class="card"><h1 style="font-size:28px">أهلًا${ME.name?' '+esc(ME.name):''}! 👋</h1><p class="muted" style="margin-bottom:0">ضع كلمات إملاء عربية للبيت لطفلك، وتابع تقدّمه في قوائم الإملاء العربية من المدرسة.</p></div>`;
  const kidCards=kids.map(k=>{const L=(k.lists||[]).filter(l=>l.lang==='ar');const sch=L.filter(l=>l.by==='teacher'),mine=L.filter(l=>l.by==='home');
   return `<div class="card kid"><div class="kidtop"><div class="av">🐝</div><div style="flex:1"><h2 style="font-size:24px">${esc(k.first_name)}</h2><div class="muted small">${k.home?'🏡 حساب البيت':esc(k.school||'')+(k.class?' · '+esc(k.class):'')} · ${esc(GL(k.grade))} · ⭐ ${k.stars} نجمة</div></div>
-   ${k.home?'':`<button class="w sm" data-unlink="${k.id}" data-name="${esc(k.first_name)}">إلغاء الربط</button>`}</div>
+   <button class="sm" data-rep="${k.id}" style="margin-inline-end:6px">📄 تقرير التقدّم</button>${k.home?'':`<button class="w sm" data-unlink="${k.id}" data-name="${esc(k.first_name)}">إلغاء الربط</button>`}</div>
    ${k.home?`<div style="margin-top:12px"><div class="small muted">رمز النحلة الخاص بـ${esc(k.first_name)}: يكتبه على موقع نحلة الإملاء ليتدرّب.</div><div class="row" style="margin-top:6px"><span class="code" dir="ltr">${esc(k.code)}</span><a class="btn w" href="./" target="_blank">افتح موقع نحلة الإملاء ↗</a></div></div>`:''}
    ${sch.length?`<h3 style="font-size:18px;margin-top:16px">🏫 قوائم الإملاء العربية من المدرسة</h3>${sch.map(l=>listCard(k,l)).join('')}`:''}
    <div class="row" style="margin-top:16px"><h3 style="font-size:18px">🏡 كلمات البيت العربية</h3><div class="sp"></div>${FORM&&FORM.kid===k.id?'':`<button class="sm" data-new="${k.id}">➕ ضع كلمات للبيت</button>`}</div>
@@ -169,6 +169,8 @@ function render(){const kids=ME.kids||[];
      <button class="choice" data-add="home"><div class="e">🏡</div><div><b>مدرسة طفلي لا تستخدمها</b><span>أنشئ حسابًا للبيت لطفلك. مجانًا لمدة ٧ أيام.</span></div></button></div>`}</div>`;
  $('#app').innerHTML=hello+trialCard()+kidCards+addCard;bind()}
 function bind(){
+ document.querySelectorAll('[data-rep]').forEach(b=>b.onclick=async()=>{const w=window.open('about:blank','_blank');b.disabled=true;const {data,error}=await sb.rpc('parent_report_token',{p_student:b.dataset.rep});b.disabled=false;
+  if(error||!data||!data.token){if(w)w.close();toast('تعذّر فتح التقرير. يُرجى المحاولة مرة أخرى.');return}const u='grownup.html?p='+encodeURIComponent(data.token);if(w)w.location.href=u;else location.href=u});
  document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{ADD=b.dataset.add||null;render()});
  const ld=$('#ldo');if(ld)ld.onclick=async()=>{const c=$('#lcode').value.trim();if(c.replace(/[^a-z0-9]/gi,'').length<4){toast('يُرجى كتابة رمز النحلة كاملًا');return}ld.disabled=true;
   const {data,error}=await sb.rpc('parent_link',{p_code:c});ld.disabled=false;

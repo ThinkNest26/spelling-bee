@@ -143,6 +143,10 @@ async function start(){
  ok(semi).forEach(r=>SEMI.add(r.student_id));
  NOTESOK=!!(notes&&!notes.error);ok(notes).forEach(r=>NOTES[r.student_id]=r.notes||{});
  (Array.isArray(w)?w:[]).forEach(r=>(WORDS[r.team]=WORDS[r.team]||[]).push(r));
+ if(!isAJ()){try{const since=new Date(Date.now()-49*864e5).toISOString().slice(0,10);
+  const [wl,wp,wr]=await Promise.all([sb.from('wk_lists').select('id,title,words,grade,class_name,student_ids,test_on,parent_id,lang').gte('test_on',since).order('test_on',{ascending:false}).limit(400),
+   ALL(()=>sb.from('wk_progress').select('student_id,list_id,word,secure_on').order('student_id').order('list_id').order('word')),ALL(()=>sb.from('wk_results').select('id,student_id,list_id,kind,score,total').order('id'))]);
+  WKL2=ok(wl);ok(wp).forEach(r=>{if(r.secure_on){const o=(WKS2[r.student_id]=WKS2[r.student_id]||{});o[r.list_id]=(o[r.list_id]||0)+1}});ok(wr).forEach(r=>{const o=(WKR2[r.student_id]=WKR2[r.student_id]||{});(o[r.list_id]=o[r.list_id]||{})[r.kind]=r})}catch(e){}}
  await dictP;render()}
 function fmtT(s){s=s||0;if(s<60)return s?'<1 min':'—';const m=Math.round(s/60);return m<60?m+' min':Math.floor(m/60)+'h '+(m%60?m%60+'m':'')}
 function homeLine(k){if(!SX)return '';const wk=SX.weekStart(),ch=SX.familyFor(wk);const n=FAM.filter(f=>f.student_id===k.id).length,m=REV.filter(r=>r.student_id===k.id&&r.mastered).length,done=FAM.some(f=>f.student_id===k.id&&String(f.week).slice(0,10)===wk);
@@ -244,7 +248,14 @@ function weeksChart(k){if(!SX)return '';const now=SX.weekStart();const wks=[];fo
  const mins=wks.map(()=>0);(TDAY[k.id]||[]).forEach(r=>{const w=SX.weekStart(String(r.day).slice(0,10));const i=wks.indexOf(w);if(i>=0)mins[i]+=(r.secs||0)/60});
  const mx=Math.max(10,...mins);
  return `<div class="chart"><div class="t">⏱ Minutes practising each week</div><div class="bars">${wks.map((w,i)=>`<div><span>${Math.round(mins[i])}</span><i style="height:${Math.round(mins[i]/mx*14)}mm"></i><span>${new Date(w+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span></div>`).join('')}</div></div>`}
-function weeklyTests(k){const o=WKR[k.id]||{};const rows=Object.keys(o).map(id=>({w:WKT[id],r:o[id]})).filter(x=>x.w&&(x.r.pre||x.r.post)).sort((a,b)=>String(b.w.created_at).localeCompare(String(a.w.created_at))).slice(0,3);
+/* 📝 Weekly Spelling (new weekly lists) for schools other than Ajman Academy */
+let WKL2=[];const WKS2={},WKR2={};
+function isAJ(){return !!SCH&&(SCH.slug==='big-bee'||/ajman/i.test(SCH.name||''))}
+function wkFor(l,k){const ids=l.student_ids||[];if(ids.length)return ids.includes(k.id);return +l.grade===+k.grade&&(!l.class_name||l.class_name===k.class_name)}
+function wkBox(k){const L=WKL2.filter(l=>wkFor(l,k)).slice(0,3);
+ return `<div class="wk"><div class="t">📝 Weekly Spelling</div>${L.length?L.map(l=>{const n=(l.words||[]).length,sec=Math.min(n,(WKS2[k.id]||{})[l.id]||0),r=(WKR2[k.id]||{})[l.id]||{},t=r.test||r.paper;
+  return `<div style="margin-top:1.2mm">${esc(clip(l.title||'Spelling list',26))}: <b>${sec}/${n}</b> secure${t?` · test <b>${t.score}/${t.total}</b>`:''}</div>`}).join(''):'<div style="margin-top:1.2mm;color:#6B7280">No weekly spelling lists yet.</div>'}</div>`}
+function weeklyTests(k){if(!isAJ())return wkBox(k);const o=WKR[k.id]||{};const rows=Object.keys(o).map(id=>({w:WKT[id],r:o[id]})).filter(x=>x.w&&(x.r.pre||x.r.post)).sort((a,b)=>String(b.w.created_at).localeCompare(String(a.w.created_at))).slice(0,3);
  return `<div class="wk"><div class="t">🗓 Weekly words tests</div>${rows.length?rows.map(x=>`<div style="margin-top:1.2mm">${esc(clip(x.w.title||'Weekly words',26))}: ${x.r.pre?`before <b>${x.r.pre.score}/${x.r.pre.total}</b>`:''}${x.r.pre&&x.r.post?' → ':''}${x.r.post?`after <b>${x.r.post.score}/${x.r.post.total}</b>${x.r.pre&&x.r.post.score>x.r.pre.score?' 📈':''}`:x.r.pre?' <span style="color:#6B7280">(after-test to come)</span>':''}</div>`).join(''):'<div style="margin-top:1.2mm;color:#6B7280">No weekly tests yet.</div>'}</div>`}
 
 /* ---------- the report (2 A4 pages) ---------- */
@@ -256,7 +267,7 @@ function page1(k,d){const a=d.a,p=a.p;const pct=a.total?Math.round(a.sec.length/
  const tw=d.tricky.slice(0,6);
  return `<div class="rep">
  <div class="hd">${ST.logo?`<div class="logo"><img src="${ST.logo}" alt=""></div>`:'<div style="font-size:11mm">🐝</div>'}<div><h1>Spelling Bee progress report</h1><div class="sub">${esc(SCH?SCH.name:'The Big Spelling Bee')}${SCH&&SCH.settings&&SCH.settings.final_date?' · Grand Final '+new Date(SCH.settings.final_date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):''}</div></div><div style="margin-left:auto;text-align:right;font-weight:800">${esc(ST.date)}</div></div>
- <div class="kid">${av(p.avatar,88)}<div><div class="nm">${esc(k.first_name)}</div><div class="cl">${esc(k.class_name||GL(k.grade))} · ${TEAMN[teamOf(k.grade)]}</div></div>${semi}</div>
+ <div class="kid">${av(p.avatar,88)}<div><div class="nm">${esc(k.first_name)}</div><div class="cl">${esc(k.class_name||GL(k.grade))} · ${TEAMN[teamOf(k.grade)]}</div></div>${isAJ()?semi:''}</div>
  <div class="stats"><div class="st"><b>${p.stars||0}</b><span>⭐ stars earned</span></div><div class="st"><b>${a.sec.length}/${a.total}</b><span>🔵 words secure</span></div><div class="st"><b>${p.attempts||0}</b><span>✏️ words practised</span></div><div class="st"><b>${acc}%</b><span>✅ spelt correctly</span></div><div class="st"><b>${Math.max(0,(p.attempts||0)-(p.correct||0))}</b><span>❌ mistakes made</span></div><div class="st"><b>${fmtT(TSECS[k.id])}</b><span>⏱ time practising</span></div><div class="st"><b>${p.best_streak||0}</b><span>🔥 best streak (days)</span></div></div>
  ${glLine(k)}${homeLine(k)}<div style="font-weight:800">Spelling list progress: ${pct}% secure</div><div class="bar"><i style="width:${pct}%"></i></div>
  <h3>How ${esc(k.first_name)} is doing with the words</h3>
