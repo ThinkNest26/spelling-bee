@@ -1367,7 +1367,7 @@ async function xHomeAct(a,b){const h=XS.home;const t=V.team;
   if(a==='prev'){XH.i--;render();return}if(XH.i+1<XH.n){XH.i++;render();return}
   b.disabled=true;const r=await xRun('sb_home_submit',{p_code:ME.code,p_answers:XH.ans});if(!r||(r.error&&r.error!=='done')){b.disabled=false;note('Couldn’t send your test — check the internet and try again.');return}
   if(r.error==='done'){XH=null;await xLoad(true);V.screen='xfamily';render();return}
-  (r.words||[]).forEach(w=>{const ty=String((r.answers||{})[w]||'');LASTANS=ty;LASTANST=Date.now();award(ME.team,w,same(ty,w))});LASTANS='';
+  (r.words||[]).forEach(w=>{const ty=String((r.answers||{})[w]||'');LASTANS=ty;LASTANST=Date.now();award(V.team==='wk'&&(WORDS.wk||[]).includes(w)?'wk':ME.team,w,same(ty,w))});LASTANS='';
   XS.home={state:'done',answers:r.answers||{},score:r.score,total:r.total};if(r.give){const p=prog(ME.team);p.stars=(p.stars||0)+r.give;savePR()}
   XH=null;V.screen='xfamily';render();window.scrollTo(0,0);burst();happySound(true);setTimeout(()=>clapSound(true),120);if(r.give)note(`+${r.give} ⭐ for your Test me at home challenge!`);return}
  if(a==='peek'){const el=$('#xhpeek');if(!el)return;if(el.textContent){el.textContent='';return}const g=await xRun('sb_home_grownup',{p_code:ME.code});const w=g&&g.words&&g.words[XH.i];if(!w)return;el.textContent=w;setTimeout(()=>{if(el)el.textContent=''},2500);return}
@@ -1398,7 +1398,7 @@ document.addEventListener('click',e=>{if(!ME)return;
   if(d.x==='stestsend'){if(XD&&XD.mode==='stest')xFinish();return}
   if(d.x==='stest'){const m=XS.semi;if(!m||!m.open||m.done||!Array.isArray(m.words)||!m.words.length){note('Your semi-final isn’t open right now.');return}if(!semiAck()){semiRulesShow(()=>b.click());return}V.team=ME.team;m.started=true;xStart('stest',m.words.slice(),{title:'🏅 My semi-final'});return}
   if(d.x==='review'){V.team=ME.team;const due=shuffle(xDue()).slice(0,10);xStart('review',due,{title:'🧠 My tricky words'});return}
-  V.screen={rules:'xrules',sent:'xsent',weekly:'xweekly',family:'xfamily',semi:'xsemi'}[d.x]||'team';if(d.x==='sent')XW=null;if(['sent','weekly','family'].includes(d.x)){V.team=ME.team;xLoad(true)}render();window.scrollTo(0,0);return}
+  V.screen={rules:'xrules',sent:'xsent',weekly:'xweekly',family:'xfamily',semi:'xsemi'}[d.x]||'team';if(d.x==='sent')XW=null;if(['sent','weekly','family'].includes(d.x)){if(!(V.team==='wk'&&d.x!=='weekly'))V.team=ME.team;xLoad(true)}render();window.scrollTo(0,0);return}
  if(d.xn){if(!XD)return;if(d.xn==='hear'){if(XD.semi)semiHear();else xSayW(XD.list[XD.i]);$('#ans')?.focus();return}if(d.xn==='sent'||d.xn==='mean'){semiAsk(d.xn);$('#ans')?.focus();return}if(d.xn==='check'){xCheck();return}if(d.xn==='next'){xNext();return}}
  if(d.xfam){xFamStart(d.xfam);return}
  if(d.xw){XW={w:d.xw,val:'',hint:'',saved:false};render();setTimeout(()=>say(d.xw),200);return}
@@ -3081,6 +3081,9 @@ function wkTeamView(){const l=WK.cur;if(!l){V.screen='wkhub';return wkHubView()}
   <div class="act" data-go="lcwc"><div class="e">👀</div><h3>Look, Cover, Write</h3><p>Look at the word, cover it, write it, check it!</p></div>
   <div class="act" data-go="miss"><div class="e">🧩</div><h3>Missing letters</h3><p>Find the letters that fell out of the word!</p></div>
   ${hasGap?'<div class="act" data-go="gap"><div class="e">📝</div><h3>Fill the gap</h3><p>Listen to the sentence and spell the missing word.</p></div>':''}
+  <div class="act" data-x="rules"><div class="e">💡</div><h3>Spelling rules</h3><p>Learn the rules behind your words and practise word families.</p></div>
+  <div class="act" data-x="sent"><div class="e">✍️</div><h3>Use it in a sentence</h3><p>Choose one of your words and write your own sentence. +2 ⭐ each!</p></div>
+  <div class="act" data-x="family"><div class="e">🏡</div><h3>Test me at home</h3><p>Choose 5 of your words, lock them, and get tested by a grown-up! +5 ⭐</p></div>
   <div class="act games" data-go="games"><div class="e">🎮</div><h3>Spelling games</h3><p>Bee to the Hive, Honey Catch, Grow a Garden, Bee Race and more, with your spelling words!</p></div>
   <div class="act shop" data-go="avatar"><div class="avact">${avatarSVG(myP().avatar,72)}</div><h3>My avatar & Bee Shop</h3><p>Spend your stars on clothes, hats, pets and more!</p></div>
  </div>`}
