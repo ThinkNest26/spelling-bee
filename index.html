@@ -398,6 +398,7 @@ button.sm{font-size:15px;padding:7px 14px}
 .arflag{display:inline-block;background:#DCFCE7;color:#166534;border-radius:999px;padding:2px 10px;font:800 13px Nunito,Arial;margin-bottom:4px}.arcard{border-color:#86EFAC;box-shadow:0 5px 0 #BBF7D0}
 .klgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:18px}.klpick{display:flex;flex-direction:column;align-items:center;gap:8px;padding:26px 18px;border:3px solid #F1E7C8;border-radius:24px;background:#fff;cursor:pointer;color:#1F2A44;box-shadow:0 5px 0 #F1E7C8}.klpick:hover{border-color:#F5B700;transform:translateY(-2px)}
 .top .klsw{padding:6px 10px;font-size:13px;white-space:nowrap}
+.arsub{font-family:'Geeza Pro','Noto Naskh Arabic',Tahoma,sans-serif;font-weight:700}
 .wkhome{display:inline-block;background:#FCE7F3;color:#9D174D;border-radius:999px;padding:2px 10px;font:800 13px Nunito,Arial;vertical-align:middle}
 .wkpct{font:700 28px Fredoka,Arial;color:#2563EB}
 .wkback{background:#F5F3FF;border:3px dashed #C4B5FD;border-radius:22px;padding:14px 16px;margin:0 0 16px;text-align:left}
@@ -1504,7 +1505,7 @@ function fmtDay(d,opt){try{return new Date(d+'T12:00:00').toLocaleDateString('en
 function signBar(forSchools){return `<div class="signbar"><img class="sblogo" src="spellingbee-logo.png" alt="The Big Spelling Bee">${forSchools===true?'<a class="forsch" href="./?for=schools">🏫 Are you a school? Try the Spelling Bee free for 7 days →</a>':''}${forSchools==='school'?'<span style="flex:1"></span><a class="signbtn" href="teacher.html" style="text-decoration:none">👩‍🏫 Teachers’ page</a>':''}${ME?`${clockChip()}<span class="signme">👋 ${esc(ME.first_name)} · ⭐ ${totalStars()}</span><button class="signbtn" data-logout="1">Sign out</button>`:''}<button class="signbtn" data-signin="1">🔑 Sign in</button></div>`}
 function signModal(){let m=document.getElementById('smodal');if(!m){m=document.createElement('div');m.id='smodal';document.body.appendChild(m)}
  m.innerHTML=`<div class="smodal" data-sclose="1"><div class="sbox"><div class="f" style="font-size:30px">Sign in 🐝</div><p class="muted" style="margin-top:4px">Who are you?</p>
- <div class="schoices"><button class="schoice" data-sstudent="1"><div class="e">🧒</div><div><b>Student</b><span>${ME?'Carry on as '+esc(ME.first_name):'Type your bee code'}</span></div></button>
+ <div class="schoices"><button class="schoice" data-sstudent="1"><div class="e">🧒</div><div><b>Student</b><span>${ME?'Carry on as '+esc(ME.first_name):'Type your bee code'}<br><span class="arsub" dir="rtl">${ME?'تابع باسم '+esc(ME.first_name):'اكتب رمز النحلة · طالب'}</span></span></div></button>
  <a class="schoice" href="teacher.html"><div class="e">👩‍🏫</div><div><b>Teacher</b><span>Your class, word lists and Bee rounds</span></div></a>
  <a class="schoice" href="parent.html"><div class="e">👪</div><div><b>Parent</b><span>Set home spelling words and see progress</span></div></a>
 </div>
@@ -1595,7 +1596,7 @@ function productHome(){const plans=PLANLIST||[{id:'trial',name:'Free trial',pric
  <div class="row" style="margin-top:22px"><a href="signup.html"><button class="y" style="font-size:20px;padding:14px 26px">🚀 Start a free 7-day trial</button></a><button class="w" data-jump="plans">See plans</button><a href="teacher.html"><button class="w">Teacher sign in</button></a></div></div></section>
  <nav class="sitenav">${[['kids','Children'],['features','Features'],['steps','How it works'],['plans','Plans'],['faq','Questions']].map(([k,l])=>`<button data-jump="${k}">${l}</button>`).join('')}</nav>
  <main>
- <section id="kids" class="sec2"><h2 class="h2">Children: start here! 🐝</h2>${practiseBox()}</section>
+ <section id="kids" class="sec2"><h2 class="h2">Children: start here! 🐝</h2><p class="arsub" dir="rtl" style="text-align:center;font-size:22px;margin:-6px 0 14px">الأطفال: ابدؤوا من هنا! 🐝</p>${practiseBox()}</section>
  <section id="features" class="sec2"><h2 class="h2">Children love it ✨</h2>${avParade()}<div class="funs">${FUN.map(f=>`<div class="fun"><div class="e">${f[0]}</div><b>${f[1]}</b><p>${f[2]}</p></div>`).join('')}</div>
  <h2 class="h2">Teachers love it too 👩‍🏫</h2><div class="funs">${TEACH_FEAT.map(f=>`<div class="fun"><div class="e">${f[0]}</div><b>${f[1]}</b><p>${f[2]}</p></div>`).join('')}</div></section>
  <section id="steps" class="sec2"><h2 class="h2">How it works 🚀</h2><div class="hsteps">
@@ -1614,12 +1615,12 @@ function practiseBox(){
   <div class="muted" style="margin:8px 0 16px;font-size:17px">⭐ ${totalStars()} stars · ${mastered(t.id)}/${WORDS[t.id].length} words learnt</div>${launchBanner()}${xGameBanner()}
   <button class="y" style="font-size:22px;padding:16px 30px" data-go="team" data-t="${t.id}">Let’s practise! →</button>
   <div style="margin-top:14px"><button class="back" data-logout="1">Not ${esc(ME.first_name)}? Use another code</button></div></div>`}
- return `<div class="codecard"><div class="e" style="font-size:64px">🔑</div><h3 class="f" style="font-size:30px">${savedGet().length?'Welcome back! 🐝':'Type your bee code'}</h3><p class="muted" style="margin:6px 0 14px">Your teacher gives every speller in the Spelling Bee their own secret code.</p>
+ return `<div class="codecard"><div class="e" style="font-size:64px">🔑</div><h3 class="f" style="font-size:30px">${savedGet().length?'Welcome back! 🐝':'Type your bee code'}</h3><div class="arsub" dir="rtl" style="font-size:21px">${savedGet().length?'أهلًا بعودتك! 🐝':'اكتب رمز النحلة الخاص بك'}</div><p class="muted" style="margin:6px 0 2px">Your teacher gives every speller in the Spelling Bee their own secret code.</p><p class="muted arsub" dir="rtl" style="margin:0 0 14px">يعطي المعلّم كل طالب رمزًا سريًّا خاصًّا به.</p>
   ${savedBox()}<form id="codeform"><input id="codein" class="ans" style="max-width:360px;text-transform:uppercase" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. 7KQ-2MP" maxlength="12"></form>
-  <label class="remme"><input type="checkbox" id="coderem"> ⭐ Remember me on this device</label>
-  <div class="muted" style="font-size:13px;margin-top:2px">Next time, just tap your name. Best on your own or your family’s device.</div>
+  <label class="remme"><input type="checkbox" id="coderem"> ⭐ Remember me on this device · <span class="arsub" dir="rtl">تذكّرني على هذا الجهاز</span></label>
+  <div class="muted" style="font-size:13px;margin-top:2px">Next time, just tap your name. Best on your own or your family’s device.<br><span class="arsub" dir="rtl">في المرة القادمة اضغط على اسمك فقط. الأفضل على جهازك أو جهاز عائلتك.</span></div>
   <div id="codemsg" class="codemsg"></div>
-  <button class="y" style="font-size:22px;padding:14px 30px;margin-top:12px" data-code="1">Let’s go! 🐝</button>
+  <button class="y" style="font-size:22px;padding:14px 30px;margin-top:12px" data-code="1">Let’s go! 🐝 · ⁧هيّا بنا!⁩</button>
   <p class="muted" style="margin-top:14px;font-size:15px">Want to take part? Ask your class teacher how to join the Spelling Bee.</p></div>`}
 /* 🚀 official launch date: before it, children see a "practise early" message */
 const LAUNCH='2026-12-01';
@@ -2990,14 +2991,14 @@ const SAVEDK='sb-saved-codes';
 function savedGet(){try{const a=JSON.parse(localStorage.getItem(SAVEDK)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
 function savedPut(a){try{localStorage.setItem(SAVEDK,JSON.stringify(a.slice(0,12)))}catch(e){}}
 function savedAdd(){if(!ME)return;const a=savedGet().filter(x=>x.c!==ME.code);a.unshift({c:ME.code,n:ME.first_name,t:ME.team});savedPut(a)}
-function savedBox(){const a=savedGet();if(!a.length)return '';return `<div class="savedbox"><div class="f" style="font-size:20px;margin-bottom:8px">Tap your name 👇</div><div class="savedrow">${a.map(x=>`<span class="savedkid"><button class="y" data-saved="${esc(x.c)}">${(T(x.t)||{}).e||'🐝'} ${esc(x.n)}</button><button class="savedx" data-forget="${esc(x.c)}" title="Forget ${esc(x.n)} on this device" aria-label="Forget ${esc(x.n)} on this device">✕</button></span>`).join('')}</div><div class="muted" style="margin:12px 0 6px;font-size:15px">Someone new? Type your bee code:</div></div>`}
+function savedBox(){const a=savedGet();if(!a.length)return '';return `<div class="savedbox"><div class="f" style="font-size:20px;margin-bottom:8px">Tap your name 👇 · <span class="arsub" dir="rtl">اضغط على اسمك</span></div><div class="savedrow">${a.map(x=>`<span class="savedkid"><button class="y" data-saved="${esc(x.c)}">${(T(x.t)||{}).e||'🐝'} ${esc(x.n)}</button><button class="savedx" data-forget="${esc(x.c)}" title="Forget ${esc(x.n)} on this device" aria-label="Forget ${esc(x.n)} on this device">✕</button></span>`).join('')}</div><div class="muted" style="margin:12px 0 6px;font-size:15px">Someone new? Type your bee code:</div></div>`}
 document.addEventListener('click',e=>{const s=e.target.closest('[data-saved]'),f=e.target.closest('[data-forget]');
  if(f){e.preventDefault();e.stopPropagation();savedPut(savedGet().filter(x=>x.c!==f.dataset.forget));render();return}
  if(s){e.preventDefault();e.stopPropagation();const i=$('#codein');if(i){i.value=s.dataset.saved;const r=$('#coderem');if(r)r.checked=true;s.disabled=true;submitCode()}}},true);
 async function submitCode(){const i=$('#codein'),m=$('#codemsg');if(!i)return;const btn=document.querySelector('[data-code]');
- if(btn){btn.disabled=true;btn.textContent='Checking… 🐝'}const r=await loginCode(i.value);
+ if(btn){btn.disabled=true;btn.textContent='Checking… 🐝 · ⁧لحظة…⁩'}const r=await loginCode(i.value);
  if(r.ok){{const rm=$('#coderem');if(rm&&rm.checked)savedAdd();else if(savedGet().some(x=>x.c===ME.code))savedAdd()}loadWords();kSetLang('');WK.lists=null;WK.code=null;WK.cur=null;V=wkOnly()?{screen:'wkhub',team:null}:{screen:'team',team:ME.team};render();wkLoad(true);window.scrollTo(0,0);happySound(false);setTimeout(()=>say("Hello! Let's practise your spellings!"),300);flush()}
- else{if(btn){btn.disabled=false;btn.textContent='Let’s go! 🐝'}if(m){m.textContent=r.err;m.classList.add('show')}gentleSound()}}
+ else{if(btn){btn.disabled=false;btn.textContent='Let’s go! 🐝 · ⁧هيّا بنا!⁩'}if(m){m.textContent=r.err;m.classList.add('show')}gentleSound()}}
 document.addEventListener('submit',e=>{if(e.target.id==='codeform'){e.preventDefault();submitCode()}});
 /* spelling lists come from the teachers' Word lists (database); built-in lists are the backup */
 const WKEY='aa-sbee-words';
