@@ -112,7 +112,7 @@ const HAR={ignore:'تظهر الحركات ولا تُحتسب',require:'تظه�
 
 function render(){
  const head=`<div class="card" style="margin-bottom:14px"><div class="row"><h2>📝 الإملاء العربي</h2><div class="spacer"></div>
-  <button class="${V.tab==='lists'?'':'w'}" data-tab="lists">📋 قوائمي الأسبوعية</button><button class="${V.tab==='bank'?'':'w'}" data-tab="bank">📚 قوائم جاهزة حسب الصف</button><button class="g" id="new">➕ قائمة جديدة</button></div>
+  <button class="${V.tab==='lists'?'':'w'}" data-tab="lists">📋 قوائمي الأسبوعية</button><button class="${V.tab==='bank'?'':'w'}" data-tab="bank">📚 قوائم جاهزة حسب الصف</button><button class="g" id="new">➕ قائمة جديدة</button><a href="reports-ar.html" style="text-decoration:none"><button class="w" id="toRep">📄 تقارير أولياء الأمور</button></a></div>
   <p class="muted small" style="margin:8px 0 0">حدّد كلمات الإملاء الأسبوعية لصف كامل أو شعبة أو مجموعة أو طلاب محدّدين. يجد الطلاب كلماتهم في <b>📝 كلماتي الإملائية</b> ويتدرّبون عليها بالأنشطة والألعاب نفسها، وكل شيء بالعربية. تصبح الكلمة <b>متقنة 🔵</b> بعد كتابتها صحيحة ثلاث مرات متتالية.</p></div>`;
  $('#app').innerHTML=head+(F?formHTML():'')+(V.tab==='bank'?bankView():listsView());bind()}
 function listsView(){const td=today();

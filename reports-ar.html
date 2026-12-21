@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>الإملاء العربي – تقارير أولياء الأمور</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Cairo:wght@600;700;800&family=Noto+Naskh+Arabic:wght@500;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="ar-bank.js"></script>
+<script src="avatar.js"></script>
+<style>
+:root{--aa:#1B3A6B;--honey:#F5B700;--honey2:#FFD54A;--honeyL:#FFF3C4;--ink:#1F2A44;--ink2:#46506B;--muted:#6B7280;--bg:#FFFBEF;--line:#EFE6CC;--ok:#1E9E5A;--okL:#E3F6EA}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;font-size:15px}
+h1,h2,h3,.f{font-family:Fredoka,Nunito,sans-serif;font-weight:600;margin:0}
+button{font-family:inherit;font-weight:800;font-size:14px;border:0;border-radius:10px;padding:9px 14px;cursor:pointer;background:var(--aa);color:#fff}
+button.y{background:var(--honey);color:var(--ink)}button.w{background:#fff;color:var(--ink);border:1.5px solid var(--line)}button.sm{padding:5px 9px;font-size:12.5px;border-radius:8px}button:disabled{opacity:.45;cursor:not-allowed}
+button.ai{background:linear-gradient(90deg,#6D4BD8,#3D7DD8);color:#fff}
+input,select,textarea{font-family:inherit;font-size:14px;border:1.5px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;color:var(--ink);width:100%}
+textarea{resize:vertical}
+label{font-size:12.5px;font-weight:800;color:var(--ink2);display:block;margin:10px 0 4px}
+header{background:var(--aa);color:#fff;padding:12px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header .t{font-family:Fredoka;font-size:21px}header .s{font-size:12.5px;opacity:.75}header .right{margin-left:auto}header a{color:#fff;font-weight:800}
+main{max-width:1250px;margin:0 auto;padding:22px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.spacer{flex:1}.muted{color:var(--muted)}.small{font-size:12.5px}
+.layout{display:grid;grid-template-columns:380px 1fr;gap:16px;align-items:start}.layout>div{min-width:0}@media(max-width:980px){.layout{grid-template-columns:1fr}}
+.kids{max-height:360px;overflow:auto;border:1.5px solid var(--line);border-radius:12px;padding:6px}
+.kids label{display:flex;align-items:center;gap:8px;margin:0;padding:5px 8px;border-radius:9px;font-size:14px;color:var(--ink);cursor:pointer}.kids label:hover{background:var(--honeyL)}.kids input{width:auto}.kids svg{border-radius:50%;flex:none}
+.kids .on{background:var(--honeyL)}.kids .pv{outline:2px solid var(--honey)}
+.fbsrc{font-size:12px;font-weight:800;border-radius:20px;padding:2px 9px;background:#EEF2FF;color:#3730A3}
+.preview{width:100%;background:#E9E3D2;border-radius:16px;padding:16px;overflow:auto}
+/* report: A4 portrait, 2 pages per child */
+.rep{width:210mm;height:297mm;background:#fff;position:relative;overflow:hidden;padding:11mm 13mm;font-size:3.5mm;color:#1F2A44;break-after:page;page-break-after:always;display:flex;flex-direction:column}
+.preview .rep{margin-bottom:6mm;box-shadow:0 1mm 4mm rgba(0,0,0,.12)}
+#printarea .rep:last-child{break-after:auto;page-break-after:auto}
+.rep .hd{display:flex;align-items:center;gap:4mm;background:#1B3A6B;color:#fff;border-radius:4mm;padding:3.5mm 6mm}
+.rep .hd .logo{background:#fff;border-radius:2.5mm;padding:1.5mm 2.5mm;display:flex;align-items:center}.rep .hd .logo img{max-height:12mm;max-width:40mm}
+.rep .hd h1{font-size:7mm}.rep .hd .sub{opacity:.85;font-size:3.4mm}
+.rep .hd2{display:flex;align-items:center;gap:3mm;background:#1B3A6B;color:#fff;border-radius:3mm;padding:2.2mm 5mm;font-weight:800}.rep .hd2 .nm2{font-family:Fredoka;font-size:5.5mm;font-weight:600}
+.rep .kid{display:flex;align-items:center;gap:5mm;margin:3mm 0 1.5mm}
+.rep .kid svg{border-radius:50%;border:1.2mm solid #F5B700}
+.rep .kid .nm{font-family:Fredoka;font-size:10mm;line-height:1}.rep .kid .cl{color:#46506B;font-weight:800;margin-top:1mm}
+.rep .semi{margin-left:auto;text-align:center;border-radius:3mm;padding:2.5mm 4mm;background:#F6F8FC;border:.4mm dashed #9AA8C7;font-weight:800;font-size:3.4mm;max-width:58mm}.rep .semi span{font-weight:700;color:#46506B;font-size:3mm}
+.rep .semi.on{background:#FFF3C4;border:.6mm solid #F5B700;font-size:4.2mm}
+.rep .stats{display:grid;grid-template-columns:repeat(7,1fr);gap:2.5mm;margin:1.5mm 0 3mm}
+.rep .st{background:#FFF8E1;border-radius:3mm;padding:2.5mm;text-align:center}.rep .st b{display:block;font-family:Fredoka;font-size:5.8mm;line-height:1.1}.rep .st span{font-size:2.9mm;color:#46506B;font-weight:700}
+.rep .bar{height:3.5mm;background:#F3EBD2;border-radius:3mm;overflow:hidden;margin:1.2mm 0}.rep .bar i{display:block;height:100%;background:linear-gradient(90deg,#7FB3F5,#3D7DD8)}
+.rep h3{font-size:4.4mm;margin:2.6mm 0 1.3mm;color:#1B3A6B}
+.rep .cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3mm}
+.rep .box{border-radius:3mm;padding:2.5mm;min-height:14mm}.rep .box .t{font-weight:800;margin-bottom:1.2mm}
+.rep .b-sec{background:#E3EFFF}.rep .b-alm{background:#E3F6EA}.rep .b-tri{background:#FFF2B8}
+.rep .words{display:flex;flex-wrap:wrap;gap:1.2mm}.rep .words span{background:#fff;border-radius:2mm;padding:.5mm 1.8mm;font-weight:700;font-size:3.2mm}
+.rep table{width:100%;border-collapse:collapse;font-size:3.3mm}.rep td,.rep th{padding:1mm 2mm;border-bottom:.3mm solid #EFE6CC;vertical-align:top;text-align:left}.rep th{font-size:3mm;color:#46506B}
+.rep table.pr td:first-child{font-weight:800;width:30mm;font-size:3.6mm}
+.rep table.tw td:first-child{font-weight:800;font-size:3.6mm}
+.rep .sx-bad,.rep .sx-miss{color:#C62828;font-weight:800;text-decoration:underline}
+.rep .bw{color:#C62828;text-decoration:underline wavy #C62828}
+.rep .patt{background:#F3EEFF;border-radius:3mm;padding:2.2mm 3mm;margin-top:2mm;font-size:3.2mm;line-height:1.4}
+.rep .prog{display:grid;grid-template-columns:1.25fr 1fr;gap:4mm;align-items:stretch}
+.rep .chart{background:#F6F8FC;border-radius:3mm;padding:2.5mm 3mm}.rep .bars{display:flex;align-items:flex-end;gap:2.5mm;height:20mm;margin-top:1.5mm}
+.rep .bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:2.7mm;color:#46506B;font-weight:700}
+.rep .bars i{display:block;width:100%;background:linear-gradient(180deg,#FFD54A,#F5B700);border-radius:1.5mm 1.5mm 0 0;min-height:.6mm}
+.rep .wk{background:#F6F8FC;border-radius:3mm;padding:2.5mm 3mm;font-size:3.2mm}
+.rep .msg{background:#FFF8E1;border-left:1.5mm solid #F5B700;border-radius:2mm;padding:2.5mm 4mm;white-space:pre-wrap}
+.rep .help{display:grid;grid-template-columns:1fr 1fr;gap:2.5mm;margin-top:1.5mm;font-size:3.2mm}.rep .help div{background:#F6F8FC;border-radius:3mm;padding:2mm 3mm}
+.rep .code{font-family:ui-monospace,Menlo,monospace;font-weight:800;font-size:4.6mm;letter-spacing:.1em;background:#FFF3C4;border-radius:2mm;padding:.3mm 2.5mm}
+.rep .sen{border:.35mm solid #EFE6CC;border-radius:3mm;padding:2mm 3mm;margin-bottom:1.8mm}
+.rep .sen .tx{font-size:3.8mm;line-height:1.35}.rep .sen .tx b{background:#FFF3C4;border-radius:1mm;padding:0 .8mm}
+.rep .chk{display:flex;flex-wrap:wrap;gap:1.4mm;margin-top:1.2mm}.rep .chk span{font-size:2.9mm;font-weight:800;border-radius:2mm;padding:.3mm 1.8mm}
+.rep .chk .y{background:#E3F6EA;color:#17703F}.rep .chk .n{background:#FDECEC;color:#B42318}
+.rep .fb2{display:grid;grid-template-columns:1fr 1fr;gap:3mm}.rep .fb2>div{border-radius:3mm;padding:2.5mm 3mm;line-height:1.4}
+.rep .www{background:#E3F6EA}.rep .ebi{background:#E3EFFF}
+.rep .nx{display:grid;grid-template-columns:1.2fr 1fr .9fr;gap:3mm}.rep .nx>div{border-radius:3mm;padding:2.5mm 3mm;background:#FFF8E1;line-height:1.38;font-size:3.25mm}
+.rep .nx ul{margin:1mm 0 0;padding-left:4.5mm}.rep .nx li{margin-bottom:1mm}
+.rep .t{font-weight:800}
+.rep .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;font-size:3.1mm;color:#6B7280;padding-top:3mm;gap:6mm}
+.rep .sigs{display:flex;gap:10mm}
+.rep .sig{width:55mm;border-top:.4mm solid #999;text-align:center;padding-top:1mm;color:#1F2A44;font-weight:800}
+.scale{transform-origin:top left}
+#printarea{display:none}
+@media print{@page{size:A4 portrait;margin:0}body *{visibility:hidden}#printarea,#printarea *{visibility:visible}#printarea{display:block;position:absolute;left:0;top:0}header,main,footer{display:none}}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-weight:800;z-index:60;display:none}
+.glline{background:#EEF2FF;border:1.5px solid #C7D2FE;border-radius:8px;padding:1.6mm 3mm;margin:0 0 2.2mm;font-size:3.3mm}
+.homel{display:flex;gap:4mm;align-items:center;background:#EEF6FF;border-radius:3mm;padding:2mm 3mm;margin:0 0 2mm;font-size:3mm;line-height:1.35}.homel>div:first-child{flex:1}.homes{display:flex;flex-direction:column;gap:1mm;text-align:right;white-space:nowrap}
+
+html,body{font-family:'Noto Naskh Arabic',Cairo,Nunito,system-ui,sans-serif}h1,h2,h3,.f{font-family:Cairo,Fredoka,sans-serif}
+header{background:#14532D}header .right{margin-left:0;margin-right:auto}
+.rep{direction:rtl;font-family:'Noto Naskh Arabic',Cairo,sans-serif}.rep .hd,.rep .hd2{background:#14532D}.rep h3{color:#14532D}
+.rep .semi{margin-left:0;margin-right:auto}.rep td,.rep th{text-align:right}.rep .msg{border-left:0;border-right:1.5mm solid #F5B700}
+.rep .nx ul{padding-left:0;padding-right:4.5mm}.rep .kid .nm{font-family:Cairo,Fredoka,sans-serif}
+.rep .words span{font-size:3.6mm}.rep .lst{display:grid;grid-template-columns:1.6fr 1fr .9fr;gap:2mm;align-items:center;padding:1.2mm 0;border-bottom:.3mm solid #EFE6CC}
+.rep .ar{font-family:'Noto Naskh Arabic','Geeza Pro',serif}.arm{color:#C62828;font-weight:900}
+.kids label{direction:rtl}
+.scale{transform-origin:top right}
+</style>
+</head>
+<body dir="rtl">
+<header><div style="font-size:30px">📄</div><div><div class="t">الإملاء العربي — تقارير أولياء الأمور</div><div class="s">تقرير تقدّم من صفحتين لكل طالب</div></div><div class="right"><a href="teacher-ar.html">→ صفحة المعلمين</a></div></header>
+<main id="app"><p class="muted">جارٍ التحميل…</p></main>
+<footer style="text-align:center;padding:24px;font-size:13px;color:#6B7280;font-weight:700" dir="ltr">Powered by <span style="color:#14532D">ThinkNest</span> · © 2026 ThinkNest LLC, Shams Free Zone, Sharjah, UAE</footer>
+<div id="printarea"></div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+"use strict";
+const SUPABASE_URL='https://xpbkdnkfufkahaszfycd.supabase.co';
+const SUPABASE_KEY='sb_publishable_QIAV_9tLUBbDCu7FHqaTEw_zYQ0teEG';
+const SITE='school-spellingbee.com';
+const $=s=>document.querySelector(s);
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+let tT;function toast(m,ms){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tT);tT=setTimeout(()=>t.style.display='none',ms||2600)}
+function GL(g){return window.AR_GNAME?window.AR_GNAME(g):(+g===0?'الروضة الثانية':'الصف '+g)}
+function av(a,px){try{return window.SBAvatar.svg(a||{},px)}catch(e){return ''}}
+function fmtCode(c){return c&&c.length===6?c.slice(0,3)+'-'+c.slice(3):c}
+function fd(d){try{return new Date(String(d).slice(0,10)+'T12:00:00Z').toLocaleDateString('ar-AE-u-nu-latn',{day:'numeric',month:'long'})}catch(e){return d}}
+const AR_HARAKAT=/[\u064B-\u0652\u0670]/g;
+function arStrip(s){return String(s||'').replace(AR_HARAKAT,'')}
+const norm=s=>arStrip(String(s||'').normalize('NFC').replace(/\u0640/g,'').replace(/\s+/g,' ').trim());
+function right(l,t,w){const req=((l.opts||{}).harakat)==='require';const n=s=>req?String(s||'').normalize('NFC').replace(/\u0640/g,'').trim():norm(s);return n(t)===n(w)}
+/* the same Arabic spelling rules children see (MOE outcomes) */
+const AR_SUN='تثدذرزسشصضطظلن',AR_MOON='أإابجحخعغفقكمهوي';
+const AR_NOTWRITTEN=['هذا','هذه','هذان','هذين','هؤلاء','ذلك','ذلكم','لكن','لكنّ','الله','إله','الرحمن','طه','أولئك','هكذا'];
+const AR_RULES=[
+ {id:'notw',name:'حروف تُلفظ ولا تُكتب',tip:'في بعض الكلمات ألفٌ نلفظها ولا نكتبها، مثل: هذا (هاذا)، لكن (لاكن)، الله، الرحمن. احفظ شكلها.',test:w=>AR_NOTWRITTEN.includes(w)||AR_NOTWRITTEN.some(x=>w===x||(w.length>x.length&&w.endsWith(x)&&'وفب'.includes(w[0])&&w.length===x.length+1)),mark:w=>w},
+ {id:'fariqa',name:'ألف بعد واو الجماعة',tip:'بعد واو الجماعة نكتب ألفًا لا تُلفظ، مثل: كتبوا، ذهبوا، لعبوا.',test:w=>w.length>=4&&/وا$/.test(w),mark:w=>w.replace(/ا$/,'<b class="arm">ا</b>')},
+ {id:'amr',name:'حرف يُكتب ولا يُلفظ',tip:'في كلمة «عمرو» نكتب الواو ولا نلفظها، وفي «أولئك» نكتب الواو ولا نلفظها.',test:w=>w==='عمرو'||w==='أولئك'||w==='أولو'||w==='أولي',mark:w=>w},
+ {id:'hmid',name:'الهمزة المتوسطة',tip:'الهمزة في وسط الكلمة تُكتب على حرف يناسب أقوى الحركتين: الكسرة أقوى (ئ)، ثم الضمة (ؤ)، ثم الفتحة (أ)، ثم السكون (ء على السطر). مثل: بئر، مؤمن، سأل.',test:w=>{const m=w.slice(1,-1);return /[ئؤأء]/.test(m)},mark:w=>w[0]+w.slice(1,-1).replace(/([ئؤأء])/g,'<b class="arm">$1</b>')+w.slice(-1)},
+ {id:'hend',name:'الهمزة في آخر الكلمة',tip:'الهمزة في آخر الكلمة تُكتب حسب حركة الحرف الذي قبلها: الفتحة ← أ (قرأ)، الضمة ← ؤ (لؤلؤ)، الكسرة ← ئ (شاطئ)، السكون أو المد ← ء (سماء).',test:w=>/[ءأؤئ]$/.test(w)&&w.length>=3,mark:w=>w.slice(0,-1)+'<b class="arm">'+w.slice(-1)+'</b>'},
+ {id:'qat',name:'همزة القطع',tip:'همزة القطع نلفظها ونكتبها دائمًا: فوق الألف إذا كانت مفتوحة أو مضمومة (أحمد، أُم)، وتحتها إذا كانت مكسورة (إبراهيم).',test:w=>/^(و|ف|ب)?[أإآ]/.test(w),mark:w=>w.replace(/[أإآ]/,'<b class="arm">$&</b>')},
+ {id:'wasl',name:'همزة الوصل',tip:'همزة الوصل نلفظها في أول الكلام ولا نكتب عليها همزة، مثل: اسم، ابن، استمع، انطلق.',test:w=>/^ا/.test(w)&&!/^ال/.test(w),mark:w=>'<b class="arm">ا</b>'+w.slice(1)},
+ {id:'harf',name:'حروف تتصل بالكلمة',tip:'حروف الجر (ب، ك، ل) والفاء والواو تتصل بالكلمة التي بعدها ولا تنفصل عنها، مثل: بالقلم، كالأسد، للولد، فالبيت.',test:w=>/^(ب|ك|ف|و)ال/.test(w)||/^لل/.test(w),mark:w=>w.replace(/^(ب|ك|ف|و|ل)/,'<b class="arm">$1</b>')},
+ {id:'shams',name:'اللام الشمسية',tip:'في «ال» الشمسية نكتب اللام ولا نلفظها، والحرف بعدها مشدّد، مثل: الشَّمس، النَّهر، الدَّرس.',test:w=>{const m=w.match(/^(?:ب|ك|ف|و)?ال(.)/);return !!m&&AR_SUN.includes(m[1])},mark:w=>w.replace(/ال/,'<b class="arm">ال</b>')},
+ {id:'qamar',name:'اللام القمرية',tip:'في «ال» القمرية نكتب اللام ونلفظها ساكنة، مثل: القَمَر، الباب، الكتاب.',test:w=>{const m=w.match(/^(?:ب|ك|ف|و)?ال(.)/);return !!m&&AR_MOON.includes(m[1])},mark:w=>w.replace(/ال/,'<b class="arm">ال</b>')},
+ {id:'nasb',name:'ألف تنوين النصب',tip:'تنوين النصب نكتب معه ألفًا لا نلفظها، مثل: كتابًا، بابًا. ولا نكتب الألف بعد التاء المربوطة (شجرةً) أو الهمزة بعد ألف (سماءً).',test:w=>/اً$|ًا$/.test(w),mark:w=>w.replace(/(اً|ًا)$/,'<b class="arm">$1</b>')},
+ {id:'tanween',name:'التنوين',tip:'التنوين نون ساكنة نلفظها ولا نكتبها، فلا نكتب نونًا في آخر الكلمة: كتابٌ (كتابُن)، كتابٍ (كتابِن).',test:w=>/[ًٌٍ]/.test(w),mark:w=>w.replace(/(.[ًٌٍ])/,'<b class="arm">$1</b>')},
+ {id:'shadda',name:'الشدّة',tip:'الشدّة تعني حرفين: الأول ساكن والثاني متحرّك، ونكتب الحرف مرة واحدة وفوقه الشدّة، مثل: مدرّسة، سكّر.',test:w=>/ّ/.test(w),mark:w=>w.replace(/(.ّ)/,'<b class="arm">$1</b>')},
+ {id:'marbuta',name:'التاء المربوطة',tip:'التاء المربوطة (ة) في آخر الاسم نلفظها هاءً إذا وقفنا، وتاءً إذا وصلنا، ولها نقطتان: مدرسة، شجرة.',test:w=>/ة[ًٌٍَُِْ]*$/.test(w),mark:w=>w.replace(/ة([ًٌٍَُِْ]*)$/,'<b class="arm">ة</b>$1')},
+ {id:'haa',name:'الهاء في آخر الكلمة',tip:'الهاء (ه) في آخر الكلمة نلفظها هاءً دائمًا، وصلنا أو وقفنا، وليس لها نقطتان: وجه، كتابه.',test:w=>/ه$/.test(w)&&w.length>=3,mark:w=>w.slice(0,-1)+'<b class="arm">ه</b>'},
+ {id:'maftuha',name:'التاء المفتوحة',tip:'التاء المفتوحة (ت) نلفظها تاءً دائمًا، وصلنا أو وقفنا: بنت، بيت، كتبت.',test:w=>/ت$/.test(w)&&w.length>=3,mark:w=>w.slice(0,-1)+'<b class="arm">ت</b>'},
+ {id:'layyina',name:'الألف اللينة',tip:'الألف في آخر الكلمة تُكتب قائمة (ا) مثل: دعا، عصا، أو على شكل ياء بلا نقاط (ى) مثل: مستشفى، مشى، على.',test:w=>/ى$/.test(w)||(w.length>=3&&/[^و]ا$/.test(w)&&!/اً$/.test(w)),mark:w=>w.slice(0,-1)+'<b class="arm">'+w.slice(-1)+'</b>'},
+ {id:'madd',name:'حروف المدّ',tip:'حروف المدّ ثلاثة: الألف (ا) والواو (و) والياء (ي). نمدّ الصوت بها فنكتبها، مثل: باب، نور، فيل.',test:w=>/.[اوي]/.test(w),mark:w=>w[0]+w.slice(1).replace(/([اوي])/g,'<b class="arm">$1</b>')},
+ {id:'sim',name:'حروف متشابهة في الصوت',tip:'انتبه للحروف المتقاربة في الصوت: س / ص، ت / ط، د / ض، ذ / ز / ظ، ك / ق، هـ / ح. قل الكلمة ببطء واستمع.',test:w=>/[صطضظقذث]/.test(w),mark:w=>w.replace(/([صطضظقذث])/g,'<b class="arm">$1</b>')},
+ {id:'tricky',name:'كلمات أحفظها',tip:'هذه كلمات نحفظ شكلها جيدًا: انظر، قل، غطِّ، اكتب، تحقّق.',test:()=>true,mark:w=>w}];
+const AR_RULE={};AR_RULES.forEach(r=>AR_RULE[r.id]=r);
+const arRuleW=w=>arStrip(String(w||''));
+function arRulesFor(w){const s=arRuleW(w);const all=AR_RULES.filter(r=>r.id!=='tricky'&&r.test(r.id==='tanween'||r.id==='nasb'||r.id==='shadda'?String(w):s));
+ let main=all.filter(r=>!['madd','sim'].includes(r.id));if(main.some(r=>r.id==='notw'))main=main.filter(r=>r.id==='notw');if(main.some(r=>r.id==='nasb'))main=main.filter(r=>r.id!=='layyina');return main.length?main:all.length?all.slice(0,1):[AR_RULE.tricky]}
+/* which rule explains this mistake? look at where the child's word and the real word differ */
+function arRuleFor(w,typed){const rs=arRulesFor(w);if(!typed)return rs[0];const a=arRuleW(w),b=arRuleW(typed);
+ const end=a.slice(-1)!==b.slice(-1),start=a.slice(0,3)!==b.slice(0,3),ham=/[ءأإآؤئ]/;
+ const pref=[];if(end)pref.push('marbuta','haa','maftuha','hend','layyina','fariqa','nasb');if(start)pref.push('qat','wasl','shams','qamar','harf');
+ if([...a].some((c,i)=>ham.test(c)&&b[i]!==c))pref.unshift('hmid','hend','qat');
+ for(const id of pref){const r=rs.find(x=>x.id===id);if(r)return r}return rs[0]}
+
+let sb=null;try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){}
+let SCH=null,KIDS=[],PROG={},WKL=[],WKP=[],WKR=[],WKX=[],NOTES={},NOTESOK=false;
+let ST={grade:'all',cls:'all',sel:new Set(),prev:null,msg:'',sig:'',role:'معلّم الصف',sig2:'',role2:'',date:new Date().toLocaleDateString('ar-AE-u-nu-latn',{day:'numeric',month:'long',year:'numeric'}),showCode:true,logo:''};
+try{const c=JSON.parse(localStorage.getItem('sb-cert')||'{}');if(c.logo)ST.logo=c.logo;const r=JSON.parse(localStorage.getItem('sb-report-ar')||'{}');Object.assign(ST,r,{sel:new Set(),prev:null})}catch(e){}
+function keep(){try{localStorage.setItem('sb-report-ar',JSON.stringify({msg:ST.msg,sig:ST.sig,role:ST.role,sig2:ST.sig2,role2:ST.role2,showCode:ST.showCode}))}catch(e){}}
+async function ALL(mk){const N=1000,out=[];for(let f=0;f<300000;){const {data,error}=await mk().range(f,f+N-1);if(error)return {data:out,error};const d=data||[];out.push(...d);if(d.length<N)break;f+=d.length}return {data:out,error:null}}
+const ok=r=>r&&!r.error&&Array.isArray(r.data)?r.data:[];
+
+async function start(){
+ if(!sb){$('#app').innerHTML='<div class="card">تعذّر الاتصال.</div>';return}
+ const {data:{session}}=await sb.auth.getSession();
+ if(!session){$('#app').innerHTML=`<div class="card" style="max-width:520px;margin:40px auto;text-align:center"><h2>يُرجى تسجيل الدخول أولًا</h2><p class="muted">سجّل دخولك في صفحة المعلمين، ثم عُد إلى هنا.</p><a href="teacher-ar.html"><button class="y">اذهب إلى صفحة المعلمين</button></a></div>`;return}
+ const {data:si}=await sb.rpc('my_school_info');
+ if(si&&(si.slug==='big-bee'||/ajman/i.test(si.name||''))){location.replace('reports.html');return}
+ if(si&&!si.premium){$('#app').innerHTML=`<div class="card" style="max-width:560px;margin:40px auto;text-align:center"><div style="font-size:54px">⭐</div><h2 style="font-size:24px;margin:8px 0">تقارير أولياء الأمور جزء من الخطة المميّزة</h2><p class="muted">اطلب من مدرستك الترقية من <b>⚙️ إعدادات المدرسة ← الخطة</b> في صفحة المعلمين.</p><a href="teacher-ar.html"><button class="y">اذهب إلى صفحة المعلمين</button></a></div>`;return}
+ SCH=si||null;if(!ST.logo&&si&&si.logo)ST.logo=si.logo;
+ const [k,p,wl,wp,wr,wx,notes]=await Promise.all([
+  sb.from('students').select('*').eq('active',true).order('grade').order('class_name').order('first_name'),
+  sb.from('progress').select('student_id,stars,avatar'),
+  sb.from('wk_lists').select('*').eq('lang','ar').order('test_on',{ascending:false}).limit(400),
+  ALL(()=>sb.from('wk_progress').select('student_id,list_id,word,run,ok,bad,secure_on').order('student_id').order('list_id').order('word')),
+  ALL(()=>sb.from('wk_results').select('id,student_id,list_id,kind,score,total,answers').order('id')),
+  ALL(()=>sb.from('wk_extra').select('id,student_id,list_id,kind,word,data,created_at').order('id',{ascending:false})),
+  sb.from('sb_report_notes').select('student_id,notes')]);
+ KIDS=ok(k);ok(p).forEach(x=>PROG[x.student_id]=x);WKL=ok(wl).filter(l=>l.lang==='ar');WKP=ok(wp);WKR=ok(wr);WKX=ok(wx);
+ NOTESOK=!!(notes&&!notes.error);ok(notes).forEach(r=>NOTES[r.student_id]=r.notes||{});
+ const ids=new Set(WKL.map(l=>l.id));WKP=WKP.filter(x=>ids.has(x.list_id));WKR=WKR.filter(x=>ids.has(x.list_id));WKX=WKX.filter(x=>ids.has(x.list_id));
+ render()}
+
+function listsFor(k){return WKL.filter(l=>(l.student_ids||[]).length?l.student_ids.includes(k.id):((l.grade===null||l.grade===undefined||+k.grade===+l.grade)&&(!l.class_name||String(k.class_name||'').toLowerCase()===String(l.class_name).toLowerCase())))}
+function visible(){return KIDS.filter(k=>(ST.grade==='all'||k.grade==ST.grade)&&(ST.cls==='all'||k.class_name===ST.cls))}
+/* everything the report needs for one child */
+function deep(k){const L=listsFor(k).slice(0,4);const lists=L.map(l=>{const ws=(l.words||[]).map(x=>x.w),P=WKP.filter(p=>p.list_id===l.id&&p.student_id===k.id),R=WKR.filter(r=>r.list_id===l.id&&r.student_id===k.id);
+  const pw=w=>P.find(p=>p.word===w);const sec=ws.filter(w=>{const x=pw(w);return x&&x.secure_on}),alm=ws.filter(w=>{const x=pw(w);return x&&!x.secure_on&&(x.ok||0)>0&&(x.run||0)>0}),
+   tri=ws.filter(w=>{const x=pw(w);return x&&!x.secure_on&&!(x.ok>0&&x.run>0)&&(x.bad||0)>0}),todo=ws.filter(w=>!pw(w));
+  const test=R.find(r=>r.kind==='test')||R.find(r=>r.kind==='paper'),pre=R.find(r=>r.kind==='pre');
+  return {l,ws,sec,alm,tri,todo,test,pre}});
+ const sec=[],alm=[],tri=[],todo=[];lists.forEach(x=>{sec.push(...x.sec);alm.push(...x.alm);tri.push(...x.tri);todo.push(...x.todo)});
+ /* tricky words: wrong in a test or a home test */
+ const wrong={};lists.forEach(x=>{[x.test,x.pre].filter(Boolean).forEach(r=>{const a=r.answers||{};x.ws.forEach(w=>{if(a[w]!==undefined&&!right(x.l,a[w],w)){(wrong[w]=wrong[w]||{w,typed:[],n:0,sec:x.sec.includes(w),l:x.l}).n++;wrong[w].typed.push(a[w])}})})});
+ const X=WKX.filter(x=>x.student_id===k.id),homes=X.filter(x=>x.kind==='home'),sents=X.filter(x=>x.kind==='sent');
+ homes.forEach(h=>{const d=h.data||{},ws=d.words||[],an=d.ans||[];ws.forEach((w,i)=>{const l=lists.find(x=>x.ws.includes(w));if(l&&!right(l.l,an[i]||'',w)){(wrong[w]=wrong[w]||{w,typed:[],n:0,sec:l.sec.includes(w),l:l.l}).n++;wrong[w].typed.push(an[i]||'—')}})});
+ const tricky=Object.values(wrong).sort((a,b)=>b.n-a.n);
+ /* the spelling rule behind most mistakes */
+ const rc={};(tricky.length?tricky.map(t=>[t.w,t.typed[0]]):tri.map(w=>[w,''])).forEach(([w,ty])=>{let r=null;try{r=ty?arRuleFor(w,ty):arRulesFor(w)[0]}catch(e){r=arRulesFor(w)[0]}if(r&&r.id!=='tricky'){(rc[r.id]=rc[r.id]||{r,n:0,ws:[]}).n++;rc[r.id].ws.push(w)}});
+ const top=Object.values(rc).sort((a,b)=>b.n-a.n)[0]||null;
+ const tests=lists.filter(x=>x.test).map(x=>x.test);const tp=tests.length?Math.round(tests.reduce((s,r)=>s+r.score/r.total,0)/tests.length*100):null;
+ const total=lists.reduce((s,x)=>s+x.ws.length,0);
+ const sentFor=w=>{for(const x of lists){const o=(x.l.words||[]).find(y=>y.w===w);if(o&&o.s)return o.s}return ''};
+ return {lists,sec,alm,tri,todo,tricky,top,tp,total,homes,sents,sentFor,p:PROG[k.id]||{}}}
+const SEP='، ';
+function autoFb(k,d){const nm=k.first_name||'',out={};
+ const W=[];if(d.sec.length)W.push(`عدد الكلمات المتقنة: <b>${d.sec.length}</b> من ${d.total}، منها: ${d.sec.slice(0,4).map(esc).join(SEP)}.`);
+ const lt=d.lists.find(x=>x.test);if(lt)W.push(`درجة اختبار «${esc(lt.l.title)}»: <b>${lt.test.score} من ${lt.test.total}</b>${lt.pre&&lt.test.score>lt.pre.score?` بعد أن كانت ${lt.pre.score} من ${lt.pre.total} في الاختبار القبلي 📈`:''}.`);
+ if(d.sents.length)W.push(`كُتبت <b>${d.sents.length}</b> ${d.sents.length===1?'جملة':'جمل'} باستخدام كلمات القائمة.`);
+ if(d.homes.length)W.push(`أُنجز تحدّي «اختبرني في البيت» ${d.homes.length===1?'مرة واحدة':d.homes.length+' مرات'}.`);
+ out.well=W.length?W.join(' '):`بدأت الرحلة مع الإملاء العربي، وكل كلمة يتدرّب عليها ${esc(nm)} تقرّبه من الإتقان.`;
+ out.ebi=d.top?`يُنصح بالتركيز على قاعدة <b>«${esc(d.top.r.name)}»</b>، فقد ظهرت الأخطاء في كلمات مثل: ${d.top.ws.slice(0,3).map(esc).join(SEP)}.`:d.tri.length?`يُنصح بمزيد من التدريب على: ${d.tri.slice(0,4).map(esc).join(SEP)}.`:'يُنصح بمواصلة التدريب ١٠ دقائق كل يوم للمحافظة على هذا المستوى.';
+ const S=[];const pr=[...new Set([...d.tricky.map(t=>t.w),...d.tri,...d.alm])].slice(0,4);
+ if(pr.length)S.push(`تدرّب على الكلمات: ${pr.map(esc).join(SEP)} بنشاط «انظر، غطِّ، اكتب، تحقّق».`);
+ if(d.top)S.push(`تعلّم قاعدة «${esc(d.top.r.name)}»: ${esc(d.top.r.tip)}`);
+ S.push('أدِّ تحدّي «اختبرني في البيت» مرة كل أسبوع.');
+ out.spell=S;
+ out.sent=[d.sents.length?'اكتب جملة جديدة لكل كلمة جديدة، وابدأ بكلمة القائمة ثم أكمل الفكرة.':'جرّب نشاط «استخدمها في جملة»: اختر كلمة واكتب بها جملتك الخاصة.','تأكّد من كتابة الكلمة صحيحة، وأنهِ الجملة بعلامة ترقيم ( . ؟ ! ).'];
+ out.home=`اطلبوا من ${esc(nm)} تهجئة الكلمات بصوت عالٍ ثم كتابتها، وراجعوا معًا ${d.top?'قاعدة «'+esc(d.top.r.name)+'»':'الحركات والهمزات'}.`;
+ return out}
+function strip(h){const d=document.createElement('div');d.innerHTML=h;return d.textContent}
+function linesHTML(t){return String(t||'').split(/\n+/).map(s=>s.trim()).filter(Boolean).map(s=>`<li>${esc(s)}</li>`).join('')}
+function feedback(k,d){const au=autoFb(k,d),n=((NOTES[k.id]||{}).ar)||{};const has=v=>v!=null&&String(v).trim()!=='';
+ return {auto:au,src:n.src||'auto',well:has(n.well)?esc(n.well):au.well,ebi:has(n.ebi)?esc(n.ebi):au.ebi,spell:has(n.spell)?linesHTML(n.spell):au.spell.map(s=>`<li>${s}</li>`).join(''),
+  sent:has(n.sent)?linesHTML(n.sent):au.sent.map(s=>`<li>${s}</li>`).join(''),home:has(n.home)?esc(n.home):au.home,comment:n.comment||''}}
+function sigs(){const one=(n,r)=>`<div class="sig">${n?esc(n):'&nbsp;'}<div style="font-weight:600;color:#6B7280">${esc(r||'')}</div></div>`;return `<div class="sigs">${one(ST.sig,ST.role)}${ST.sig2?one(ST.sig2,ST.role2):''}</div>`}
+function page1(k,d){const p=d.p,pct=d.total?Math.round(d.sec.length/d.total*100):0;
+ const wl=(arr,n)=>arr.length?`<div class="words ar">${arr.slice(0,n).map(w=>`<span>${esc(w)}</span>`).join('')}${arr.length>n?`<span>+${arr.length-n}</span>`:''}</div>`:'<span style="color:#6B7280">—</span>';
+ const tries=d.lists.reduce((s,x)=>s+x.ws.length-x.todo.length,0);
+ return `<div class="rep">
+ <div class="hd">${ST.logo?`<div class="logo"><img src="${ST.logo}" alt=""></div>`:'<div style="font-size:11mm">🐝</div>'}<div><h1>تقرير التقدّم في الإملاء العربي</h1><div class="sub">${esc(SCH?SCH.name:'')} · ${esc(ST.date)}</div></div></div>
+ <div class="kid">${av(p.avatar,88)}<div><div class="nm">${esc(k.first_name)} ${esc(k.last_name||'')}</div><div class="cl">${esc(GL(k.grade))}${k.class_name?' · الشعبة '+esc(k.class_name):''}</div></div></div>
+ <div class="stats" style="grid-template-columns:repeat(6,1fr)"><div class="st"><b>${p.stars||0}</b><span>⭐ النجوم</span></div><div class="st"><b>${d.sec.length}/${d.total}</b><span>🔵 كلمات متقنة</span></div><div class="st"><b>${tries}</b><span>✏️ كلمات تدرّب عليها</span></div><div class="st"><b>${d.tp===null?'—':d.tp+'%'}</b><span>🏁 متوسط الاختبارات</span></div><div class="st"><b>${d.sents.length}</b><span>✍️ جمل</span></div><div class="st"><b>${d.homes.length}</b><span>🏡 اختبرني في البيت</span></div></div>
+ <div style="font-weight:800">التقدّم في قوائم الإملاء: ${pct}% متقنة</div><div class="bar"><i style="width:${pct}%;margin-right:0;margin-left:auto"></i></div>
+ <h3>📋 القوائم الأسبوعية</h3>
+ ${d.lists.length?d.lists.map(x=>`<div class="lst"><div><b>${esc(x.l.title)}</b> <span style="color:#6B7280">· الاختبار ${esc(fd(x.l.test_on))}</span></div><div>🔵 ${x.sec.length} من ${x.ws.length} متقنة</div><div>${x.test?`🏁 <b>${x.test.score} من ${x.test.total}</b>`:'<span style="color:#6B7280">لا يوجد اختبار بعد</span>'}</div></div>`).join(''):'<p style="margin:0">لا توجد قوائم إملاء عربية بعد.</p>'}
+ <h3>كيف يسير ${esc(k.first_name)} مع الكلمات</h3>
+ <div class="cols"><div class="box b-sec"><div class="t">🔵 متقنة (${d.sec.length})</div><div class="small">كُتبت صحيحة ٣ مرات متتالية</div>${wl(d.sec,12)}</div>
+  <div class="box b-alm"><div class="t">🟢 قريبة من الإتقان (${d.alm.length})</div><div class="small">كُتبت صحيحة مؤخرًا</div>${wl(d.alm,12)}</div>
+  <div class="box b-tri"><div class="t">🟡 تحتاج تدريبًا (${d.tri.length+d.todo.length})</div><div class="small">ما زالت صعبة أو لم يُتدرَّب عليها</div>${wl([...d.tri,...d.todo],12)}</div></div>
+ <h3>🧩 كلمات كانت صعبة</h3>
+ ${d.tricky.length?`<table class="tw"><tr><th>الكلمة</th><th>الأخطاء</th><th>ما كتبه ${esc(k.first_name)}</th><th>الآن</th></tr>${d.tricky.slice(0,6).map((x,i)=>`<tr${i>=4?' data-opt="1"':''}><td class="ar">${esc(x.w)}</td><td>${x.n}×</td><td class="ar" style="color:#C62828">${x.typed.slice(0,2).map(esc).join('، ')}</td><td>${x.sec?'🔵 متقنة الآن':'🟡 ما زالت قيد التعلّم'}</td></tr>`).join('')}</table>`:'<p style="margin:0">لا توجد أخطاء مسجّلة في الاختبارات بعد.</p>'}
+ ${d.top?`<div class="patt" data-opt="2"><b>🔎 القاعدة الإملائية الأهم:</b> «${esc(d.top.r.name)}». ${esc(d.top.r.tip)}<div class="ar" style="margin-top:1mm;font-size:3.8mm">${d.top.ws.slice(0,4).map(w=>{try{return d.top.r.mark(arStrip(w))}catch(e){return esc(w)}}).join(' · ')}</div></div>`:''}
+ <div class="foot"><div>الصفحة ١ من ٢ · يتبع في الصفحة التالية</div><div dir="ltr">Powered by ThinkNest</div></div>
+ </div>`}
+function page2(k,d,fb){const sch=s=>{const t=String((s.data||{}).t||''),w=s.word||'';const ws=t.split(/\s+/).filter(Boolean);
+  return {t,w,has:ws.some(x=>norm(x.replace(/[.،؟!,?]/g,'')).endsWith(norm(w))),len:ws.length>=3,end:/[.؟!?]$/.test(t.trim())}};
+ const S=d.sents.slice(0,3).map(sch);const ck=(l,v)=>`<span class="${v?'y':'n'}">${v?'✓':'○'} ${l}</span>`;
+ const mark=(x)=>{let h=esc(x.t);if(x.w){const w=esc(x.w);h=h.split(w).join(`<b>${w}</b>`)}return h};
+ const practise=[...new Set([...d.tricky.map(t=>t.w),...d.tri,...d.alm,...d.todo])].slice(0,5);
+ return `<div class="rep">
+ <div class="hd2"><span class="nm2">${esc(k.first_name)}</span><span style="opacity:.8">· ${esc(GL(k.grade))} · تقرير التقدّم في الإملاء العربي</span><span style="margin-right:auto">الصفحة ٢ من ٢</span></div>
+ <h3>✍️ كتابة الجمل</h3>
+ ${S.length?`<div style="margin-bottom:1.5mm">عدد الجمل المكتوبة: <b>${d.sents.length}</b>.</div>${S.map((x,i)=>`<div class="sen"${i===2?' data-opt="3"':i===1?' data-opt="4"':''}><div class="tx ar">${mark(x)}</div><div class="chk">${ck('الكلمة مكتوبة صحيحة',x.has)}${ck('٣ كلمات أو أكثر',x.len)}${ck('علامة ترقيم في النهاية',x.end)}</div></div>`).join('')}`
+  :`<p style="margin:0 0 1mm">لم تُكتب جمل بعد. جرّبوا معًا نشاط ✍️ <b>«استخدمها في جملة»</b>.</p>`}
+ ${d.homes.length?`<h3>🏡 اختبرني في البيت</h3><div style="display:flex;gap:2mm;flex-wrap:wrap">${d.homes.slice(0,4).map(h=>{const x=h.data||{};return `<span style="background:#EEF6FF;border-radius:2mm;padding:1mm 3mm;font-weight:800">${x.score!=null?x.score:'?'} من ${(x.words||[]).length} · ${esc(fd(h.created_at))}</span>`}).join('')}</div>`:''}
+ <h3>💬 الملاحظات</h3>
+ <div class="fb2"><div class="www"><div class="t">🌟 ما أحسن فيه</div>${fb.well}</div><div class="ebi"><div class="t">🚀 يكون أفضل لو…</div>${fb.ebi}</div></div>
+ <h3>🎯 الخطوات التالية</h3>
+ <div class="nx" style="grid-template-columns:1.3fr 1fr .9fr"><div><div class="t">🔤 الإملاء</div><ul>${fb.spell}</ul></div><div><div class="t">✍️ الجمل</div><ul>${fb.sent}</ul></div><div><div class="t">🏡 في البيت</div>${fb.home}</div></div>
+ ${fb.comment?`<h3>🗒️ تعليق المعلّم</h3><div class="msg">${esc(fb.comment)}</div>`:''}
+ ${ST.msg?`<h3>💬 رسالة من المدرسة</h3><div class="msg">${esc(ST.msg)}</div>`:''}
+ ${practise.length?`<div data-opt="1"><h3>📝 كلمات للتدرّب في البيت</h3><table class="pr">${practise.map(w=>`<tr><td class="ar">${esc(w)}</td><td class="ar" style="color:#46506B">${esc(d.sentFor(w))}</td></tr>`).join('')}</table></div>`:''}
+ <h3>🏠 كيف تساعدون في البيت</h3>
+ <div class="help"><div>📱 تدرّبوا معًا <b>١٠ دقائق كل يوم</b> على <b dir="ltr">${SITE}</b>${ST.showCode&&k.code?`<br>رمز النحلة: <span class="code" dir="ltr">${esc(fmtCode(k.code))}</span>`:''}<br><span style="color:#46506B">بعد الدخول اختاروا 🇦🇪 <b>الإملاء العربي</b>.</span></div>
+  <div>🗣️ اطلبوا من ${esc(k.first_name)} أن <b>يتهجّى الكلمة بصوت عالٍ</b> حرفًا حرفًا، ثم يكتبها.</div>
+  <div data-opt="2">🔎 راجعوا معًا <b>الحركات والهمزات والتاء المربوطة</b> في الكلمات الصعبة.</div>
+  <div data-opt="2">🌟 شجّعوا المحاولة! كل كلمة يتدرّب عليها تصنع فرقًا.</div></div>
+ <div class="foot">${sigs()}<div dir="ltr">Powered by ThinkNest</div></div>
+ </div>`}
+function report(k){const d=deep(k);return page1(k,d)+page2(k,d,feedback(k,d))}
+async function saveNote(id,patch,quiet){const cur=Object.assign({},NOTES[id]||{});cur.ar=Object.assign({},cur.ar||{},patch);NOTES[id]=cur;
+ if(!NOTESOK){toast('لحفظ التعديلات، يجب تفعيل ملاحظات التقارير في Supabase أولًا',4200);return false}
+ const {error}=await sb.from('sb_report_notes').upsert({student_id:id,notes:cur,updated_at:new Date().toISOString()});
+ if(error){toast('تعذّر الحفظ، حاول مرة أخرى');return false}if(!quiet)toast('تم الحفظ ✓');return true}
+function render(){const list=visible();const classes=[...new Set(KIDS.filter(k=>ST.grade==='all'||k.grade==ST.grade).map(k=>k.class_name).filter(Boolean))].sort();
+ const chosen=KIDS.filter(k=>ST.sel.has(k.id));const prev=KIDS.find(k=>k.id===ST.prev)||chosen[0]||list[0];
+ let fb=null;if(prev)fb=feedback(prev,deep(prev));
+ const n=((NOTES[prev&&prev.id]||{}).ar)||{};const val=(f,au)=>esc(n[f]!=null&&String(n[f]).trim()!==''?n[f]:au);
+ const srcL={auto:'تلقائي',edited:'عدّلته أنت'};const ci=prev?chosen.findIndex(k=>k.id===prev.id):-1;
+ $('#app').innerHTML=`<div class="layout"><div>
+ <div class="card">
+  <h3 style="font-size:19px">١. اختر الطلاب</h3>
+  <div class="row" style="margin:8px 0"><select id="fg" style="flex:1"><option value="all">كل الصفوف</option>${[0,1,2,3,4,5].map(g=>`<option value="${g}" ${ST.grade==g?'selected':''}>${esc(GL(g))}</option>`).join('')}</select><select id="fc" style="flex:1"><option value="all">كل الشُّعب</option>${classes.map(c=>`<option ${ST.cls===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
+  <div class="row" style="margin-bottom:8px"><button class="y sm" id="all">اختر كل الظاهرين (${list.length})</button><button class="w sm" id="none">إلغاء الاختيار</button></div>
+  <div class="kids">${list.map(k=>`<label class="${ST.sel.has(k.id)?'on':''} ${prev&&prev.id===k.id?'pv':''}"><input type="checkbox" data-k="${k.id}" ${ST.sel.has(k.id)?'checked':''}>${av(PROG[k.id]?.avatar,26)}<span style="flex:1">${esc(k.first_name)} <span class="muted small">${esc(k.class_name||GL(k.grade))}</span></span><button class="w sm" data-pv="${k.id}" title="معاينة">👁</button></label>`).join('')||'<p class="muted small">لا يوجد طلاب بعد.</p>'}</div>
+  <h3 style="font-size:19px;margin-top:16px">٢. التفاصيل</h3>
+  <label>رسالة إلى أولياء الأمور (اختيارية، نفسها للجميع)</label><textarea id="msg" rows="3" placeholder="مثال: شكرًا لدعمكم تعلّم أبنائكم الإملاء في البيت!">${esc(ST.msg)}</textarea>
+  <label>التاريخ</label><input id="date" value="${esc(ST.date)}">
+  <div class="row"><div style="flex:1"><label>التوقيع</label><input id="sig" value="${esc(ST.sig)}" placeholder="الاسم"></div><div style="flex:1"><label>الصفة</label><input id="role" value="${esc(ST.role)}"></div></div>
+  <div class="row"><div style="flex:1"><label>توقيع ثانٍ</label><input id="sig2" value="${esc(ST.sig2)}" placeholder="الاسم (اتركه فارغًا إن لم يلزم)"></div><div style="flex:1"><label>الصفة</label><input id="role2" value="${esc(ST.role2)}" placeholder="الصفة"></div></div>
+  <label style="display:flex;align-items:center;gap:8px;margin-top:12px"><input type="checkbox" id="showCode" style="width:auto" ${ST.showCode?'checked':''}> أظهر رمز النحلة للطالب (ليتمكّن أولياء الأمور من الدخول)</label>
+  ${ST.logo?'<p class="small muted">يُستخدم شعار المدرسة من صفحة الشهادات.</p>':'<p class="small muted">نصيحة: أضف شعار المدرسة في صفحة الشهادات ليظهر هنا أيضًا.</p>'}
+ </div>
+ ${prev?`<div class="card" style="margin-top:16px">
+  <div class="row"><h3 style="font-size:19px">٣. ملاحظات ${esc(prev.first_name)}</h3><span class="fbsrc">${srcL[fb.src]||'تلقائي'}</span></div>
+  <p class="small muted" style="margin:6px 0 0">تُكتب تلقائيًا من قوائم ${esc(prev.first_name)} واختباراته وجمله. غيّر ما تشاء، وتُحفظ عند الانتقال إلى خانة أخرى. خطوة واحدة في كل سطر.</p>
+  <div class="row" style="margin-top:10px"><button class="w sm" id="reset">↺ تلقائي</button></div>
+  <label>🌟 ما أحسن فيه</label><textarea data-f="well" rows="3">${val('well',strip(fb.auto.well))}</textarea>
+  <label>🚀 يكون أفضل لو…</label><textarea data-f="ebi" rows="2">${val('ebi',strip(fb.auto.ebi))}</textarea>
+  <label>🔤 الخطوات التالية: الإملاء</label><textarea data-f="spell" rows="4">${val('spell',fb.auto.spell.map(strip).join('\n'))}</textarea>
+  <label>✍️ الخطوات التالية: الجمل</label><textarea data-f="sent" rows="3">${val('sent',fb.auto.sent.map(strip).join('\n'))}</textarea>
+  <label>🏡 في البيت</label><textarea data-f="home" rows="2">${val('home',strip(fb.auto.home))}</textarea>
+  <label>🗒️ تعليق المعلّم (اختياري)</label><textarea data-f="comment" rows="3" placeholder="تعليق شخصي لأسرة ${esc(prev.first_name)}">${esc(n.comment||'')}</textarea>
+ </div>`:''}
+ </div><div><div class="card"><div class="row"><h3 style="font-size:19px">المعاينة</h3><span class="muted small">${prev?'تقرير '+esc(prev.first_name)+' · صفحتان':''}</span>${chosen.length>1&&ci>=0?`<button class="w sm" id="pvp">▶</button><span class="small muted">${ci+1} من ${chosen.length}</span><button class="w sm" id="pvn">◀</button>`:''}<div class="spacer"></div><button class="y" id="print" ${chosen.length?'':'disabled'}>🖨 طباعة ${chosen.length?chosen.length+' ':''}${chosen.length===1?'تقرير':'تقارير'}</button></div>
+  <div class="preview" style="margin-top:12px">${prev?`<div class="scale" id="sc">${report(prev)}</div>`:'<p class="muted">لا يوجد طلاب بعد.</p>'}</div>
+  <p class="small muted">يُطبع على ورق A4، صفحتان لكل طالب. اطبعه على الوجهين ليصبح ورقة واحدة. أوقف <b>الرأس والتذييل</b> في نافذة الطباعة إن ظهرا.</p></div></div></div>`;
+ fitPages($('#sc'));fit();bind(prev,chosen)}
+function fitPages(root){if(!root)return;root.querySelectorAll('.rep').forEach(rep=>{for(let o=1;o<=4&&rep.scrollHeight>rep.clientHeight+1;o++)rep.querySelectorAll(`[data-opt="${o}"]`).forEach(e=>e.remove())})}
+function fit(){const sc=$('#sc');if(!sc)return;const w=sc.parentElement.clientWidth-32;const k=Math.min(1,w/(210*3.78));sc.style.transform=`scale(${k})`;sc.parentElement.style.height=((297*2+6)*3.78*k+32)+'px'}
+addEventListener('resize',fit);
+function bind(prev,chosen){$('#fg').onchange=e=>{ST.grade=e.target.value;ST.cls='all';render()};$('#fc').onchange=e=>{ST.cls=e.target.value;render()};
+ $('#all').onclick=()=>{visible().forEach(k=>ST.sel.add(k.id));render()};$('#none').onclick=()=>{ST.sel.clear();render()};
+ document.querySelectorAll('[data-k]').forEach(c=>c.onchange=()=>{if(c.checked){ST.sel.add(c.dataset.k);ST.prev=c.dataset.k}else ST.sel.delete(c.dataset.k);render()});
+ document.querySelectorAll('[data-pv]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();ST.prev=b.dataset.pv;render()});
+ ['msg','date','sig','role','sig2','role2'].forEach(id=>{const i=$('#'+id);i.onchange=()=>{ST[id]=i.value;keep();render()}});
+ $('#showCode').onchange=e=>{ST.showCode=e.target.checked;keep();render()};
+ const ci=prev?chosen.findIndex(k=>k.id===prev.id):-1;
+ if($('#pvp'))$('#pvp').onclick=()=>{ST.prev=chosen[(ci-1+chosen.length)%chosen.length].id;render()};
+ if($('#pvn'))$('#pvn').onclick=()=>{ST.prev=chosen[(ci+1)%chosen.length].id;render()};
+ if(prev){document.querySelectorAll('[data-f]').forEach(t=>t.onchange=async()=>{const f=t.dataset.f;const patch={[f]:t.value};if(f!=='comment')patch.src='edited';await saveNote(prev.id,patch);render()});
+  $('#reset').onclick=async()=>{const c=(((NOTES[prev.id]||{}).ar)||{}).comment||'';await saveNote(prev.id,{well:'',ebi:'',spell:'',sent:'',home:'',src:'auto',comment:c});render()}}
+ $('#print').onclick=()=>{const pa=$('#printarea');pa.innerHTML=chosen.map(report).join('');fitPages(pa);setTimeout(()=>{window.print()},150)}}
+start();
+})();
+</script>
+</body>
+</html>
