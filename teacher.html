@@ -170,8 +170,8 @@ function renderLogin(msg,mode){mode=mode||'in';setTimeout(kidsLink,0);
  $('#app').innerHTML=`<div class="login card"><h2 style="font-size:26px">${up?'Create your teacher password':'Teacher sign in'}</h2>
  <p class="muted">${up?'Use the email your school added to the teacher list, and choose a password.':'Use your email and password.'}</p>
  ${READY?'':'<div class="msg bad show">This page isn’t connected to the database yet.</div>'}
- <form id="lf"><div style="margin-top:10px"><label>Email</label><input id="em" type="email" autocomplete="username"></div>
- <div style="margin-top:10px"><label>${up?'Choose a password (at least 8 characters)':'Password'}</label><input id="pw" type="password" autocomplete="${up?'new-password':'current-password'}"></div>
+ <form id="lf"><div style="margin-top:10px"><label for="em">Email</label><input id="em" type="email" autocomplete="username"></div>
+ <div style="margin-top:10px"><label for="pw">${up?'Choose a password (at least 8 characters)':'Password'}</label><input id="pw" type="password" autocomplete="${up?'new-password':'current-password'}"></div>
  <button class="y" style="margin-top:14px;width:100%;font-size:16px;padding:12px" ${READY?'':'disabled'}>${up?'Create password':'Sign in'}</button></form>
  <div class="msg ${msg&&msg.ok?'ok':'bad'} ${msg?'show':''}" id="lmsg">${esc(msg&&msg.t||msg||'')}</div>
  <div style="margin-top:14px;text-align:center;font-size:14px">${up?'<a href="#" id="toin">Already have a password? Sign in</a>':'<a href="#" id="toup">First time? Create your password</a> · <a href="#" id="forgot">Forgot password?</a>'}</div><a class="tokids toKids" href="./">👧 Student? Go to the students’ page →</a>
