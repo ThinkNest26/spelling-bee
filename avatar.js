@@ -309,5 +309,5 @@ function avatarSVG(a0,size,round){const a=avOf(a0);const id='av'+(++AVN);const k
  return `<svg class="avsvg" viewBox="0 0 120 120" width="${size}" height="${size}" role="img" aria-label="avatar">${r?`<clipPath id="${id}r"><circle cx="60" cy="60" r="60"/></clipPath><g clip-path="url(#${id}r)">${o}</g>`:o}</svg>`}
 
 
-window.SBAvatar={svg:avatarSVG,ANIMALS,PEOPLE};
+window.SBAvatar={svg:avatarSVG,ANIMALS,PEOPLE,parts:{BGX,MEDALX,PETX}};
 })();

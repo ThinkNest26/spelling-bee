@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="spell.js"></script>
-<script src="league.js?v=1"></script>
+<script src="league.js?v=2"></script>
 <style>
 :root{--aa:#1B3A6B;--aa2:#D62839;--honey:#F5B700;--honey2:#FFD54A;--honeyL:#FFF3C4;--ink:#1F2A44;--ink2:#46506B;--bg:#FFFBEF;--line:#F1E7C8;--ok:#1E9E5A;--okL:#E3F6EA;--bad:#D64545;--badL:#FDE8E8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -1906,7 +1906,7 @@ function teamView(){
   <div class="act" data-go="test"><div class="e">🎧</div><h3>Spelling test</h3><p>Listen to 10 words and spell them.</p></div>
   ${ME&&ME.school&&ME.school.premium===false?'':`<div class="act realbee" data-go="realbee"><div class="e">🏆</div><h3>Real Bee practice</h3><p>Practise like the real competition: ask for the meaning and beat the timer!</p></div>`}
   <div class="act games" data-go="games"><div class="e">🎮</div><h3>Spelling games</h3><p>10 games, including NEW 🔍 Spelling Detective, 🧩 Honeycomb Builder, 🎰 Silly Sentence Machine and ✨ Boring to Brilliant!</p></div>
-  <div class="act shop" data-go="avatar"><div class="avact">${avatarSVG(prog(t.id).avatar,72)}</div>${lgOn()?'<h3>My explorer & League Shop</h3><p>Spend your stars on buddies, gadgets, wings and gear!</p>':'<h3>My avatar & Bee Shop</h3><p>Spend your stars on clothes, hats, pets and more!</p>'}</div>
+  <div class="act shop" data-go="avatar"><div class="avact">${avatarSVG(prog(t.id).avatar,72)}</div>${lgOn()?'<h3>My explorer & League Shop</h3><p>Spend your stars on buddies, gadgets, wings and gear!</p>':`<h3>My avatar & Bee Shop</h3><p>Spend your stars on clothes, hats, pets and more!${lgAj()?' <b>New: 24 explorers to choose from!</b>':''}</p>`}</div>
   <div class="act" data-go="learn"><div class="e">📖</div><h3>My word list</h3><p>See all my words and tap to hear them.</p></div>
   <div class="act" data-go="lcwc"><div class="e">👀</div><h3>Look, Cover, Write</h3><p>Look at the word, cover it, write it, check it!</p></div>
   <div class="act" data-go="miss"><div class="e">🧩</div><h3>Missing letters</h3><p>Find the letters that fell out of the word!</p></div>
@@ -3119,7 +3119,7 @@ function wkTeamView(){const l=WK.cur;if(!l){V.screen='wkhub';return wkHubView()}
   <div class="act" data-x="sent"><div class="e">✍️</div><h3>Use it in a sentence</h3><p>Choose one of your words and write your own sentence. +2 ⭐ each!</p></div>
   <div class="act" data-x="family"><div class="e">🏡</div><h3>Test me at home</h3><p>Choose 5 of your words, lock them, and get tested by a grown-up! +5 ⭐</p></div>`}
   <div class="act games" data-go="games"><div class="e">🎮</div><h3>Spelling games</h3><p>${l.lang==='ar'?'Bee to the Hive, Grow a Garden and Bee Race with your Arabic words!':'Bee to the Hive, Honey Catch, Grow a Garden, Bee Race and more, with your spelling words!'}</p></div>
-  <div class="act shop" data-go="avatar"><div class="avact">${avatarSVG(myP().avatar,72)}</div>${lgOn()?'<h3>My explorer & League Shop</h3><p>Spend your stars on buddies, gadgets, wings and gear!</p>':'<h3>My avatar & Bee Shop</h3><p>Spend your stars on clothes, hats, pets and more!</p>'}</div>
+  <div class="act shop" data-go="avatar"><div class="avact">${avatarSVG(myP().avatar,72)}</div>${lgOn()?'<h3>My explorer & League Shop</h3><p>Spend your stars on buddies, gadgets, wings and gear!</p>':`<h3>My avatar & Bee Shop</h3><p>Spend your stars on clothes, hats, pets and more!${lgAj()?' <b>New: 24 explorers to choose from!</b>':''}</p>`}</div>
  </div>`}
 const WK_GAMES=['ghive','gcatch','ggarden','grace','gballoon','gbuild'],WK_GAMES_AR=['ghive','ggarden','grace'];
 
@@ -3540,6 +3540,11 @@ note=(p=>function(m){if(arOn()&&typeof m==='string'){const v=arTxt(m);return p.c
    ================================================================ */
 function lgSchool(sc){return !!(window.SBLeague&&sc&&typeof sc==='object'&&sc.name&&sc.slug&&sc.slug!=='big-bee'&&!isAjac(sc))}
 function lgOn(){return !!(ME&&lgSchool(ME.school))}
+/* Ajman Academy: the explorers are extra free characters beside the old ones. Nothing the children own or wear is taken away:
+   the old character is remembered in avatar.was, the outfit stays saved, and choosing any clothes or the old character brings it back. */
+function lgAj(){return !!(window.SBLeague&&ME&&ME.school&&(ME.school.slug==='big-bee'||isAjac(ME.school)))}
+let LGOLD=false;const LGWEAR=['skin','hairc','eyes','mouth','blush','top','hat','acc','back'];
+function lgEx(){return lgAj()&&SBLeague.is(myP().avatar)}
 function lgFun(sc){return lgSchool(sc)?FUN.map(f=>f[1]==='Create your avatar'?['🧭','Choose your explorer','Pick your explorer and spend your stars on buddies, gadgets, wings and gear in the League Shop.']:f):FUN}
 if(window.SBLeague){
  avatarSVG=(p=>function(a,s,r){return SBLeague.is(a)?SBLeague.svg(a,s,r):p.apply(this,arguments)})(avatarSVG);
@@ -3550,6 +3555,19 @@ if(window.SBLeague){
    try{const {data,error}=await c.rpc(fn,{p_code:ME.code,p_item:id});if(error||!data)throw 0;if(data.error){done(data.error);return}
     const p=myP();p.spent=data.spent;p.owned=data.owned;p.stars=Math.max(p.stars,data.stars);savePR();done();burst();happySound(true);setTimeout(()=>clapSound(true),120);setTimeout(()=>praise(pick(CHEERS)[1]),400)}
    catch(e){done('net')}}}):p.apply(this,arguments)})(avatarView);
+ SBLeague.parts={BGX,PETX,MEDALX};
+ myAv=(p=>function(){const r=p.apply(this,arguments);if(!lgEx())return r;const a=myP().avatar;r.char=LGOLD?(ANIMALS[a.was]||PEOPLE[a.was]?a.was:'bee'):a.char;return r})(myAv);
+ avPick=(p=>function(k,id){if(!lgAj())return p.apply(this,arguments);const now=myP().avatar||{},ex=SBLeague.is(now);
+  if(k==='char'&&SBLeague.names[id]){const was=ex?now.was:myAv().char;myP().avatar=Object.assign({},now,{was});return p.apply(this,arguments)}
+  if(ex&&(k==='char'||LGWEAR.includes(k))){LGOLD=true;try{const a=Object.assign({},myAv());delete a.was;myP().avatar=a}finally{LGOLD=false}}
+  return p.apply(this,arguments)})(avPick);
+ avOptBtn=(p=>function(part,o){if(!lgEx()||!(LGWEAR.includes(part.k)))return p.apply(this,arguments);const f=LGOLD;LGOLD=true;try{return p.apply(this,arguments)}finally{LGOLD=f}})(avOptBtn);
+ avatarView=(p=>function(){if(!lgAj())return p.apply(this,arguments);
+  if(!AV_PARTS.some(x=>x.tab==='exp')){AV_PARTS.unshift({k:'char',tab:'exp',label:'Explorers (free for everyone!)',opts:Object.keys(SBLeague.names).map(id=>({id,name:SBLeague.names[id],n:1}))});AV_TABS.splice(1,0,['exp','🧭 Explorers'])}
+  if(!lgEx())return p.apply(this,arguments);
+  const it=AVS.buy?avOpt(AVS.buy):null;LGOLD=!!(it&&LGWEAR.includes(it.k))||AVS.mode==='list'&&!it||['look','clothes','hats'].includes(AVS.tab)&&!it;let h;try{h=p.apply(this,arguments)}finally{LGOLD=false}
+  h=h.replace(/<div class="avbig">[\s\S]*?<\/svg><\/div>/,()=>`<div class="avbig">${avatarSVG(myAv(),220)}</div>`);
+  return h.replace('<p class="muted" style="font-size:14px;margin-top:10px">',m=>`<p class="muted" style="font-size:14px;margin-top:10px"><b>Your outfits are safe!</b> Pick any clothes or hat, or your old character, to change back.</p>`+m)})(avatarView);
  for(const k in SBLeague.AR)if(!AR_ITEMS[k])AR_ITEMS[k]=SBLeague.AR[k];
  AR_RX.unshift([/^Wings don’t fit (.+?)\. .+$/,(m,x)=>`الأجنحة لا تناسب ${SBLeague.AR[x]||x}. اختر مستكشفًا آخر لارتدائها.`]);
 }
