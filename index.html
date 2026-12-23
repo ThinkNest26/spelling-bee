@@ -1627,7 +1627,7 @@ function practiseBox(){
   <button class="y" style="font-size:22px;padding:16px 30px" data-go="team" data-t="${t.id}">Let’s practise! →</button>
   <div style="margin-top:14px"><button class="back" data-logout="1">Not ${esc(ME.first_name)}? Use another code</button></div></div>`}
  return `<div class="codecard"><div class="e" style="font-size:64px">🔑</div><h3 class="f" style="font-size:30px">${savedGet().length?'Welcome back! 🐝':'Type your bee code'}</h3><div class="arsub" dir="rtl" style="font-size:21px">${savedGet().length?'أهلًا بعودتك! 🐝':'اكتب رمز النحلة الخاص بك'}</div><p class="muted" style="margin:6px 0 2px">Your teacher gives every speller in the Spelling Bee their own secret code.</p><p class="muted arsub" dir="rtl" style="margin:0 0 14px">يعطي المعلّم كل طالب رمزًا سريًّا خاصًّا به.</p>
-  ${savedBox()}<form id="codeform"><input id="codein" class="ans" style="max-width:360px;text-transform:uppercase" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. 7KQ-2MP" maxlength="12"></form>
+  ${savedBox()}<form id="codeform"><input id="codein" aria-label="Your secret code" class="ans" style="max-width:360px;text-transform:uppercase" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. 7KQ-2MP" maxlength="12"></form>
   <label class="remme"><input type="checkbox" id="coderem"> ⭐ Remember me on this device · <span class="arsub" dir="rtl">تذكّرني على هذا الجهاز</span></label>
   <div class="muted" style="font-size:13px;margin-top:2px">Next time, just tap your name. Best on your own or your family’s device.<br><span class="arsub" dir="rtl">في المرة القادمة اضغط على اسمك فقط. الأفضل على جهازك أو جهاز عائلتك.</span></div>
   <div id="codemsg" class="codemsg"></div>
