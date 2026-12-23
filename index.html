@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="spell.js"></script>
+<script src="league.js?v=1"></script>
 <style>
 :root{--aa:#1B3A6B;--aa2:#D62839;--honey:#F5B700;--honey2:#FFD54A;--honeyL:#FFF3C4;--ink:#1F2A44;--ink2:#46506B;--bg:#FFFBEF;--line:#F1E7C8;--ok:#1E9E5A;--okL:#E3F6EA;--bad:#D64545;--badL:#FDE8E8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -1545,7 +1546,7 @@ function schoolHome(sc){const S=Object.assign({tagline:'Spell it! Say it! Shine!
  <div class="aboutcard"><div class="e">🎤</div><b>Be brave</b><p>Spellers stand up, listen to a word and spell it out loud, letter by letter.</p></div>
  <div class="aboutcard"><div class="e">🏆</div><b>Shine</b><p>The best spellers meet in the Grand Final. Every child who takes part gets a certificate!</p></div></div>
  <p class="lead2">Joining is optional, and every child is warmly invited. Ask your class teacher how to sign up — every speller gets their own bee code to practise here.</p></section>
- <section id="fun" class="sec2"><h2 class="h2">What you can do here ✨</h2>${avParade()}<div class="funs">${FUN.map(f=>`<div class="fun"><div class="e">${f[0]}</div><b>${f[1]}</b><p>${f[2]}</p></div>`).join('')}</div></section>
+ <section id="fun" class="sec2"><h2 class="h2">What you can do here ✨</h2>${avParade(sc)}<div class="funs">${lgFun(sc).map(f=>`<div class="fun"><div class="e">${f[0]}</div><b>${f[1]}</b><p>${f[2]}</p></div>`).join('')}</div></section>
  ${dates.length||fd?`<section id="dates" class="sec2"><h2 class="h2">Key dates 📅</h2>
  ${fd?`<div class="countbox"><div class="n">${days}</div><div>days until the Grand Final · <b>${esc(fmtDay(fd))}</b>${S.final_time?' · '+esc(S.final_time):''}${S.final_place?' · '+esc(S.final_place):''}</div></div>`:''}
  <div class="dates">${dates.map(d=>`<div class="date ${/final/i.test(d.title||'')?'final':''}"><div class="when">${esc(d.when)}</div><div><b>${esc(d.title)}</b><p>${esc(d.text||'')}</p></div></div>`).join('')}</div></section>`:''}
@@ -1559,7 +1560,7 @@ function schoolHome(sc){const S=Object.assign({tagline:'Spell it! Say it! Shine!
  <div class="tipbox">Your child’s stars, avatar and progress are saved with their bee code, so they can practise on any device. Turn the sound on so your child can hear Kate read each word. Try <b>🏆 Real Bee practice</b> together — it’s just like the real competition!</div></section>
  ${footer(/spelling bee/i.test(sc.name)?sc.name:sc.name+' Spelling Bee')}
  </main>`}
-function avParade(){return `<div class="avparade">${[{char:'princess',hat:'hat-tiara',bg:'pink'},{char:'zib',acc:'acc-glasses',bg:'mint'},{char:'knight',hat:'hat-helmet',bg:'sky'},{char:'panda',hat:'hat-party',bg:'honey'},{char:'mermaid',acc:'acc-necklace',bg:'bg-beach'},{char:'astro',back:'back-jetpack',bg:'bg-space'},{char:'unicorn',bg:'lilac'}].map((a,i)=>`<span style="animation-delay:${i*.15}s">${avatarSVG(a,78)}</span>`).join('')}</div>`}
+function avParade(sc){return `<div class="avparade">${(lgSchool(sc)?SBLeague.parade:[{char:'princess',hat:'hat-tiara',bg:'pink'},{char:'zib',acc:'acc-glasses',bg:'mint'},{char:'knight',hat:'hat-helmet',bg:'sky'},{char:'panda',hat:'hat-party',bg:'honey'},{char:'mermaid',acc:'acc-necklace',bg:'bg-beach'},{char:'astro',back:'back-jetpack',bg:'bg-space'},{char:'unicorn',bg:'lilac'}]).map((a,i)=>`<span style="animation-delay:${i*.15}s">${avatarSVG(a,78)}</span>`).join('')}</div>`}
 const TEACH_FEAT=[['📊','Teacher dashboard','See who practised this week, the trickiest words for each class, and progress for every child.'],['📚','Ready-made word lists','National Curriculum lists for KG2 to Grade 5 with sentences and meanings — edit them any time.'],['🎤','Bee rounds & Grand Final','Run class rounds and the final with Kate’s voice, a timer and a big projector screen.'],['🎓','Certificates & reports','Print certificates with each child’s avatar and one-page progress reports for parents.'],['✉️','Invitations','Design and print invitations for families, with your school logo.'],['🏫','Your own school page','Share one link with parents: your dates, your Grand Final and the children’s log-in.']];
 const FAQ=[['Which children is it for?','Primary children from KG2 (Year 1) to Grade 5 (Year 6). The word lists follow the National Curriculum for England, and you can change them.'],['Is it safe for children?','Children log in with a secret bee code — no emails or passwords. We only use first names, avatars are cartoons, and there are no adverts.'],['What devices does it work on?','Any device with a web browser: iPads, Chromebooks, laptops, tablets and phones, at school or at home.'],['How do we pay?','Choose a plan and we email your school an invoice for the year. No card details are needed.'],['What happens after the free trial?','Pick Standard or Premium. Everything your children and teachers have done is kept.'],['Can we use our own dates and logo?','Yes! In School settings you add your logo, your Grand Final date and place, and all your key dates.']];
 function kidLimit(p){const m=p.max_children!==undefined?p.max_children:({trial:50,standard:300}[p.id]||null);return m?'Up to '+Number(m).toLocaleString()+' children':'Unlimited children'}
@@ -1900,12 +1901,12 @@ function teamView(){
  ${ME&&t.id===ME.team?wkBanner()+launchBanner()+todayPanel(t):''}
  ${xTeamPanel(t)}
  ${ME&&t.id===ME.team?(lvl2(t.id)?'':winterPanel(t))+fightPanel()+hivePanel()+lbGradePanel():''}
- ${ME&&t.id===ME.team&&!hasAvatar()?`<div class="avbanner" data-go="avatar">${avatarSVG({},70)}<div><b class="f" style="font-size:24px">Create your own avatar! 🎨</b><div>Choose a cute character, then dress it up with your stars in the Bee Shop!</div></div><button class="y">Let’s go →</button></div>`:''}
+ ${ME&&t.id===ME.team&&!hasAvatar()?`<div class="avbanner" data-go="avatar">${avatarSVG({},70)}<div>${lgOn()?'<b class="f" style="font-size:24px">Choose your explorer! 🧭</b><div>Then collect buddies, wings and gear with your stars in the League Shop!</div>':'<b class="f" style="font-size:24px">Create your own avatar! 🎨</b><div>Choose a cute character, then dress it up with your stars in the Bee Shop!</div>'}</div><button class="y">Let’s go →</button></div>`:''}
  <div class="acts">
   <div class="act" data-go="test"><div class="e">🎧</div><h3>Spelling test</h3><p>Listen to 10 words and spell them.</p></div>
   ${ME&&ME.school&&ME.school.premium===false?'':`<div class="act realbee" data-go="realbee"><div class="e">🏆</div><h3>Real Bee practice</h3><p>Practise like the real competition: ask for the meaning and beat the timer!</p></div>`}
   <div class="act games" data-go="games"><div class="e">🎮</div><h3>Spelling games</h3><p>10 games, including NEW 🔍 Spelling Detective, 🧩 Honeycomb Builder, 🎰 Silly Sentence Machine and ✨ Boring to Brilliant!</p></div>
-  <div class="act shop" data-go="avatar"><div class="avact">${avatarSVG(prog(t.id).avatar,72)}</div><h3>My avatar & Bee Shop</h3><p>Spend your stars on clothes, hats, pets and more!</p></div>
+  <div class="act shop" data-go="avatar"><div class="avact">${avatarSVG(prog(t.id).avatar,72)}</div>${lgOn()?'<h3>My explorer & League Shop</h3><p>Spend your stars on buddies, gadgets, wings and gear!</p>':'<h3>My avatar & Bee Shop</h3><p>Spend your stars on clothes, hats, pets and more!</p>'}</div>
   <div class="act" data-go="learn"><div class="e">📖</div><h3>My word list</h3><p>See all my words and tap to hear them.</p></div>
   <div class="act" data-go="lcwc"><div class="e">👀</div><h3>Look, Cover, Write</h3><p>Look at the word, cover it, write it, check it!</p></div>
   <div class="act" data-go="miss"><div class="e">🧩</div><h3>Missing letters</h3><p>Find the letters that fell out of the word!</p></div>
@@ -3118,7 +3119,7 @@ function wkTeamView(){const l=WK.cur;if(!l){V.screen='wkhub';return wkHubView()}
   <div class="act" data-x="sent"><div class="e">✍️</div><h3>Use it in a sentence</h3><p>Choose one of your words and write your own sentence. +2 ⭐ each!</p></div>
   <div class="act" data-x="family"><div class="e">🏡</div><h3>Test me at home</h3><p>Choose 5 of your words, lock them, and get tested by a grown-up! +5 ⭐</p></div>`}
   <div class="act games" data-go="games"><div class="e">🎮</div><h3>Spelling games</h3><p>${l.lang==='ar'?'Bee to the Hive, Grow a Garden and Bee Race with your Arabic words!':'Bee to the Hive, Honey Catch, Grow a Garden, Bee Race and more, with your spelling words!'}</p></div>
-  <div class="act shop" data-go="avatar"><div class="avact">${avatarSVG(myP().avatar,72)}</div><h3>My avatar & Bee Shop</h3><p>Spend your stars on clothes, hats, pets and more!</p></div>
+  <div class="act shop" data-go="avatar"><div class="avact">${avatarSVG(myP().avatar,72)}</div>${lgOn()?'<h3>My explorer & League Shop</h3><p>Spend your stars on buddies, gadgets, wings and gear!</p>':'<h3>My avatar & Bee Shop</h3><p>Spend your stars on clothes, hats, pets and more!</p>'}</div>
  </div>`}
 const WK_GAMES=['ghive','gcatch','ggarden','grace','gballoon','gbuild'],WK_GAMES_AR=['ghive','ggarden','grace'];
 
@@ -3329,7 +3330,7 @@ function arTeamView(){const l=WK.cur;
   <div class="act" data-ar="sent"><div class="e">✍️</div><h3>استخدمها في جملة</h3><p>اختر كلمة من كلماتك واكتب جملتك الخاصة. +٢ ⭐ لكل كلمة!</p></div>
   <div class="act" data-ar="home"><div class="e">🏡</div><h3>اختبرني في البيت</h3><p>اختر ٥ كلمات، اقفلها، واطلب من أحد الكبار أن يختبرك! +٥ ⭐</p></div>
   <div class="act games" data-go="games"><div class="e">🎮</div><h3>ألعاب الإملاء</h3><p>النحلة إلى الخلية، ازرع حديقة، سباق النحل والمزيد بكلماتك العربية!</p></div>
-  <div class="act shop" data-go="avatar"><div class="avact">${avatarSVG(myP().avatar,72)}</div><h3>شخصيتي ومتجر النحلة</h3><p>اصرف نجومك على الملابس والقبعات والحيوانات الأليفة والمزيد!</p></div>
+  <div class="act shop" data-go="avatar"><div class="avact">${avatarSVG(myP().avatar,72)}</div>${lgOn()?'<h3>مستكشفي ومتجر الأبطال</h3><p>اصرف نجومك على الرفاق والأجهزة والأجنحة والأدوات!</p>':'<h3>شخصيتي ومتجر النحلة</h3><p>اصرف نجومك على الملابس والقبعات والحيوانات الأليفة والمزيد!</p>'}</div>
  </div>`}
 
 /* ---------- 📋 quick check and 🏁 end-of-week test, in Arabic ---------- */
@@ -3532,6 +3533,26 @@ praise=(p=>function(text,human){if(wkAr()){arSay(/[\u0600-\u06FF]/.test(String(t
 playClip=(p=>function(t){if(wkAr()){if(ENCOURAGE.includes(t)||AR_ENC.includes(t)){arSay(AR_ENC.includes(t)?t:pick(AR_ENC));return true}}return p.apply(this,arguments)})(playClip);
 note=(p=>function(m){if(arOn()&&typeof m==='string'){const v=arTxt(m);return p.call(this,v)}return p.apply(this,arguments)})(note);
 
+
+/* ================================================================
+   ThinkNest explorers and The League Shop (league.js), for every school except Ajman Academy.
+   Ajman Academy keeps its own characters, outfits and Bee Shop: lgSchool() is false for it, and also whenever the school is not known.
+   ================================================================ */
+function lgSchool(sc){return !!(window.SBLeague&&sc&&typeof sc==='object'&&sc.name&&sc.slug&&sc.slug!=='big-bee'&&!isAjac(sc))}
+function lgOn(){return !!(ME&&lgSchool(ME.school))}
+function lgFun(sc){return lgSchool(sc)?FUN.map(f=>f[1]==='Create your avatar'?['🧭','Choose your explorer','Pick your explorer and spend your stars on buddies, gadgets, wings and gear in the League Shop.']:f):FUN}
+if(window.SBLeague){
+ avatarSVG=(p=>function(a,s,r){return SBLeague.is(a)?SBLeague.svg(a,s,r):p.apply(this,arguments)})(avatarSVG);
+ hasAvatar=(p=>function(){return lgOn()?SBLeague.is(myP().avatar):p.apply(this,arguments)})(hasAvatar);
+ avatarView=(p=>function(){return lgOn()?SBLeague.view({avatar:()=>myP().avatar||{},owned:()=>myP().owned||[],stars:balance,name:esc(ME.first_name),bee:BEE,render,top:()=>window.scrollTo({top:0,behavior:'smooth'}),
+  save:a=>{myP().avatar=a;savePR();avSave()},
+  buy:async(id,fn,done)=>{const c=db();if(!c){done('net');return}
+   try{const {data,error}=await c.rpc(fn,{p_code:ME.code,p_item:id});if(error||!data)throw 0;if(data.error){done(data.error);return}
+    const p=myP();p.spent=data.spent;p.owned=data.owned;p.stars=Math.max(p.stars,data.stars);savePR();done();burst();happySound(true);setTimeout(()=>clapSound(true),120);setTimeout(()=>praise(pick(CHEERS)[1]),400)}
+   catch(e){done('net')}}}):p.apply(this,arguments)})(avatarView);
+ for(const k in SBLeague.AR)if(!AR_ITEMS[k])AR_ITEMS[k]=SBLeague.AR[k];
+ AR_RX.unshift([/^Wings don’t fit (.+?)\. .+$/,(m,x)=>`الأجنحة لا تناسب ${SBLeague.AR[x]||x}. اختر مستكشفًا آخر لارتدائها.`]);
+}
 
 loadWords();loadSchoolPage();
 if(ME){refreshMe();flush();setTimeout(()=>wkLoad(),600)}
