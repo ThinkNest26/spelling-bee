@@ -1042,7 +1042,7 @@ let S85_BUSY=false,S85_T=0;
 function s85Key(){return 'sb-semi85-'+(ME?ME.code+'-'+ME.grade:'')}
 function s85Done(){try{return localStorage.getItem(s85Key())==='1'}catch(e){return false}}
 function s85Need(){const n=(WORDS[ME.team]||[]).length;return Math.ceil(n*0.85)}
-async function xSemi85(){if(!ME||!db()||S85_BUSY||s85Done())return;const t=ME.team,n=(WORDS[t]||[]).length;if(n<10||semiCount(t)<s85Need())return;if(actsLeft().length)return;
+async function xSemi85(){if(document.getElementById('sqwrap')){SQ_WAIT85=true;return}if(!ME||!db()||S85_BUSY||s85Done())return;const t=ME.team,n=(WORDS[t]||[]).length;if(n<10||semiCount(t)<s85Need())return;if(actsLeft().length)return;
  if(Date.now()-S85_T<12000)return;S85_BUSY=true;S85_T=Date.now();
  try{await flush();const r=await xRun('sb_semi_claim',{p_code:ME.code,p_total:n});
   if(r&&r.ok){try{localStorage.setItem(s85Key(),'1')}catch(e){}if(r.new)semi85Party();xLoad(true)}else if(r&&r.acts){await actLoad()}}
@@ -1447,6 +1447,7 @@ function render(){
  try{actAfterRender()}catch(e){}
  try{tickerSync()}catch(e){}
  try{newsPop()}catch(e){}
+ try{sqNews()}catch(e){}
 }
 /* ---------- schools: product page + each school's page ---------- */
 let SCH=null,PLANLIST=null;
@@ -1897,6 +1898,7 @@ function fightPanel(){if(!ME||!fightOn())return '';fightKick();const d=SB_F.d,g=
 function teamView(){
  const t=T(V.team);const m=mastered(t.id),n=WORDS[t.id].length;
  return `<div class="row" style="justify-content:space-between;margin-bottom:14px"><button class="back" data-go="home">← Home</button><div class="f" style="font-size:22px">${t.e} ${t.name} · ${t.label}</div></div>
+ ${sqBanner(t)}
  ${ME&&t.id===ME.team?(ghKick(),(lvl2(t.id)?iceCard(t)+winterPanel(t):rankCard(t))+snowmanPanel()):`<div class="panel" style="margin-bottom:18px"><div class="f" style="font-size:22px">I have learnt ${m} of ${n} words</div><div class="prog"><i style="width:${Math.round(m/n*100)}%"></i></div><div class="muted">Spell a word correctly 3 times in a row to make it secure 🔵. ⭐ ${totalStars()} stars to spend</div></div>`}
  ${ME&&t.id===ME.team?wkBanner()+launchBanner()+todayPanel(t):''}
  ${xTeamPanel(t)}
@@ -1905,7 +1907,7 @@ function teamView(){
  <div class="acts">
   <div class="act" data-go="test"><div class="e">🎧</div><h3>Spelling test</h3><p>Listen to 10 words and spell them.</p></div>
   ${ME&&ME.school&&ME.school.premium===false?'':`<div class="act realbee" data-go="realbee"><div class="e">🏆</div><h3>Real Bee practice</h3><p>Practise like the real competition: ask for the meaning and beat the timer!</p></div>`}
-  <div class="act games" data-go="games"><div class="e">🎮</div><h3>Spelling games</h3><p>10 games, including NEW 🔍 Spelling Detective, 🧩 Honeycomb Builder, 🎰 Silly Sentence Machine and ✨ Boring to Brilliant!</p></div>
+  <div class="act games" data-go="games"><div class="e">🎮</div><h3>Spelling games</h3><p>11 games, including NEW 🗝️ Spell Squad, 🔍 Spelling Detective, 🧩 Honeycomb Builder, 🎰 Silly Sentence Machine and ✨ Boring to Brilliant!</p></div>
   <div class="act shop" data-go="avatar"><div class="avact">${avatarSVG(prog(t.id).avatar,72)}</div>${lgOn()?'<h3>My explorer & League Shop</h3><p>Spend your stars on buddies, gadgets, wings and gear!</p>':`<h3>My avatar & Bee Shop</h3><p>Spend your stars on clothes, hats, pets and more!${lgAj()?' <b>New: 24 explorers to choose from!</b>':''}</p>`}</div>
   <div class="act" data-go="learn"><div class="e">📖</div><h3>My word list</h3><p>See all my words and tap to hear them.</p></div>
   <div class="act" data-go="lcwc"><div class="e">👀</div><h3>Look, Cover, Write</h3><p>Look at the word, cover it, write it, check it!</p></div>
@@ -2028,6 +2030,7 @@ document.addEventListener('input',e=>{if(e.target.id==='ans'){if(V.screen==='lcw
 /* ================= SPELLING GAMES ================= */
 let G=null;
 const GAMES=[
+ {id:'gsquad',e:'🗝️',name:'Spell Squad',p:'A 3D adventure! Run, climb, slide and fly through 3 worlds. Spell your words to find the golden keys.',isNew:1},
  {id:'ghive',e:'🐝',name:'Bee to the Hive',p:'Spell words to fly the bee from flower to flower, all the way home!'},
  {id:'gcatch',e:'🍯',name:'Honey Catch',p:'Move the honey jar and catch the letters in the right order!'},
  {id:'ggarden',e:'🌻',name:'Grow a Garden',p:'Every word you spell grows a flower. Can you fill your garden?'},
@@ -2055,7 +2058,7 @@ function gAsk(){const w=G.list[G.i];
  ${G.fb==='bad'?`<div class="fb bad">${pick(TRY)} It’s spelt <u>${esc(w)}</u></div><div class="row" style="margin-top:12px"><button class="w" data-say="${esc(w)}">🔊 Hear it</button><button class="y" data-g="next">Keep going →</button></div>`
  :G.fb==='ok'?`<div class="fb ok">${pick(PRAISE)} ⭐</div>`
  :`${kb()}<div class="row" style="margin-top:14px"><button class="y" data-g="check">Check ✔</button></div>`}`}
-function gStart(id){if(id==='gdetect'){detStart();return}if(id==='gbuild'){hbStart();return}if(id==='gsilly'){ssStart();return}if(id==='gbrill'){bbStart();return}if(id==='gfriend'){fStopPoll();LB={team:null,rows:null,busy:false};V.screen=id;G={kind:id,stage:'menu',err:'',join:''};render();window.scrollTo(0,0);return}
+function gStart(id){if(id==='gsquad'){sqOpen();return}if(id==='gdetect'){detStart();return}if(id==='gbuild'){hbStart();return}if(id==='gsilly'){ssStart();return}if(id==='gbrill'){bbStart();return}if(id==='gfriend'){fStopPoll();LB={team:null,rows:null,busy:false};V.screen=id;G={kind:id,stage:'menu',err:'',join:''};render();window.scrollTo(0,0);return}
  V.screen=id;G={kind:id,i:0,val:'',fb:null,score:0,wrong:0,done:false};
  if(id==='ghive'){G.list=gWords(10);G.goal=G.list.length;G.pos=0;G.shown=0;G.tries=0}
  if(id==='ggarden'){G.list=gWords(10);G.grown=null}
@@ -3571,6 +3574,61 @@ if(window.SBLeague){
  for(const k in SBLeague.AR)if(!AR_ITEMS[k])AR_ITEMS[k]=SBLeague.AR[k];
  AR_RX.unshift([/^Wings don’t fit (.+?)\. .+$/,(m,x)=>`الأجنحة لا تناسب ${SBLeague.AR[x]||x}. اختر مستكشفًا آخر لارتدائها.`]);
 }
+
+/* ================= 🗝️ SPELL SQUAD: the 3D adventure game (spellsquad.html) =================
+   Opens over the page. Uses the child's own word list, voice, stars and healthy break.
+   A word spelt with no mistakes counts like in the other games; one slip counts for nothing;
+   two or more slips make it a tricky word. The game is NOT one of the activities needed for the semi-final. */
+var SQ_KEYS={buz:'g0',hon:'g1',bum:'g23',cha:'g45'},SQ_V='1';
+var SQ_WAIT85=false,SQ_T=null,SQ_ST=null;
+function sqKey(){return 'sb-squad-'+(ME?ME.code:'')}
+function sqLocal(){try{const o=JSON.parse(localStorage.getItem(sqKey())||'null');return o&&typeof o==='object'?o:null}catch(e){return null}}
+function sqStarted(){return !!sqLocal()}
+function sqWords(team){return (WORDS[team]||[]).filter(w=>/^[A-Za-z]{2,14}$/.test(w))}
+function sqReady(){return !!ME&&!!SQ_KEYS&&!wkOnly()&&!!SQ_KEYS[ME.team]&&sqWords(ME.team).length>=4}
+/* keep the best of this device and the server, so a child can carry on from any iPad */
+function sqMerge(a,b){if(!a||!b)return a||b||null;const n=(b.t||0)>(a.t||0)?b:a,o=n===b?a:b,r=Object.assign({},o,n);r.stars=Object.assign({},o.stars,n.stars);for(const k in o.stars||{})r.stars[k]=Math.max(o.stars[k]||0,(n.stars||{})[k]||0);
+ r.w={};for(const s of [o,n])for(const g in s.w||{}){r.w[g]=r.w[g]||{};for(const w in s.w[g])r.w[g][w]=Math.max(r.w[g][w]||0,s.w[g][w])}
+ r.part=Object.assign({},n.part);for(const k in o.part||{})if(!(k in r.part)&&!r.stars[k])r.part[k]=o.part[k];return r}
+function sqSave(s,now){if(!ME)return;s.t=Date.now();try{localStorage.setItem(sqKey(),JSON.stringify(s))}catch(e){}SQ_ST=s;clearTimeout(SQ_T);const send=()=>{if(ME&&SQ_ST)xRun('sb_squad_save',{p_code:ME.code,p_data:SQ_ST})};if(now)send();else SQ_T=setTimeout(send,4000)}
+function sqOpen(){if(!sqReady()||document.getElementById('sqwrap')||onBreak())return;const team=ME.team,code=ME.code,scr=V.screen;
+ try{KATE.pause();speechSynthesis.cancel()}catch(e){}
+ const o=document.createElement('div');o.id='sqwrap';o.setAttribute('role','dialog');o.setAttribute('aria-label','Spell Squad');o.style.cssText='position:fixed;inset:0;z-index:9000;background:#2f8fe6';document.body.appendChild(o);document.documentElement.style.overflow='hidden';
+ const fr=document.createElement('iframe');fr.title='Spell Squad';fr.allow='autoplay; fullscreen';fr.style.cssText='border:0;width:100%;height:100%;display:block';let iv=0,done=false;
+ const close=()=>{if(done)return;done=true;clearInterval(iv);try{KATE.pause()}catch(e){}if(SQ_ST)sqSave(SQ_ST,true);o.remove();document.documentElement.style.overflow='';window.SQUADCFG=null;if(ME&&V.screen===scr)render();if(SQ_WAIT85){SQ_WAIT85=false;setTimeout(xSemi85,900)}};
+ const go=saved=>{if(done)return;SQ_ST=saved;window.SQUADCFG={key:SQ_KEYS[team],team:T(team).name,hero:sqHero(),saved,
+   words:sqWords(team).map(w=>[w,SENT[w]||'',MEAN[w]?String(MEAN[w]).replace(new RegExp('\\b'+w+'\\b','ig'),'____'):'Listen to the word and spell it.']),
+   say:w=>{try{say(w)}catch(e){}},praise:n=>{try{const c=CHEERS[(n||1)-1];if(c)playClip(c[1])}catch(e){}},hush:()=>{try{KATE.pause();speechSynthesis.cancel()}catch(e){}},
+   active:()=>{TACT=Date.now()},save:s=>{if(ME&&ME.code===code)sqSave(s)},close,
+   won:()=>{try{const p=prog(team);p.gw=p.gw||{};p.gw.gsquad=(p.gw.gsquad||0)+1;savePR()}catch(e){}},
+   word:(w,slips)=>{if(!ME||ME.code!==code||slips===1)return;const s=V.screen;V.screen='gsquad';try{award(team,w,!slips)}finally{V.screen=s}}};
+  fr.src='spellsquad.html?v='+SQ_V;o.appendChild(fr);fr.onload=()=>{try{fr.contentWindow.focus()}catch(e){}};
+  iv=setInterval(()=>{if(!ME||ME.code!==code){close();return}if(onBreak()){try{fr.contentWindow.squadPause()}catch(e){}}},1000)};
+ /* wait a moment for progress from another device, but never hold the child up */
+ let went=false;const once=r=>{if(went)return;went=true;const s=sqMerge(sqLocal(),r&&r.data&&typeof r.data==='object'?r.data:null)||{};if(!s.t)s.t=Date.now();try{localStorage.setItem(sqKey(),JSON.stringify(s))}catch(e){}go(s)};
+ xRun('sb_squad_get',{p_code:code}).then(once);setTimeout(()=>once(null),2500)}
+/* the explorer the child already chose, if it is one of the twelve in the game */
+function sqHero(){try{const s=JSON.stringify(myP().avatar||{});return 'zeno kiro rayan naya lumi sonara ember viola zuri saqr hana skye'.split(' ').find(k=>new RegExp('[":-]'+k+'["-]').test(s))||'zeno'}catch(e){return 'zeno'}}
+/* the banner at the top of the child's page */
+function sqBanner(t){if(!sqReady()||!t||t.id!==ME.team)return '';const st=sqStarted(),aj=isAjac(curSchool());
+ return `<div class="xban sqban ${st?'go':''}"><img src="spellsquad.jpg" alt=""><div style="flex:1"><div class="sqk">${st?'🗝️ SPELL SQUAD':aj?'🔓 NEW GAME UNLOCKED!':'✨ NEW GAME'}</div><b class="f">${st?'Carry on your adventure!':'Spell Squad'}</b><div>${st?'The golden keys are waiting for you.':'A 3D adventure with your spelling words. Find the golden keys and beat the monsters!'}</div></div><button class="y" data-squad="1">🎮 ${st?'Keep playing':'Play now'} →</button></div>`}
+document.addEventListener('click',e=>{if(e.target.closest('[data-squad]')){e.preventDefault();sqOpen()}});
+/* 🔓 Ajman Academy: a clear "new game unlocked" message, shown until the child presses a button */
+function sqNewsKey(){return 'sb-news-squad-'+(ME?ME.code:'')}
+function sqNews(){clearTimeout(sqNews.t);if(!sqReady()||V.screen!=='team'||V.team!==ME.team||!isAjac(curSchool())||onBreak())return;try{if(localStorage.getItem(sqNewsKey())==='1')return}catch(e){return}
+ let due=false;try{due=localStorage.getItem(newsKey())!=='1'}catch(e){}
+ if(due||document.querySelector('#champ,#newsx,#sbbreak,#sqwrap,.smodal,.vback,.party,.kspov,#lvup')){sqNews.t=setTimeout(sqNews,1200);return}
+ const o=document.createElement('div');o.id='newsx';o.className='sqnews';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','sqh');
+ o.innerHTML=`<div class="nxcard sqcard"><div class="sqlock" aria-hidden="true"><svg viewBox="0 0 100 100"><path class="shk" d="M30 48V32a20 20 0 0 1 40 0v16" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><rect x="18" y="44" width="64" height="48" rx="12" fill="#FFD54A" stroke="#C98F00" stroke-width="4"/><circle cx="50" cy="64" r="7" fill="#14284f"/><path d="M50 66v12" stroke="#14284f" stroke-width="7" stroke-linecap="round"/></svg></div>
+  <h2 class="f" id="sqh">New game unlocked!</h2><p class="sqname">${esc(ME.first_name)}, this one is for you.</p>
+  <img class="sqpic" src="spellsquad.jpg" alt="Three explorers in the meadow, the snow and the castle">
+  <div class="f sqt">Spell Squad</div><p>Run, climb, slide and fly through 3 worlds. Spell your words to find the golden keys, then beat the monsters!</p>
+  <div class="row" style="justify-content:center"><button class="y sqgo" id="sqplay">🎮 Play now</button><button class="w" id="sqlater">Later</button></div><p class="sqs">You can always find it at the top of this page and in 🎮 Spelling games.</p></div>`;
+ document.body.appendChild(o);setTimeout(()=>{try{happySound(true);clapSound(true);burst()}catch(e){}},700);
+ const done=()=>{try{localStorage.setItem(sqNewsKey(),'1')}catch(e){}o.remove()};o.querySelector('#sqplay').onclick=()=>{done();sqOpen()};o.querySelector('#sqlater').onclick=()=>{done();render()};try{o.querySelector('#sqplay').focus()}catch(e){}}
+(function(){const s=document.createElement('style');s.textContent=`.sqban{background:linear-gradient(120deg,#14284f,#2f62b3);border-color:#F5B700;color:#fff;box-shadow:0 0 0 0 rgba(245,183,0,.6);animation:sqglow 1.8s ease-in-out infinite}.sqban.go{animation:none}.sqban img{width:190px;height:92px;object-fit:cover;border-radius:14px;flex:none}.sqban.go img{width:130px;height:66px}.sqban b.f{font-size:24px;color:#FFE08A}.sqk{font-weight:800;letter-spacing:1.5px;font-size:14px;color:#fff}@keyframes sqglow{50%{box-shadow:0 0 26px 6px rgba(245,183,0,.65)}}@media(max-width:640px){.sqban{flex-wrap:wrap;justify-content:center;text-align:center}.sqban img,.sqban.go img{width:100%;height:110px}.sqban>div{flex-basis:100%!important}}
+.sqcard{background:linear-gradient(#14284f,#23509b)!important;color:#fff;max-width:600px!important;padding-top:14px!important}.nxcard.sqcard h2{color:#FFD54A;font-size:clamp(30px,6.4vw,46px);line-height:1.05}.sqcard p{margin:6px 0;font-size:18px}.sqname{font-weight:800}.sqt{font-size:30px;margin-top:8px}.sqpic{width:100%;border-radius:18px;border:4px solid #FFD54A;display:block;margin-top:8px}.sqs{font-size:15px!important;opacity:.9}.sqgo{font-size:24px!important;padding:14px 34px!important}.sqlock svg{width:92px;height:92px;overflow:visible}.sqlock .shk{transform-origin:70px 46px;animation:sqopen .7s .55s cubic-bezier(.3,1.6,.6,1) both}@keyframes sqopen{from{transform:none}to{transform:translateY(-9px) rotate(28deg)}}.sqlock svg{animation:sqshake .5s}@keyframes sqshake{25%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}75%{transform:rotate(-6deg)}}@media(max-height:640px){.sqpic{max-height:150px;object-fit:cover}.sqlock svg{width:60px;height:60px}}@media(prefers-reduced-motion:reduce){.sqban,.sqlock svg,.sqlock .shk{animation:none}}`;document.head.appendChild(s)})();
+try{if(ME&&V.screen==='team')render()}catch(e){}
 
 loadWords();loadSchoolPage();
 if(ME){refreshMe();flush();setTimeout(()=>wkLoad(),600)}
