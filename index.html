@@ -1448,7 +1448,29 @@ function render(){
  try{tickerSync()}catch(e){}
  try{newsPop()}catch(e){}
  try{sqNews()}catch(e){}
+ try{kidStars()}catch(e){}
 }
+/* ---------- children's star rating: stars only, no writing, asked once ----------
+   The database decides who is asked (kid_stars_state). Ratings show on the Hub's Admin page under "Children's feedback". */
+let KST=null;
+async function kidStars(){
+ const old=document.getElementById('kidstars');if(old)old.remove();
+ if(!ME||!db()||!((V.screen==='team'&&V.team===ME.team)||V.screen==='wkhub'))return;
+ if(!KST||KST.code!==ME.code){const k=KST={code:ME.code,show:false,n:0};const {data}=await db().rpc('kid_stars_state',{p_code:k.code});if(KST!==k)return;k.show=!!(data&&data.show);if(k.show)kidStars();return}
+ if(!KST.show)return;
+ const m=document.querySelector('#app main');if(!m)return;
+ const d=document.createElement('section');d.id='kidstars';d.className='panel';d.setAttribute('aria-labelledby','kidstarsT');d.style.cssText='text-align:center;margin-bottom:18px';
+ const acts=m.querySelector('.acts');if(acts&&acts.parentNode===m)m.insertBefore(d,acts);else m.appendChild(d);kidStarsDraw(d);
+}
+function kidStarsDraw(d){
+ const k=KST;if(k.done){d.innerHTML='<h2 id="kidstarsT" class="f" style="font-size:24px;margin:0" role="status">Thank you for your stars! 🐝💛</h2>';return}
+ d.innerHTML=`<h2 id="kidstarsT" class="f" style="font-size:24px;margin:0 0 6px">How much do you like Spelling Bee?</h2><div style="display:flex;justify-content:center;gap:2px">${[1,2,3,4,5].map(i=>`<button type="button" data-kst="${i}" aria-label="${i} ${i===1?'star':'stars'}" aria-pressed="${k.n===i}" style="background:none;border:0;box-shadow:none;padding:2px;min-width:52px;min-height:56px;font-size:46px;line-height:1;cursor:pointer;color:${i<=k.n?'#F5B700':'#C3C8D4'}">★</button>`).join('')}</div><button type="button" class="y" data-kstgo="1" style="margin-top:10px${k.n?'':';visibility:hidden'}">Send my stars</button><div role="alert" class="muted" style="font-weight:800">${k.err||''}</div>`;
+}
+document.addEventListener('click',async e=>{const d=e.target.closest('#kidstars');if(!d||!KST||!ME)return;const k=KST;
+ const b=e.target.closest('[data-kst]');if(b){k.n=+b.dataset.kst;k.err='';kidStarsDraw(d);d.querySelector(`[data-kst="${k.n}"]`).focus();return}
+ if(!e.target.closest('[data-kstgo]')||!k.n||k.busy)return;k.busy=true;let ok=false;
+ try{const {data,error}=await db().rpc('kid_stars_send',{p_code:k.code,p_stars:k.n});ok=!error&&!!data&&data.ok===true}catch(x){}
+ k.busy=false;k.done=ok;k.err=ok?'':'That didn’t send. Please try again.';const now=document.getElementById('kidstars');if(now&&KST===k)kidStarsDraw(now)});
 /* ---------- schools: product page + each school's page ---------- */
 let SCH=null,PLANLIST=null;
 const URLQ=new URLSearchParams(location.search);const SLUG=(URLQ.get('s')||'').toLowerCase().trim();const FOR_SCHOOLS=URLQ.has('for');
