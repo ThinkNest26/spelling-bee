@@ -1450,27 +1450,32 @@ function render(){
  try{sqNews()}catch(e){}
  try{kidStars()}catch(e){}
 }
-/* ---------- children's star rating: stars only, no writing, asked once ----------
+/* ---------- children's star rating: stars, then one tap on a picture; no writing, asked once ----------
    The database decides who is asked (kid_stars_state). Ratings show on the Hub's Admin page under "Children's feedback". */
 let KST=null;
 async function kidStars(){
  const old=document.getElementById('kidstars');if(old)old.remove();
  if(!ME||!db()||!((V.screen==='team'&&V.team===ME.team)||V.screen==='wkhub'))return;
- if(!KST||KST.code!==ME.code){const k=KST={code:ME.code,show:false,n:0};const {data}=await db().rpc('kid_stars_state',{p_code:k.code});if(KST!==k)return;k.show=!!(data&&data.show);if(k.show)kidStars();return}
- if(!KST.show)return;
+ if(!KST||KST.code!==ME.code){const k=KST={code:ME.code,show:false,n:0};const {data}=await db().rpc('kid_stars_state',{p_code:k.code});if(KST!==k)return;k.show=!!(data&&data.show);k.like=!!(data&&data.like);if(k.show||k.like)kidStars();return}
+ if(!KST.show&&!KST.like)return;
  const m=document.querySelector('#app main');if(!m)return;
  const d=document.createElement('section');d.id='kidstars';d.className='panel';d.setAttribute('aria-labelledby','kidstarsT');d.style.cssText='text-align:center;margin-bottom:18px';
  const acts=m.querySelector('.acts');if(acts&&acts.parentNode===m)m.insertBefore(d,acts);else m.appendChild(d);kidStarsDraw(d);
 }
+const KLIKE=[['games','🎮','The games'],['words','📖','Learning new words'],['rewards','⭐','My stars and avatar'],['races','🏆','Races and top 10']];
 function kidStarsDraw(d){
- const k=KST;if(k.done){d.innerHTML='<h2 id="kidstarsT" class="f" style="font-size:24px;margin:0" role="status">Thank you for your stars! 🐝💛</h2>';return}
+ const k=KST;if(k.like&&!k.done){d.innerHTML=`<h2 id="kidstarsT" class="f" style="font-size:24px;margin:0 0 12px">What do you like best?</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px">${KLIKE.map(([v,e,t])=>`<button type="button" data-klike="${v}" style="padding:12px 8px;min-height:104px"><span aria-hidden="true" style="display:block;font-size:40px;line-height:1.2">${e}</span>${t}</button>`).join('')}</div><button type="button" data-klike="skip" style="margin-top:12px;background:none;border:0;box-shadow:none;color:var(--ink2);text-decoration:underline">Skip</button><div role="alert" class="muted" style="font-weight:800">${k.err||''}</div>`;return}
+ if(k.done){d.innerHTML='<h2 id="kidstarsT" class="f" style="font-size:24px;margin:0" role="status">Thank you for your stars! 🐝💛</h2>';return}
  d.innerHTML=`<h2 id="kidstarsT" class="f" style="font-size:24px;margin:0 0 6px">How much do you like Spelling Bee?</h2><div style="display:flex;justify-content:center;gap:2px">${[1,2,3,4,5].map(i=>`<button type="button" data-kst="${i}" aria-label="${i} ${i===1?'star':'stars'}" aria-pressed="${k.n===i}" style="background:none;border:0;box-shadow:none;padding:2px;min-width:52px;min-height:56px;font-size:46px;line-height:1;cursor:pointer;color:${i<=k.n?'#F5B700':'#C3C8D4'}">★</button>`).join('')}</div><button type="button" class="y" data-kstgo="1" style="margin-top:10px${k.n?'':';visibility:hidden'}">Send my stars</button><div role="alert" class="muted" style="font-weight:800">${k.err||''}</div>`;
 }
 document.addEventListener('click',async e=>{const d=e.target.closest('#kidstars');if(!d||!KST||!ME)return;const k=KST;
  const b=e.target.closest('[data-kst]');if(b){k.n=+b.dataset.kst;k.err='';kidStarsDraw(d);d.querySelector(`[data-kst="${k.n}"]`).focus();return}
+ const l=e.target.closest('[data-klike]');if(l){if(k.busy)return;k.busy=true;let sent=false;
+  try{const {data,error}=await db().rpc('kid_stars_like',{p_code:k.code,p_like:l.dataset.klike});sent=!error&&!!data&&data.ok===true}catch(x){}
+  k.busy=false;k.done=sent;k.err=sent?'':'That didn’t send. Please try again.';const at=document.getElementById('kidstars');if(at&&KST===k)kidStarsDraw(at);return}
  if(!e.target.closest('[data-kstgo]')||!k.n||k.busy)return;k.busy=true;let ok=false;
  try{const {data,error}=await db().rpc('kid_stars_send',{p_code:k.code,p_stars:k.n});ok=!error&&!!data&&data.ok===true}catch(x){}
- k.busy=false;k.done=ok;k.err=ok?'':'That didn’t send. Please try again.';const now=document.getElementById('kidstars');if(now&&KST===k)kidStarsDraw(now)});
+ k.busy=false;if(ok){k.show=false;k.like=true}k.err=ok?'':'That didn’t send. Please try again.';const now=document.getElementById('kidstars');if(now&&KST===k)kidStarsDraw(now)});
 /* ---------- schools: product page + each school's page ---------- */
 let SCH=null,PLANLIST=null;
 const URLQ=new URLSearchParams(location.search);const SLUG=(URLQ.get('s')||'').toLowerCase().trim();const FOR_SCHOOLS=URLQ.has('for');
