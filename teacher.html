@@ -69,8 +69,7 @@ td input,td select{padding:5px 7px}
 .ta2{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:10px;padding:6px;background:#fff;border:1.5px solid var(--line);border-radius:14px}.ta2 button{background:transparent;color:var(--ink);border:0;box-shadow:none;font-size:15px;padding:8px 13px;min-height:44px;border-radius:10px}.ta2 button:hover{background:#F6F1E0}.ta2 button.on{background:var(--honeyL);color:var(--ink);box-shadow:inset 0 -3px 0 var(--honey)}
 .ta1 button:focus-visible,.ta2 button:focus-visible{outline:3px solid var(--aa);outline-offset:2px}
 @media(max-width:640px){.ta1{display:grid;grid-template-columns:1fr 1fr}.ta1 button{font-size:15px;padding:9px 8px}.ta2{display:grid;grid-template-columns:1fr 1fr}.ta2 button{padding:8px 6px;font-size:14.5px}}
-body:not(.ajac) .dgrid{grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr))}
-body:not(.ajac) .card{min-width:0}.tabs button{background:#fff;color:var(--ink);border:1.5px solid var(--line);font-size:15px;padding:10px 16px}.tabs button.on{background:var(--aa);color:#fff;border-color:var(--aa)}
+.card{min-width:0}.tabs button{background:#fff;color:var(--ink);border:1.5px solid var(--line);font-size:15px;padding:10px 16px}.tabs button.on{background:var(--aa);color:#fff;border-color:var(--aa)}
 .teams button{background:#fff;color:var(--ink);border:2px solid var(--line)}.teams button.on{border-color:var(--honey);background:var(--honeyL)}
 .pill.need{background:#FEF3C7;color:#92400E}.pill.done{background:var(--okL);color:#166534}
 .card.warn{background:#FFF7E0;border-color:#F5D58A}.card.okc{background:var(--okL);border-color:#A7E3BF;font-weight:800}
@@ -94,7 +93,7 @@ code{background:#F3EBD2;padding:1px 6px;border-radius:6px;font-size:13px}
 .heat td{padding:3px;text-align:center;border:1px solid #F4EEDC;min-width:26px}.heat td.hk{text-align:left;white-space:nowrap;padding:4px 8px;position:sticky;left:0;background:#fff}
 .heat td.hc{font-weight:800;color:#5B4300}.heat .l0{background:#fff;color:#C9BFA6}.heat .l1{background:#FFF6D1}.heat .l2{background:#FFE58A}.heat .l3{background:#FFCC33}.heat .l4{background:#F5A400;color:#fff}
 .dkid{cursor:pointer}.dkid:hover{background:#FFFBEA}
-.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:14px}
 .dlist{max-height:330px;overflow:auto;margin-top:6px}
 .drow{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid #F4EEDC}.drow svg{border-radius:50%;flex:none}
 td svg{border-radius:50%;flex:none}
@@ -227,11 +226,11 @@ async function loadWords(){
  try{const {data,error}=await sb.rpc('teacher_words');if(!error&&Array.isArray(data)){WROWS=data;for(const t in TEAMS)TEAMS[t][2]=WROWS.filter(w=>w.team===t).length}}catch(e){}
  try{const r=await fetch('audio/manifest.json',{cache:'no-cache'});if(r.ok){const a=await r.json();if(Array.isArray(a))HAVE=new Set(a)}}catch(e){}
 }
-/* two rows: the areas of the platform, then the pages in the chosen area (not for Ajman Academy, which keeps its original row of tabs).
+/* two rows: the areas of the platform, then the pages in the chosen area (every school, Ajman Academy too).
    Weekly Spelling and the Spelling Bee are separate areas. School settings > "What children see" also decides which of the two is shown here. */
 const TAREAS=[['kids','👧 Children and progress',['dash','spellers','insights','reports']],['week','📝 Weekly Spelling',['wkspell']],['bee','🐝 Spelling Bee',['words','rounds','semi','leaders','certs','invites']],['gl','📋 GL Practice',['gl']],['set','⚙️ School settings',['settings']]];
 const TNAMES={dash:'📊 Dashboard',spellers:'👧 Children and codes'};
-function tabs(){const T0=tabs0();if(AJAC_T)return T0;const L={};T0.replace(/data-tab="([a-z]+)">([^<]*)</g,(m,k,l)=>{L[k]=TNAMES[k]||l;return m});
+function tabs(){const T0=tabs0(),L={};T0.replace(/data-tab="([a-z]+)">([^<]*)</g,(m,k,l)=>{L[k]=TNAMES[k]||l;return m});
  const mode=(SCHOOL&&SCHOOL.settings&&SCHOOL.settings.mode)||'both',off=mode==='weekly'?'bee':mode==='comp'?'week':'';
  const A=TAREAS.map(([a,n,ks])=>[a,n,ks.filter(k=>L[k])]).filter(([a,n,ks])=>ks.length&&(a!==off||ks.includes(TAB)));
  const now=A.find(([a,n,ks])=>ks.includes(TAB))||A[0];
