@@ -80,8 +80,8 @@ function loginView(mode,note){const m=mode||'in';
  $('#app').innerHTML=`<div class="card login"><h1 style="font-size:28px">${m==='up'?'Create your parent account':m==='forgot'?'Reset your password':'Parent sign in'}</h1>
   <p class="muted">${m==='up'?'Set home spelling words for your child and see how they are doing.':m==='forgot'?'We’ll email you a link to choose a new password.':'Use your email and password.'}</p>
   ${m==='up'?'<label>Your name</label><input id="lname" autocomplete="name" maxlength="60">':''}
-  <label>Email</label><input id="lemail" type="email" autocomplete="email">
-  ${m==='forgot'?'':`<label>Password</label><input id="lpass" type="password" autocomplete="${m==='up'?'new-password':'current-password'}" placeholder="${m==='up'?'8 characters or more':''}">`}
+  <label for="lemail">Email</label><input id="lemail" type="email" autocomplete="email">
+  ${m==='forgot'?'':`<label for="lpass">Password</label><input id="lpass" type="password" autocomplete="${m==='up'?'new-password':'current-password'}" placeholder="${m==='up'?'8 characters or more':''}">`}
   <button id="lgo" style="width:100%;margin-top:14px">${m==='up'?'Create my account':m==='forgot'?'Send me the link':'Sign in'}</button>
   <div class="msg ${note&&note.ok?'ok show':note?'bad show':''}" id="lmsg">${note?note.t:''}</div>
   <p class="small" style="text-align:center;margin-top:14px">${m==='in'?'<a href="#" data-m="up">New here? Create an account</a> · <a href="#" data-m="forgot">Forgot password?</a>':'<a href="#" data-m="in">I already have an account</a>'}</p>

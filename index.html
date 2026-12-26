@@ -67,6 +67,7 @@ button.mv{font-size:28px;padding:10px 34px}
 .bscene{position:relative;height:230px;margin:6px auto 0;max-width:420px}
 .bset{position:absolute;left:50%;top:0;transform:translateX(-50%);display:flex;gap:2px}
 .bl{font-size:46px;display:inline-block;transform:rotate(var(--r));transform-origin:50% 140%;transition:opacity .3s,transform .3s;animation:bob 2.6s ease-in-out infinite}
+@media(max-width:430px){.bl{font-size:9.4vw}.top{gap:8px;padding:10px 12px}.top>div:first-child{display:none}.top .stars{padding:6px 10px;font-size:16px;margin-left:0}.top .topav{margin-left:auto}.top button{padding:6px 9px}.top .sbclock{padding:4px 8px;font-size:14px}}@media(max-width:374px){#app .top{gap:4px;padding:10px 6px}#app .top .stars{padding:6px 6px;font-size:14px}#app .top button{padding:6px}#app .top .sbclock{padding:4px 6px;font-size:13px}}
 .bl:nth-child(even){animation-delay:.6s}.bl.gone{opacity:0;transform:scale(.2)}
 .bl.popping{animation:pop .35s forwards}@keyframes pop{0%{opacity:1;transform:scale(1)}60%{transform:scale(1.5)}100%{opacity:0;transform:scale(.1)}}
 @keyframes bob{50%{translate:0 -6px}}
@@ -676,9 +677,13 @@ const BRKKEY='sb-break',BRK_AFTER=3600,BRK_FOR=2*3600e3,BRK_GAP=30*60e3;
 function brkGet(){try{const o=JSON.parse(localStorage.getItem(BRKKEY)||'{}');return o&&typeof o==='object'?o:{}}catch(e){return {}}}
 function brkMine(){if(!ME)return null;const all=brkGet();return all[ME.code]||{secs:0,last:0,until:0}}
 function brkPut(b){if(!ME)return;const all=brkGet();all[ME.code]=b;Object.keys(all).forEach(k=>{const x=all[k];if(k!==ME.code&&x&&Date.now()-Math.max(x.last||0,x.until||0)>864e5)delete all[k]});try{localStorage.setItem(BRKKEY,JSON.stringify(all))}catch(e){}}
-function onBreak(){const b=brkMine();return !!(b&&b.until>Date.now())}
-function brkTick(n){const b=brkMine();if(!b)return;const now=Date.now();if(now-(b.last||0)>BRK_GAP)b.secs=0;b.secs+=n;b.last=now;
- if(b.secs>=BRK_AFTER&&V.screen!=='stest'){b.until=now+BRK_FOR;b.secs=0;brkPut(b);brkShow(true);brkServer(true);return}brkPut(b)}
+/* the real semi-final: no break starts or shows while it is running, and a child on a break can still go and take it */
+let SEMIPASS=false;
+function semiLive(){try{return !!(XD&&XD.mode==='stest'&&V.screen==='xdrill')||(SEMIPASS&&semiReady()&&V.screen==='xsemi')}catch(e){return false}}
+function semiReady(){try{const m=XS.semi;return !!(ME&&XS.code===ME.code&&m&&m.online&&m.open&&!m.done&&Array.isArray(m.words)&&m.words.length)}catch(e){return false}}
+function onBreak(){if(semiLive())return false;const b=brkMine();return !!(b&&b.until>Date.now())}
+function brkTick(n){if(semiLive())return;const b=brkMine();if(!b)return;const now=Date.now();if(now-(b.last||0)>BRK_GAP)b.secs=0;b.secs+=n;b.last=now;
+ if(b.secs>=BRK_AFTER){b.until=now+BRK_FOR;b.secs=0;brkPut(b);brkShow(true);brkServer(true);return}brkPut(b)}
 /* the break is also kept on the server, so switching to another device doesn't skip it */
 async function brkServer(start){if(!ME||!db())return;try{const {data,error}=await db().rpc(start?'sb_break_start':'sb_break_get',{p_code:ME.code});
  if(error||!data||!data.until)return;const u=+data.until,b=brkMine();if(b&&u>Date.now()+5000&&Math.abs(u-(b.until||0))>60000&&(!start||u>b.until)){b.until=u;b.secs=0;brkPut(b);brkShow(!start)}}catch(e){}}
@@ -695,10 +700,11 @@ let BRKT=null;
 function brkFreeze(on){[...document.body.children].forEach(el=>{if(el.id!=='sbbreak'){try{el.inert=on}catch(e){}if(on)el.setAttribute('aria-hidden','true');else el.removeAttribute('aria-hidden')}});
  if(on){try{document.activeElement&&document.activeElement.blur()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}}
 function brkClock(ms){const t=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return h+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')}
+function brkSemi(o){if(!o||!semiReady()||o.querySelector('.brksemi'))return;const k=o.querySelector('.brkcard');if(!k)return;const b=document.createElement('button');b.className='y brksemi';b.style.cssText='font-size:22px;padding:14px 26px;margin-top:16px';b.textContent='🏅 Go to my semi-final';b.onclick=()=>{SEMIPASS=true;V.team=ME.team;V.screen='xsemi';render();brkShow();window.scrollTo(0,0)};k.appendChild(b)}
 function brkShow(fresh){const on=ME&&onBreak();let o=document.getElementById('sbbreak');
  if(!on){if(o){o.remove();brkFreeze(false);clearInterval(BRKT);BRKT=null;if(ME){let BA=false;try{BA=kLang()==='ar'&&wkHasAr()}catch(e){}note(BA?'أهلًا بعودتك! هل أنت جاهز للتدريب؟ 🐝':'Welcome back! Ready to practise? 🐝')}}return}const b=brkMine();
- if(!o){o=document.createElement('div');o.id='sbbreak';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Time for a break');document.body.appendChild(o);fresh=true}
- brkFreeze(true);if(!BRKT)BRKT=setInterval(()=>{const c=document.getElementById('brkclock');if(!onBreak()){brkShow();return}if(c)c.textContent=brkClock(brkMine().until-Date.now())},1000);
+ if(!o){o=document.createElement('div');o.id='sbbreak';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Time for a break');document.body.appendChild(o);fresh=true;setTimeout(()=>{if(ME)xLoad(true)},300)}
+ setTimeout(()=>brkSemi(o),0);brkFreeze(true);if(!BRKT)BRKT=setInterval(()=>{const c=document.getElementById('brkclock');if(!onBreak()){brkShow();return}brkSemi(document.getElementById('sbbreak'));if(c)c.textContent=brkClock(brkMine().until-Date.now())},1000);
  if(o.dataset.until===String(b.until)&&!fresh)return;o.dataset.until=String(b.until);
  let BA=false;try{BA=kLang()==='ar'&&wkHasAr()}catch(e){}
  if(BA){o.innerHTML=`<div class="brkcard" dir="rtl" lang="ar"><div class="brkbee">${BREAKBEE}</div><h2 class="f">رائع يا ${esc(ME.first_name)}! لقد تدرّبت ساعة كاملة! 🎉</h2>
@@ -818,7 +824,7 @@ function clapBuffers(a){if(CLAPBUF)return CLAPBUF;CLAPBUF=[];for(let k=0;k<8;k++
  const bursts=[0,0.003+Math.random()*0.004,0.008+Math.random()*0.005],tail=28+Math.random()*30;
  for(let i=0;i<len;i++){const t=i/a.sampleRate;let env=0;bursts.forEach((s,j)=>{if(t>=s)env=Math.max(env,j<2?0.6*Math.exp(-(t-s)*700):Math.exp(-(t-s)*tail))});d[i]=(Math.random()*2-1)*env}CLAPBUF.push(b)}return CLAPBUF}
 let APPLAUSE=null; /* optional: a real applause recording at sfx/applause.mp3 (or .m4a) is used instead */
-(function(){if(location.protocol.indexOf('http')!==0)return;['m4a','mp3'].forEach(ext=>fetch('sfx/applause.'+ext,{method:'HEAD'}).then(r=>{if(r.ok&&!APPLAUSE)APPLAUSE='sfx/applause.'+ext}).catch(()=>{}))})();
+setTimeout(function(){if(!OWN_SOUNDS||location.protocol.indexOf('http')!==0)return;['m4a','mp3'].forEach(ext=>fetch('sfx/applause.'+ext,{method:'HEAD'}).then(r=>{if(r.ok&&!APPLAUSE)APPLAUSE='sfx/applause.'+ext}).catch(()=>{}))},0);
 function clapSound(big){if(APPLAUSE){try{const au=new Audio(APPLAUSE);au.volume=big?1:0.75;au.play().catch(()=>{});return}catch(e){}}
  const a=ac();if(!a)return;const r=room();if(!r)return;const bufs=clapBuffers(a),out=a.createGain();out.gain.value=0.55;out.connect(r);
  const now=a.currentTime+0.05,dur=big?3.2:2.3,people=big?16:11;
@@ -835,7 +841,8 @@ const STREAK_SAY={3:"Three in a row! You're on fire!",5:"Five in a row! Amazing!
 const PERFECT_SAY="Wow! A perfect score! Well done!";
 const STREAKS={3:'3 in a row! 🔥',5:'5 in a row! You’re on fire! 🔥🔥',8:'8 in a row! Spelling superstar! 🌟',10:'10 in a row! Champion bee! 🏆'};
 /* optional real human cheers: cheers/cheer1.m4a … cheer12.m4a (or .mp3) are played instead */
-let RECORDED=[];(function(){if(location.protocol.indexOf('http')!==0)return;for(let i=1;i<=12;i++)for(const ext of ['m4a','mp3']){const u='cheers/cheer'+i+'.'+ext;fetch(u,{method:'HEAD'}).then(r=>{if(r.ok)RECORDED.push(u)}).catch(()=>{})}})();
+const OWN_SOUNDS=false; /* change to true after adding your own cheers/ or sfx/applause recordings */
+let RECORDED=[];(function(){if(!OWN_SOUNDS||location.protocol.indexOf('http')!==0)return;for(let i=1;i<=12;i++)for(const ext of ['m4a','mp3']){const u='cheers/cheer'+i+'.'+ext;fetch(u,{method:'HEAD'}).then(r=>{if(r.ok)RECORDED.push(u)}).catch(()=>{})}})();
 /* praise is only ever a real recording (human cheer or Kate) — never the robot voice */
 function praise(text,human){if(human&&RECORDED.length){try{playFile(pick(RECORDED));return}catch(e){}}playClip(text)}
 function celebrate(big){STREAK++;happySound(big);setTimeout(()=>clapSound(big||STREAK>=3),120);
@@ -872,7 +879,7 @@ async function glLoad(g){if(g in GLD)return GLD[g];try{const r=await fetch(`cont
  ['A','B'].forEach(f=>{GLD[g][f].dict.forEach(it=>{CLIP[it.w+'. '+it.s+' '+it.w+'.']=it.k});GLD[g][f].written.forEach(it=>{CLIP[glSpoken(it)]=it.k});(GLD[g][f].reading||[]).forEach(p=>{CLIP[glPText(p)]=p.k;p.qs.forEach(it=>{CLIP[glSpoken(it)]=it.k})})})}catch(e){GLD[g]=null}return GLD[g]}
 function glPText(p){return p.title+'. '+p.text.replace(/\n/g,' ')}
 function glSpoken(it){return ((it.q||'')+(it.s?' '+it.s:'')).replace(/…/g,'blank').replace(/[“”]/g,'').replace(/\s+/g,' ').trim()}
-async function glMine(){if(!ME||!db())return GLMINE||[];try{const {data}=await db().rpc('sb_gl_mine',{p_code:ME.code});if(Array.isArray(data))GLMINE=data}catch(e){}return GLMINE||[]}
+async function glMine(){if(!ME||!db())return GLMINE||[];try{const {data}=await db().rpc('sb_gl_mine',{p_code:ME.code});if(Array.isArray(data))GLMINE=data}catch(e){}if(!GLMINE)GLMINE=[];return GLMINE}
 function glPct(r,n){return n?Math.round(100*r/n):0}
 function glCol(p){return p>=80?'#1E9E5A':p>=50?'#E9A800':'#D64545'}
 function glNorm(s){return String(s??'').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/\s+/g,' ').trim().replace(/\.$/,'').toLowerCase()}
@@ -964,7 +971,7 @@ function glKeep(){const i=document.getElementById('ans');if(i&&GLS&&GLS[GLS.stag
 function glGo(stage,i){const prevP=GLS.stage==='reading'&&GLS.reading[GLS.i]?GLS.reading[GLS.i].pid:null;GLS.stage=stage;if(i!==undefined)GLS.i=i;render();window.scrollTo(0,0);
  if(stage==='dict'||(stage==='written'&&GLS.read))setTimeout(glSay,300);
  else if(stage==='reading'&&GLS.read){const np=GLS.reading[GLS.i].pid;setTimeout(np!==prevP?glSayP:glSay,300)}}
-document.addEventListener('click',e=>{const op=e.target.closest('[data-glopen]');if(op&&ME){GLS=null;GLON=null;V.screen='gl';if(!V.team)V.team=ME.team;render();window.scrollTo(0,0);return}if(V.screen!=='gl')return;const b=e.target.closest('[data-glbk],[data-glgo],[data-glrep],[data-glready],[data-glsay],[data-glsayp],[data-glnx],[data-glbk2],[data-glend],[data-glj],[data-glsub],[data-glc]');if(!b)return;const d=b.dataset;
+document.addEventListener('click',e=>{const op=e.target.closest('[data-glopen]');if(op&&ME){GLS=null;GLON=null;if(GLD[ME.grade]===null)delete GLD[ME.grade];V.screen='gl';if(!V.team)V.team=ME.team;render();window.scrollTo(0,0);return}if(V.screen!=='gl')return;const b=e.target.closest('[data-glbk],[data-glgo],[data-glrep],[data-glready],[data-glsay],[data-glsayp],[data-glnx],[data-glbk2],[data-glend],[data-glj],[data-glsub],[data-glc]');if(!b)return;const d=b.dataset;
  if(d.glbk){if(GLS&&!['menu','result'].includes(GLS.stage)){if(!confirm('Stop the test? Your answers will not be saved.'))return;GLS={stage:'menu'};render();return}if(GLS&&GLS.stage==='result'){GLS={stage:'menu'};render();return}GLS=null;V.screen='team';render();return}
  if(d.glgo){glStart(GLD[ME.grade],d.glgo);return}
  if(d.glrep){const L=glLast(d.glrep);if(L){GLS={stage:'result',form:d.glrep,saved:L};render();window.scrollTo(0,0)}return}
@@ -1211,6 +1218,16 @@ setInterval(()=>{if(!XD||!XD.semi||XD.done||XD.fb||XD.saving||V.screen!=='xdrill
 document.addEventListener('visibilitychange',()=>{if(!XD||XD.mode!=='stest'||XD.done)return;if(document.visibilityState==='hidden')XD.leaves=(XD.leaves||0)+1;else if(XD.leaves)note('Please stay on this page during your semi-final. Your teacher can see if you leave. 🐝')});
 function xStart(mode,list,o){list=(list||[]).filter(Boolean);if(!list.length){note('No words to practise here yet.');return}
  XD=Object.assign({mode,list,i:0,val:'',fb:null,score:0,ans:{},missed:[],done:false,t0:Date.now()},o||{});if(SEMIMODE(mode)){const r=semiRounds(XD.list);XD.list=r.list;XD.cut=r.cut;XD.semi=true;XD.hear={};XD.used={};XD.leaves=0;XD.tEnd=Date.now()+semiSecs()*1000+800}V.screen='xdrill';render();window.scrollTo(0,0);setTimeout(()=>xIntro(XD.list[0]),250)}
+/* one go only: the child's place is kept on this device every second and online after every word, so a refresh or another device carries on from the same word */
+function semiLKey(){return 'sb-semilive-'+ME.code}
+function semiState(){const d=XD;return {id:d.sid||null,list:d.list,cut:d.cut,i:d.i,ans:d.ans,missed:d.missed,score:d.score,hear:d.hear,used:d.used,leaves:d.leaves||0,left:Math.max(0,d.tEnd-Date.now()),secs:Math.round((Date.now()-d.t0)/1000),done:!!d.done}}
+function semiKeep(online){if(!ME||!XD||XD.mode!=='stest'||XD.saved)return;const o=semiState();try{localStorage.setItem(semiLKey(),JSON.stringify(o))}catch(e){}if(online)xRun('sb_semi_keep',{p_code:ME.code,p_state:o})}
+function semiForget(){try{localStorage.removeItem(semiLKey())}catch(e){}}
+function semiSaved(m){const ok=o=>o&&typeof o==='object'&&(!o.id||!m.id||+o.id===+m.id)&&Array.isArray(o.list)&&Array.isArray(m.words)&&o.list.length===m.words.length&&o.list.slice().sort().join('|')===m.words.slice().sort().join('|')&&+o.i>=0&&+o.i<o.list.length?o:null;
+ let a=null;try{a=ok(JSON.parse(localStorage.getItem(semiLKey())||'null'))}catch(e){}const b=ok(m.live);if(a&&b)return +b.i>+a.i?b:a;return a||b}
+function semiResume(m,o){XD={mode:'stest',title:'🏅 My semi-final',sid:m.id,list:o.list,cut:Array.isArray(o.cut)?o.cut:semiRounds(o.list).cut,i:+o.i,val:'',fb:null,score:+o.score||0,ans:o.ans||{},missed:o.missed||[],done:!!o.done,t0:Date.now()-(+o.secs||0)*1000,semi:true,hear:o.hear||{},used:o.used||{},leaves:(+o.leaves||0)+(o.done?0:1),tEnd:Date.now()+Math.min(semiSecs()*1000,Math.max(10000,+o.left||0))+800};
+ V.screen='xdrill';render();window.scrollTo(0,0);if(XD.done){xFinish();return}semiKeep(true);note('Welcome back! Carry on from the same word.');setTimeout(()=>{if(XD&&!XD.done)xIntro(XD.list[XD.i])},250)}
+setInterval(()=>{if(XD&&XD.mode==='stest'&&!XD.done)semiKeep(false)},1000);
 function xSayW(w){if(SENT[w])sayWordSentence(w);else say(w)}
 const XTEST=m=>m==='wpre'||m==='wpost'||m==='stest';
 function xDrillView(){if(!XD)return xHead('Practice')+'<div class="panel">Nothing to practise.</div>';
@@ -1222,11 +1239,11 @@ function xDrillView(){if(!XD)return xHead('Practice')+'<div class="panel">Nothin
   :`${kb()}<div class="row" style="margin-top:16px"><button class="y" data-xn="check">${test?(XD.i+1<XD.list.length?'Next word →':'Finish 🏁'):'Check ✔'}</button></div>${test?'<p class="muted small" style="margin-top:10px">This is a test, so you’ll see your answers at the end.</p>':''}${XD.semi?'<p class="muted small" style="margin-top:6px">🐝 Real Bee rules: hear the word up to 3 times, and ask for the sentence and the meaning once each. Watch the timer!</p>':''}`}</div>`}
 function xCheck(){const v=readAns();if(!v)return;const w=XD.list[XD.i],ok=same(v,w);XD.val=v;XD.ans[w]=v;if(ok)XD.score++;else XD.missed.push(w);award(ME&&V.team===ME.team?ME.team:V.team,w,ok);
  if(XTEST(XD.mode)){xNext();return}XD.fb=ok?'ok':'bad';render();if(ok)celebrate();else oops()}
-function xNext(){if(XD.i+1<XD.list.length){XD.i++;XD.val='';XD.fb=null;XD.timeup=false;if(XD.semi){XD.tEnd=Date.now()+semiSecs()*1000+600;if(XD.cut.includes(XD.i)&&XD.cut[0]!==XD.cut[1])note(XD.i===XD.cut[0]?'🔥 Round 2: tricky words!':'🏆 Round 3: the hardest words!')}render();setTimeout(()=>xIntro(XD.list[XD.i]),200)}else{XD.done=true;render();window.scrollTo(0,0);xFinish()}}
+function xNext(){if(XD.i+1<XD.list.length){XD.i++;XD.val='';XD.fb=null;XD.timeup=false;if(XD.semi){XD.tEnd=Date.now()+semiSecs()*1000+600;if(XD.cut.includes(XD.i)&&XD.cut[0]!==XD.cut[1])note(XD.i===XD.cut[0]?'🔥 Round 2: tricky words!':'🏆 Round 3: the hardest words!')}if(XD.mode==='stest')semiKeep(true);render();setTimeout(()=>xIntro(XD.list[XD.i]),200)}else{XD.done=true;if(XD.mode==='stest')semiKeep(true);render();window.scrollTo(0,0);xFinish()}}
 async function xFinish(){const d=XD;const n=d.list.length;
  if(d.mode==='stest'){d.saving=true;render();burst();happySound(true);setTimeout(()=>clapSound(true),120);let r=null;
   for(let i=0;i<4&&!(r&&(r.ok||r.error==='done'));i++){const sec=Math.round((Date.now()-d.t0)/1000);r=await xRun('sb_semi_submit',{p_code:ME.code,p_answers:d.ans,p_secs:sec,p_leaves:d.leaves||0});if(!r)r=await xRun('sb_semi_submit',{p_code:ME.code,p_answers:d.ans,p_secs:sec});if(!(r&&(r.ok||r.error)))await new Promise(z=>setTimeout(z,2500))}
-  d.saving=false;d.saved=!!(r&&(r.ok||r.error==='done'));if(r&&r.ok){d.score=r.score;const m=XS.semi;if(m){m.done=true;m.score=r.score;m.total=r.total;m.words=null}}
+  d.saving=false;d.saved=!!(r&&(r.ok||r.error==='done'));if(d.saved)semiForget();if(r&&r.ok){d.score=r.score;const m=XS.semi;if(m){m.done=true;m.score=r.score;m.total=r.total;m.words=null}}
   if(V.screen==='xdrill')render();return}
  if(d.score>=n*0.7){burst();happySound(true);setTimeout(()=>clapSound(true),120)}
  if(XTEST(d.mode)&&d.wid){const kind=d.mode==='wpre'?'pre':'post';const res={score:d.score,total:n,answers:d.ans,challenge:!!d.challenge};
@@ -1312,7 +1329,7 @@ function xSemiView(){const m=XS.semi;if(!m)return xHead('🏅 Semi-final')+'<div
   <p class="f" style="font-size:21px;margin:8px 0">You will hear <b>${m.n} words</b>. Listen, then type each one.</p>
   <div class="sxrule" style="text-align:left;background:#F0FDF4;border-color:#BBF7D0"><div class="sxrt"><span>🌟</span><b>Before you start</b></div><ol class="sxsteps" style="font-size:17px;margin:4px 0 0">
    <li>Find a quiet place and turn the sound up 🔊</li><li>Press <b>Hear the word</b> as many times as you need.</li><li>You only get <b>one go</b>, and you’ll see your score at the end.</li><li>Take a deep breath — you’ve practised for this! 💪</li></ol></div>
-  <div class="row" style="margin-top:18px"><button class="y" data-x="stest" style="font-size:24px;padding:16px 32px">✏️ Start my semi-final</button></div></div>`;
+  <div class="row" style="margin-top:18px"><button class="y" data-x="stest" style="font-size:24px;padding:16px 32px">✏️ ${semiSaved(m)?'Carry on my semi-final':'Start my semi-final'}</button></div></div>`;
  return xHead('🏅 Semi-final')+`<div class="panel semip"><div style="font-size:72px">🏅</div><h2 style="font-size:34px;margin:4px 0">You’re in the semi-final, ${esc(ME.first_name)}!</h2>
   <p class="f" style="font-size:22px;margin:6px 0">📅 ${esc(xSemiWhen())}${m.place?`<br>📍 ${esc(m.place)}`:''}</p>
   <p class="muted">${m.count} spellers from ${m.grade===0?'KG2':'Grade '+m.grade} · the best ${m.finalists} go to the Grand Final 🏆</p>
@@ -1420,7 +1437,7 @@ document.addEventListener('click',e=>{if(!ME)return;
  if(d.x){if(!V.team)V.team=ME.team;
   if(d.x==='semiprac'){V.team=ME.team;xStart('semi',xSemiWords(),{title:'🏅 Semi-final practice'});return}
   if(d.x==='stestsend'){if(XD&&XD.mode==='stest')xFinish();return}
-  if(d.x==='stest'){const m=XS.semi;if(!m||!m.open||m.done||!Array.isArray(m.words)||!m.words.length){note('Your semi-final isn’t open right now.');return}if(!semiAck()){semiRulesShow(()=>b.click());return}V.team=ME.team;m.started=true;xStart('stest',m.words.slice(),{title:'🏅 My semi-final'});return}
+  if(d.x==='stest'){const m=XS.semi;if(!m||!m.open||m.done||!Array.isArray(m.words)||!m.words.length){note('Your semi-final isn’t open right now.');return}if(!semiAck()){semiRulesShow(()=>b.click());return}V.team=ME.team;m.started=true;const sv=semiSaved(m);if(sv){semiResume(m,sv);return}xStart('stest',m.words.slice(),{title:'🏅 My semi-final',sid:m.id});semiKeep(true);return}
   if(d.x==='review'){V.team=ME.team;const due=shuffle(xDue()).slice(0,10);xStart('review',due,{title:'🧠 My tricky words'});return}
   V.screen={rules:'xrules',sent:'xsent',weekly:'xweekly',family:'xfamily',semi:'xsemi'}[d.x]||'team';if(d.x==='sent')XW=null;if(['sent','weekly','family'].includes(d.x)){if(!(V.team==='wk'&&d.x!=='weekly'))V.team=ME.team;xLoad(true)}render();window.scrollTo(0,0);return}
  if(d.xn){if(!XD)return;if(d.xn==='hear'){if(XD.semi)semiHear();else xSayW(XD.list[XD.i]);$('#ans')?.focus();return}if(d.xn==='sent'||d.xn==='mean'){semiAsk(d.xn);$('#ans')?.focus();return}if(d.xn==='check'){xCheck();return}if(d.xn==='next'){xNext();return}}
@@ -1800,7 +1817,7 @@ function iceRank(t){const n=(WORDS[t]||[]).length,m=iceCount(t);let r=0;for(let 
 function iceNeed(r,n){return r<=0?0:Math.max(1,Math.ceil(ICE_P[r]*n))}
 let ICEL={code:null,busy:false};
 async function iceLoad(){if(!ME||ICEL.busy||ICEL.code===ME.code)return;ICEL.busy=true;const d=await xRun('sb_ice_get',{p_code:ME.code});ICEL.busy=false;ICEL.code=ME.code;
- if(d&&typeof d==='object'){const m=iceMap(ME.team);let ch=false;Object.entries(d).forEach(([w,c])=>{c=Math.min(ICE_RUN,+c||0);if(c>(+m[w]||0)){m[w]=c;ch=true}});if(ch){savePR();if(V.screen==='team')render()}}}
+ if(d&&typeof d==='object'){const m=iceMap(ME.team);const up={};Object.entries(m).forEach(([w,c])=>{c=Math.min(ICE_RUN,+c||0);if(c>(+d[w]||0))up[w]=c});if(Object.keys(up).length)xRun('sb_ice_sync',{p_code:ME.code,p_ice:up});let ch=false;Object.entries(d).forEach(([w,c])=>{c=Math.min(ICE_RUN,+c||0);if(c>(+m[w]||0)){m[w]=c;ch=true}});if(ch){savePR();if(V.screen==='team')render()}}}
 function iceAdd(t,w){const m=iceMap(t);if((+m[w]||0)<ICE_RUN){m[w]=(+m[w]||0)+1;savePR();if(ME&&t===ME.team)xRun('sb_ice_add',{p_code:ME.code,p_word:w})}}
 function iceCard(t){const n=WORDS[t.id].length,m=iceCount(t.id),r=iceRank(t.id),nx=ICE_RANKS[r+1],fl=hiveLevel(GH.d);
  const need=nx?iceNeed(r+1,n):n,prev=iceNeed(r,n),pct=nx?Math.round((m-prev)/Math.max(1,need-prev)*100):100;

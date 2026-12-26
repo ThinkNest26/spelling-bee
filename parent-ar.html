@@ -85,8 +85,8 @@ function loginView(mode,note){const m=mode||'in';
  $('#app').innerHTML=`<div class="card login"><h1 style="font-size:28px">${m==='up'?'أنشئ حساب وليّ الأمر':m==='forgot'?'استعادة كلمة المرور':'دخول أولياء الأمور'}</h1>
   <p class="muted">${m==='up'?'ضع كلمات إملاء للبيت لطفلك وتابع تقدّمه.':m==='forgot'?'سنرسل إليك رابطًا لاختيار كلمة مرور جديدة.':'استخدم بريدك الإلكتروني وكلمة المرور.'}</p>
   ${m==='up'?'<label>اسمك</label><input id="lname" autocomplete="name" maxlength="60">':''}
-  <label>البريد الإلكتروني</label><input id="lemail" type="email" autocomplete="email" dir="ltr">
-  ${m==='forgot'?'':`<label>كلمة المرور</label><input id="lpass" type="password" dir="ltr" autocomplete="${m==='up'?'new-password':'current-password'}" placeholder="${m==='up'?'٨ أحرف أو أكثر':''}">`}
+  <label for="lemail">البريد الإلكتروني</label><input id="lemail" type="email" autocomplete="email" dir="ltr">
+  ${m==='forgot'?'':`<label for="lpass">كلمة المرور</label><input id="lpass" type="password" dir="ltr" autocomplete="${m==='up'?'new-password':'current-password'}" placeholder="${m==='up'?'٨ أحرف أو أكثر':''}">`}
   <button id="lgo" style="width:100%;margin-top:14px">${m==='up'?'أنشئ حسابي':m==='forgot'?'أرسل لي الرابط':'دخول'}</button>
   <div class="msg ${note&&note.ok?'ok show':note?'bad show':''}" id="lmsg">${note?note.t:''}</div>
   <p class="small" style="text-align:center;margin-top:14px">${m==='in'?'<a href="#" data-m="up">جديد هنا؟ أنشئ حسابًا</a> · <a href="#" data-m="forgot">نسيت كلمة المرور؟</a>':'<a href="#" data-m="in">لديّ حساب بالفعل</a>'}</p>
