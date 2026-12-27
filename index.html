@@ -3650,7 +3650,7 @@ if(window.SBLeague){
    Opens over the page. Uses the child's own word list, voice, stars and healthy break.
    A word spelt with no mistakes counts like in the other games; one slip counts for nothing;
    two or more slips make it a tricky word. The game is NOT one of the activities needed for the semi-final. */
-var SQ_KEYS={buz:'g0',hon:'g1',bum:'g23',cha:'g45'},SQ_V='1';
+var SQ_KEYS={buz:'g0',hon:'g1',bum:'g23',cha:'g45'},SQ_V='2';
 var SQ_WAIT85=false,SQ_T=null,SQ_ST=null;
 function sqKey(){return 'sb-squad-'+(ME?ME.code:'')}
 function sqLocal(){try{const o=JSON.parse(localStorage.getItem(sqKey())||'null');return o&&typeof o==='object'?o:null}catch(e){return null}}
@@ -3667,9 +3667,9 @@ function sqOpen(){if(!sqReady()||document.getElementById('sqwrap')||onBreak())re
  const o=document.createElement('div');o.id='sqwrap';o.setAttribute('role','dialog');o.setAttribute('aria-label','Spell Squad');o.style.cssText='position:fixed;inset:0;z-index:9000;background:#2f8fe6';document.body.appendChild(o);document.documentElement.style.overflow='hidden';
  const fr=document.createElement('iframe');fr.title='Spell Squad';fr.allow='autoplay; fullscreen';fr.style.cssText='border:0;width:100%;height:100%;display:block';let iv=0,done=false;
  const close=()=>{if(done)return;done=true;clearInterval(iv);try{KATE.pause()}catch(e){}if(SQ_ST)sqSave(SQ_ST,true);o.remove();document.documentElement.style.overflow='';window.SQUADCFG=null;if(ME&&V.screen===scr)render();if(SQ_WAIT85){SQ_WAIT85=false;setTimeout(xSemi85,900)}};
- const go=saved=>{if(done)return;SQ_ST=saved;window.SQUADCFG={key:SQ_KEYS[team],team:T(team).name,hero:sqHero(),saved,
-   words:sqWords(team).map(w=>[w,SENT[w]||'',MEAN[w]?String(MEAN[w]).replace(new RegExp('\\b'+w+'\\b','ig'),'____'):'Listen to the word and spell it.']),
-   say:w=>{try{say(w)}catch(e){}},praise:n=>{try{const c=CHEERS[(n||1)-1];if(c)playClip(c[1])}catch(e){}},hush:()=>{try{KATE.pause();speechSynthesis.cancel()}catch(e){}},
+ const go=saved=>{if(done)return;SQ_ST=saved;window.SQUADCFG={key:SQ_KEYS[team],team:T(team).name,hero:sqPick(),saved,
+   words:sqWords(team).map(w=>[w,SENT[w]||'',MEAN[w]?String(MEAN[w]).replace(new RegExp('\\b'+w+'\\b','ig'),'____'):'Listen to the word and spell it.',SENT[w]&&SENT[w]===SENT0[w]?1:0]),
+   say:w=>{try{say(w)}catch(e){}},sent:w=>{try{if(SENT[w])say(SENT[w])}catch(e){}},praise:n=>{try{const c=CHEERS[(n||1)-1];if(c)playClip(c[1])}catch(e){}},hush:()=>{try{KATE.pause();speechSynthesis.cancel()}catch(e){}},
    active:()=>{TACT=Date.now()},save:s=>{if(ME&&ME.code===code)sqSave(s)},close,
    won:()=>{try{const p=prog(team);p.gw=p.gw||{};p.gw.gsquad=(p.gw.gsquad||0)+1;savePR()}catch(e){}},
    word:(w,slips)=>{if(!ME||ME.code!==code||slips===1)return;const s=V.screen;V.screen='gsquad';try{award(team,w,!slips)}finally{V.screen=s}}};
@@ -3679,7 +3679,7 @@ function sqOpen(){if(!sqReady()||document.getElementById('sqwrap')||onBreak())re
  let went=false;const once=r=>{if(went)return;went=true;const s=sqMerge(sqLocal(),r&&r.data&&typeof r.data==='object'?r.data:null)||{};if(!s.t)s.t=Date.now();try{localStorage.setItem(sqKey(),JSON.stringify(s))}catch(e){}go(s)};
  xRun('sb_squad_get',{p_code:code}).then(once);setTimeout(()=>once(null),2500)}
 /* the explorer the child already chose, if it is one of the twelve in the game */
-function sqHero(){try{const s=JSON.stringify(myP().avatar||{});return 'zeno kiro rayan naya lumi sonara ember viola zuri saqr hana skye'.split(' ').find(k=>new RegExp('[":-]'+k+'["-]').test(s))||'zeno'}catch(e){return 'zeno'}}
+function sqPick(){try{const s=JSON.stringify(myP().avatar||{});return 'zeno kiro rayan naya lumi sonara ember viola zuri saqr hana skye'.split(' ').find(k=>new RegExp('[":-]'+k+'["-]').test(s))||'zeno'}catch(e){return 'zeno'}}
 /* the banner at the top of the child's page */
 /* the big picture banner at the top of Today (Ajman Academy). Zuri, Naya and Kiro can all be chosen in the game. */
 const SQ_KEY=(x,y,k,r)=>`<g transform="translate(${x} ${y}) scale(${k}) rotate(${r})"><g class="sqh-k"><circle r="13" fill="none" stroke="#B97400" stroke-width="11"/><path d="M12 0H52M40 0V13M50 0V15" stroke="#B97400" stroke-width="11" stroke-linecap="round" fill="none"/><circle r="13" fill="none" stroke="#FFD23F" stroke-width="6"/><path d="M12 0H52M40 0V13M50 0V15" stroke="#FFD23F" stroke-width="6" stroke-linecap="round" fill="none"/></g></g>`;
