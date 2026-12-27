@@ -1815,7 +1815,11 @@ const WCH=[
  {k:'once',e:'🧊',n:'Frozen Ears',d:'You can hear each word only ONCE. Listen carefully!'},
  {k:'back',e:'🔄',n:'Backwards Bee',d:'Hear the word, then spell it backwards. Brain freeze!'},
  {k:'boss',e:'👑',n:'Ice Boss',d:'3 lives. The timer gets shorter with every word. Can you beat the boss?'}];
-function lvl2(t){const n=(WORDS[t]||[]).length;return PREVIEW&&!!n&&mastered(t)>=n}
+/* Ajman Academy children have the Winter Challenges until the end of this day (Dubai time). Frozen words and stars are kept afterwards. */
+const WCH_TO='2026-12-30';
+function wchOpen(){return isAjac(curSchool())&&dubaiDay()<=WCH_TO}
+function wchOn(){return PREVIEW||wchOpen()}
+function lvl2(t){const n=(WORDS[t]||[]).length;return wchOn()&&!!n&&mastered(t)>=n}
 function iceMap(t){const p=prog(t);p.ice=p.ice||{};return p.ice}
 function iceCount(t){const m=iceMap(t);return (WORDS[t]||[]).filter(w=>(+m[w]||0)>=ICE_RUN).length}
 function iceRank(t){const n=(WORDS[t]||[]).length,m=iceCount(t);let r=0;for(let i=1;i<ICE_P.length;i++)if(n&&m>=Math.max(1,Math.ceil(ICE_P[i]*n)))r=i;return r}
@@ -1833,10 +1837,10 @@ function iceCard(t){const n=WORDS[t.id].length,m=iceCount(t.id),r=iceRank(t.id),
   <div class="rkt">${nx?`<b>${m}</b> frozen words · <b>${need-m}</b> more to <b>${nx.n}</b>`:`All <b>${n}</b> words frozen. You are an <b>Ice Legend</b>!`}</div>
   ${nx?`<div class="rkg">Next ice gear: <b>${nx.g}</b></div>`:''}
   <div class="rkg" style="opacity:.75">A word freezes 🧊 when you spell it right ${ICE_RUN} times in the Winter Challenges · ⭐ ${totalStars()} stars to spend</div></div></div>`}
-function winterPanel(t){if(!PREVIEW)return '';const n=WORDS[t.id].length,m=mastered(t.id);
- if(!lvl2(t.id))return `<div class="wpanel locked"><div class="wplock">🔒</div><div><div class="rkl" style="color:#A5F3FC">LEVEL 2 · WINTER CHALLENGES</div><div class="f" style="font-size:24px;color:#fff">Secure all ${n} words to unlock Level 2</div><div class="rkbar" style="margin-top:8px"><i style="width:${Math.round(m/n*100)}%"></i></div><div class="rkg">${m} of ${n} secure · ${n-m} to go</div></div></div>`;
+function winterPanel(t){if(!wchOn())return '';const n=WORDS[t.id].length,m=mastered(t.id);
+ if(!lvl2(t.id))return `<div class="wpanel locked"><div class="wplock">🔒</div><div><div class="rkl" style="color:#A5F3FC">LEVEL 2 · WINTER CHALLENGES${wchOpen()?' · UNTIL 30 DECEMBER':''}</div><div class="f" style="font-size:24px;color:#fff">Secure all ${n} words to unlock Level 2</div><div class="rkbar" style="margin-top:8px"><i style="width:${Math.round(m/n*100)}%"></i></div><div class="rkg">${m} of ${n} secure · ${n-m} to go</div></div></div>`;
  iceLoad();
- return `<div class="wpanel"><div class="rkl" style="color:#A5F3FC">LEVEL 2 UNLOCKED</div><div class="f" style="font-size:30px;color:#fff;margin:2px 0 12px">❄️ Winter Challenges</div>
+ return `<div class="wpanel"><div class="rkl" style="color:#A5F3FC">LEVEL 2 UNLOCKED${wchOpen()?' · OPEN UNTIL 30 DECEMBER':''}</div><div class="f" style="font-size:30px;color:#fff;margin:2px 0 12px">❄️ Winter Challenges</div>
  <div class="wgrid">${WCH.map(c=>`<button class="wtile" data-wcgo="${c.k}"><div class="we">${c.e}</div><b>${c.n}</b><span>${c.d}</span>${WCB[c.k]?`<em>Best: ${WCB[c.k]}</em>`:''}</button>`).join('')}</div></div>`}
 let WCB={};try{WCB=JSON.parse(localStorage.getItem('sb-wcbest')||'{}')||{}}catch(e){}
 /* ---------- the challenge games ---------- */
@@ -1852,7 +1856,7 @@ function wcTick(){clearInterval(WCT);WCT=setInterval(()=>{if(!WC||V.screen!=='wi
  if(WC.k==='sprint'){const left=Math.max(0,Math.ceil((WC.end-now)/1000));const el=document.getElementById('wctime');if(el)el.textContent=left+'s';if(left<=0){wcFinish()}}
  if(WC.k==='boss'&&!WC.fb){const left=Math.max(0,Math.ceil((WC.wend-now)/1000));const el=document.getElementById('wctime');if(el)el.textContent=left+'s';if(left<=0)wcCheck(true)}},250)}
 function wcCheck(timeUp){if(!WC||WC.done||WC.fb)return;const v=timeUp?(readAns()||''):readAns();if(!v&&!timeUp)return;const w=WC.list[WC.i],ok=!!v&&same(v,wcTarget(w));
- WC.val=v;WC.fb=ok?'ok':(timeUp&&!v?'time':'bad');award(WC.t,w,ok);
+ WC.val=v;WC.fb=ok?'ok':(timeUp&&!v?'time':'bad');/* a wrong backwards answer is not a spelling mistake, so it is not saved as one */if(ok||WC.k!=='back')award(WC.t,w,ok);
  if(ok){WC.score++;iceAdd(WC.t,w);WC.gained++;gGood()}else{WC.missed.push(w);oops();if(WC.k==='boss')WC.lives--}
  render();const fast=WC.k==='sprint';setTimeout(()=>{if(fast&&WC&&WC.fb)wcNext()},ok?650:1400)}
 function wcNext(){if(!WC)return;WC.fb=null;WC.val='';WC.heard=0;WC.i++;
@@ -1949,10 +1953,10 @@ function kGames(){const w=gWins();return `<div class="acts">${GAMES.map(g=>`<div
 function kidView(t){ghKick();if(lvl2(t.id))iceLoad();
  const wk=wkBanner(),fight=fightPanel(),bonus=xGameBanner(),panels=xTeamPanel(t),rest=bonus?panels.replace(bonus,''):panels,semi=xSemiBanner(),live=!!(XS.semi&&XS.semi.online&&XS.semi.open&&!XS.semi.done);
  const h=(x,p)=>`<h2 class="f kh">${x}</h2>${p?`<p class="muted kp">${p}</p>`:''}`,av=avatarSVG(prog(t.id).avatar,72);let b='';
- if(KTAB==='today')b=wk+launchBanner()+todayPanel(t)+(live?rest.replace(semi,''):rest)+sqBanner(t);
+ if(KTAB==='today')b=sqHero(t)+wk+launchBanner()+todayPanel(t)+(live?rest.replace(semi,''):rest);
  else if(KTAB==='learn')b=h('Learn my words')+`<div class="acts">${kAct('data-go="learn"','📖','My word list','See all my words and tap to hear them.')}${kAct('data-go="lcwc"','👀','Look, Cover, Write','Look at the word, cover it, write it, check it!')}${kAct('data-go="miss"','🧩','Missing letters','Find the letters that fell out of the word!')}${kAct('data-go="gap"','📝','Fill the gap','Listen to the sentence and spell the missing word.')}${kAct('data-x="rules"','💡','Spelling rules','Learn the rules behind your words and practise word families.')}${kAct('data-x="sent"','✍️','Use it in a sentence','Choose a word from your list and write your own sentence. +2 ⭐ each!')}</div>`
   +h('Test myself')+`<div class="acts">${kAct('data-go="test"','🎧','Spelling test','Listen to 10 words and spell them.')}${ME.school&&ME.school.premium===false?'':kAct('data-go="realbee"','🏆','Real Bee practice','Practise like the real competition: ask for the meaning and beat the timer!','realbee')}${XS.weekly.length?kAct('data-x="weekly"','🗓️','This week’s words','Monday test, practise, then beat your score on Friday!'):''}${kAct('data-x="family"','🏡','Family challenge','Choose 5 words, lock them, and get tested by a grown-up at home! +5 ⭐')}${kAct('data-glopen="1"','📋','GL Practice','Practise for your GL English test: Test A and Test B.','gl')}</div>`;
- else if(KTAB==='games')b=bonus+h('Spelling games','Pick a game! Every word you spell right wins a ⭐.')+kGames()+(PREVIEW?`<div style="height:18px"></div>${winterPanel(t)}`:'');
+ else if(KTAB==='games')b=bonus+h('Spelling games','Pick a game! Every word you spell right wins a ⭐.')+kGames()+(wchOn()?`<div style="height:18px"></div>${winterPanel(t)}`:'');
  else if(KTAB==='grade')b=lbGradePanel()+hivePanel()+fight;
  else b=(lvl2(t.id)?iceCard(t):rankCard(t))+`<div class="acts" style="grid-template-columns:1fr"><div class="act shop" data-go="avatar"><div class="avact">${av}</div><h3>My avatar & Bee Shop</h3><p>Spend your stars on clothes, hats, pets and more!${lgAj()?' <b>New: 24 explorers to choose from!</b>':''}</p></div></div>`+snowmanPanel();
  return `<div class="row" style="justify-content:space-between;margin-bottom:12px"><button class="back" data-go="home">← Home</button><div class="f" style="font-size:22px">${t.e} ${t.name} · ${t.label}</div></div>
@@ -3677,6 +3681,26 @@ function sqOpen(){if(!sqReady()||document.getElementById('sqwrap')||onBreak())re
 /* the explorer the child already chose, if it is one of the twelve in the game */
 function sqHero(){try{const s=JSON.stringify(myP().avatar||{});return 'zeno kiro rayan naya lumi sonara ember viola zuri saqr hana skye'.split(' ').find(k=>new RegExp('[":-]'+k+'["-]').test(s))||'zeno'}catch(e){return 'zeno'}}
 /* the banner at the top of the child's page */
+/* the big picture banner at the top of Today (Ajman Academy). Zuri, Naya and Kiro can all be chosen in the game. */
+const SQ_KEY=(x,y,k,r)=>`<g transform="translate(${x} ${y}) scale(${k}) rotate(${r})"><g class="sqh-k"><circle r="13" fill="none" stroke="#B97400" stroke-width="11"/><path d="M12 0H52M40 0V13M50 0V15" stroke="#B97400" stroke-width="11" stroke-linecap="round" fill="none"/><circle r="13" fill="none" stroke="#FFD23F" stroke-width="6"/><path d="M12 0H52M40 0V13M50 0V15" stroke="#FFD23F" stroke-width="6" stroke-linecap="round" fill="none"/></g></g>`;
+const SQ_CLOUD=(x,y,k,o)=>`<path transform="translate(${x} ${y}) scale(${k})" opacity="${o||.95}" fill="#fff" d="M20 46a20 20 0 0 1 2-40 30 30 0 0 1 56-6 24 24 0 0 1 42 12 17 17 0 0 1-2 34z"/>`;
+const SQ_SCENE=`<svg class="sqh-bg" viewBox="0 0 1080 340" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><defs><linearGradient id="sqsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E8FE0"/><stop offset=".6" stop-color="#5CC8F5"/><stop offset="1" stop-color="#C9F1FF"/></linearGradient><linearGradient id="sqrock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A8703F"/><stop offset="1" stop-color="#6B4226"/></linearGradient></defs>
+ <rect width="1080" height="340" fill="url(#sqsky)"/><circle cx="800" cy="120" r="150" fill="#FFF3B0" opacity=".55"/><circle cx="800" cy="120" r="95" fill="#FFF7D0" opacity=".8"/>
+ ${SQ_CLOUD(470,30,.8,.75)}${SQ_CLOUD(955,24,.75,.9)}${SQ_CLOUD(20,276,1.1,.8)}${SQ_CLOUD(300,292,.9,.8)}
+ <g transform="translate(985 92)"><path d="M-62 62q62 80 124 0z" fill="url(#sqrock)"/><ellipse cy="62" rx="64" ry="13" fill="#7A5BD0"/><path d="M-34 60V14h22v-14h24v14h22v46z" fill="#5B3FA8"/><path d="M-38 16l15-28 15 28zM8 16l15-28 15 28zM-15 2l15-34 15 34z" fill="#C2418F"/><path d="M-6 60V42a6 6 0 0 1 12 0v18zM-27 26h8v10h-8zM19 26h8v10h-8z" fill="#FFE08A"/></g>
+ <path d="M520 340q30-52 150-60 190-16 330 4 60 10 80 26v30z" fill="#4FB53C"/><path d="M548 340q40-34 150-40 180-12 300 4 52 8 82 24v12z" fill="#7BD657"/>
+ ${SQ_KEY(640,58,1,-28)}${SQ_KEY(900,40,.8,24)}${SQ_KEY(1010,232,.8,-20)}
+ <g fill="#fff"><path class="sqh-s" d="M700 40l4 11 11 4-11 4-4 11-4-11-11-4 11-4z"/><path class="sqh-s" d="M868 84l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path class="sqh-s" d="M604 226l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/></g></svg>`;
+function sqHero(t){if(!sqReady()||!t||t.id!==ME.team)return '';const st=sqStarted(),im=(n,c)=>`<img class="${c}" src="img/explorers/${n}.webp" alt="" onerror="this.remove()">`;
+ return `<section class="sqh" data-squad="1" aria-label="Spell Squad">${SQ_SCENE}<div class="sqh-c" aria-hidden="true">${im('kiro','c3')}${im('zuri','c1')}${im('naya','c2')}</div>
+ <div class="sqh-t"><span class="sqh-n">${st?'🗝️ Your adventure':'🔓 New game unlocked!'}</span><h2 class="f">Spell Squad</h2><p>${st?'The golden keys are waiting for you. Carry on your adventure!':'A 3D adventure with your spelling words. Find the golden keys and beat the monsters!'}</p><button type="button" class="y" data-squad="1">🎮 ${st?'Keep playing':'Play now'} →</button></div></section>`}
+(function(){const s=document.createElement('style');s.textContent=`.sqh{position:relative;min-height:330px;margin:34px 0 20px;border-radius:30px;border:5px solid #FFC927;background:#5CC8F5;cursor:pointer;display:flex;align-items:center;box-shadow:0 10px 26px rgba(20,60,120,.28)}.sqh-bg{position:absolute;inset:0;width:100%;height:100%;border-radius:25px;display:block}
+.sqh-t{position:relative;z-index:3;width:47%;padding:22px 0 24px 32px}.sqh-n{display:inline-block;background:#E5324B;color:#fff;font-weight:800;font-size:17px;border-radius:999px;padding:6px 16px;transform:rotate(-2deg);box-shadow:0 3px 0 #A91D33}.sqh h2{margin:10px 0 4px;font-size:clamp(44px,6vw,68px);line-height:1;color:#FFD93B;-webkit-text-stroke:9px #14284F;paint-order:stroke fill;letter-spacing:.5px}.sqh p{margin:0 0 16px;font-size:20px;font-weight:800;line-height:1.35;color:#0F2347;background:rgba(255,255,255,.86);border-radius:16px;padding:10px 14px}.sqh .y{font-size:24px;padding:14px 30px}
+.sqh-c{position:absolute;z-index:2;right:0;bottom:0;top:-34px;width:52%;pointer-events:none}.sqh-c img{position:absolute;bottom:10px;width:auto;filter:drop-shadow(0 8px 8px rgba(10,30,60,.3))}.sqh-c .c1{height:88%;left:0;bottom:34px;animation:sqhop 2.6s ease-in-out infinite}.sqh-c .c2{height:98%;left:35%;animation:sqhop 3.4s -.8s ease-in-out infinite}.sqh-c .c3{height:88%;right:0;animation:sqhop 3s -1.6s ease-in-out infinite}
+@keyframes sqhop{50%{transform:translateY(-8px)}}.sqh-k{animation:sqhk 2.8s ease-in-out infinite}@keyframes sqhk{50%{transform:translateY(-9px) rotate(8deg)}}.sqh-s{animation:sqhs 1.9s ease-in-out infinite}@keyframes sqhs{50%{opacity:.25}}.sqh:hover .y{filter:brightness(1.05)}
+@media(max-width:900px){.sqh-t{width:50%;padding-left:22px}.sqh-c{width:49%}.sqh-c .c1{height:70%}.sqh-c .c2{height:80%;left:30%}.sqh-c .c3{height:70%}}
+@media(max-width:640px){.sqh{display:block;min-height:0;margin-top:26px;border-radius:24px}.sqh-bg{height:236px;border-radius:19px 19px 0 0}.sqh{background:#14284F}.sqh-c{left:0;right:0;width:auto;top:-24px;bottom:auto;height:256px}.sqh-c .c1{height:200px;left:2%}.sqh-c .c2{height:236px;left:50%;margin-left:-72px}.sqh-c .c3{height:204px;right:1%}.sqh-t{width:auto;padding:216px 14px 18px;text-align:center}.sqh h2{font-size:46px;margin-top:8px}.sqh p{font-size:17px;background:none;color:#fff;padding:0 4px}.sqh .y{width:100%}}
+@media(prefers-reduced-motion:reduce){.sqh-c img,.sqh-k,.sqh-s{animation:none!important}}`;document.head.appendChild(s)})();
 function sqBanner(t){if(!sqReady()||!t||t.id!==ME.team)return '';const st=sqStarted(),aj=isAjac(curSchool());
  return `<div class="xban sqban ${st?'go':''}"><img src="spellsquad.jpg" alt=""><div style="flex:1"><div class="sqk">${st?'🗝️ SPELL SQUAD':aj?'🔓 NEW GAME UNLOCKED!':'✨ NEW GAME'}</div><b class="f">${st?'Carry on your adventure!':'Spell Squad'}</b><div>${st?'The golden keys are waiting for you.':'A 3D adventure with your spelling words. Find the golden keys and beat the monsters!'}</div></div><button class="y" data-squad="1">🎮 ${st?'Keep playing':'Play now'} →</button></div>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-squad]')){e.preventDefault();sqOpen()}});
