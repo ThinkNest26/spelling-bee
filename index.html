@@ -1578,7 +1578,7 @@ function champSplash(){if(wkOnly())return;if(CHAMP_DONE||document.getElementById
   tr.insertAdjacentHTML('beforebegin',im('rayan','s1 wide')+im('naya','')+`<div class="nyj">${im('joya','')}</div>`);tr.insertAdjacentHTML('afterend',im('zeno','')+im('skye','s2')+im('zuri','s3 wide'));
   o.querySelector('.chmsg').innerHTML=`Happy New Year <b class="nyy">202<b class="nyd"><i class="s">7</i></b></b>${nm}!<br><span>${dl>0&&isAjac(sc)?'The semi-finals are nearly here!':'New year, new words to master!'}</span>`;
   o.querySelector('.chsub').innerHTML=`${dl>0&&isAjac(sc)?'Practise more every day to earn your place in the semi-finals. Already in? Keep practising to stay sharp!':'Start the year strong and practise a few words every day.'} The <b>${esc(champWho(sc))}</b> could be <b>YOU!</b>&nbsp;🐝`;
-  o.querySelector('#chenter').textContent='🎉 Let’s start practising!';
+  o.querySelector('#chenter').textContent='Let’s start practising!';
   o.insertAdjacentHTML('beforeend',nySkyline())}
  /* semi-finals countdown (Ajman Academy only): shows on the New Year screen and the normal one, and stops by itself on 14 January */
  const left=winterDays();if(left>0&&isAjac(sc))o.querySelector('.chsub').insertAdjacentHTML('afterend',`<div class="wcount">⏳ Only <b>${left}</b> ${left===1?'day':'days'} left until the semi-finals!</div>`);
