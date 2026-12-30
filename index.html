@@ -1986,13 +1986,15 @@ function snowmanSVG(n,s){const id='sm'+Math.random().toString(36).slice(2,7);
  ${n>=5?`<path d="M110 70 L136 76 L110 76 Z" fill="#F97316" stroke="#C2410C" stroke-width="1.2"/>`:''}
  ${n>=8?`<path d="M84 52 Q110 22 136 52 Z" fill="#1D3F7A" stroke="#1F2333" stroke-width="1.5"/><rect x="82" y="48" width="56" height="10" rx="4" fill="#F5B700" stroke="#1F2333" stroke-width="1.5"/><circle cx="110" cy="30" r="7" fill="#FFD54A" stroke="#1F2333" stroke-width="1.5"/>`:''}
  </svg>`}
-function snowmanPanel(){if(!ME||!winterNow()||!PREVIEW)return '';const n=Math.min(10,snowDays()),next=SNOW_PARTS[n];
+/* 31 Dec 2026: Build a Snowman and the Class Snowball Fight were removed for everyone, preview devices included. */
+const SNOW_ON=false;
+function snowmanPanel(){if(!SNOW_ON||!ME||!winterNow())return '';const n=Math.min(10,snowDays()),next=SNOW_PARTS[n];
  return `<div class="snowpanel"><div class="smpic">${snowmanSVG(n,150)}</div><div style="flex:1;min-width:220px">
   <div class="rkl" style="color:#A5F3FC">WINTER BREAK · BUILD A SNOWMAN</div><div class="f" style="font-size:28px;color:#fff;margin:2px 0 6px">${n>=10?'Your snowman is finished! ⛄':`Day ${n} of 10`}</div>
   <div class="smdots">${SNOW_PARTS.map((x,i)=>`<i class="${i<n?'on':''}" title="${x}"></i>`).join('')}</div>
   <p class="rkt" style="margin:8px 0 0">${n>=10?'Snow Champion! You practised on 10 days of the break. Legendary!':`Practise <b>${goalFor(ME.team)} words</b> on any day of the break to add the next piece${n?'':' and start your snowman'}.`}</p>
   ${n<10?`<p class="rkg">Next piece: <b>${next}</b></p>`:''}<div class="row" style="gap:8px;margin-top:10px"><button class="w" style="font-size:14px;padding:6px 14px" data-snowprev="1">Preview: add a day</button><button class="w" style="font-size:14px;padding:6px 14px" data-snowprev="0">Preview: reset</button></div></div></div>`}
-function snowCheck(){if(!ME||!winterNow()||V.screen!=='team'||!PREVIEW)return;if(document.querySelector('#champ,#newsx,#sbbreak,.smodal,.vback,.party,.kspov,#lvup'))return;let nd=false;try{nd=localStorage.getItem(newsKey())!=='1'}catch(e){}if(nd)return;const k='sb-snowman-'+ME.code,n=Math.min(10,snowDays());let seen=null;try{seen=localStorage.getItem(k)}catch(e){}
+function snowCheck(){if(!SNOW_ON||!ME||!winterNow()||V.screen!=='team')return;if(document.querySelector('#champ,#newsx,#sbbreak,.smodal,.vback,.party,.kspov,#lvup'))return;let nd=false;try{nd=localStorage.getItem(newsKey())!=='1'}catch(e){}if(nd)return;const k='sb-snowman-'+ME.code,n=Math.min(10,snowDays());let seen=null;try{seen=localStorage.getItem(k)}catch(e){}
  try{localStorage.setItem(k,String(n))}catch(e){}if(seen===null||n<=+seen)return;
  const o=document.getElementById('lvup');if(o)o.remove();const d=document.createElement('div');d.id='lvup';d.className='lvup';
  d.innerHTML=`<div class="lvbox" style="border-color:#A5F3FC;box-shadow:0 0 60px rgba(125,211,252,.5)"><div class="rkl" style="font-size:15px;color:#A5F3FC">${n>=10?'SNOWMAN FINISHED!':'NEW SNOWMAN PIECE!'}</div><div class="lvbee">${snowmanSVG(n,190)}</div><div class="f lvn" style="color:#fff">${n>=10?'Snow Champion!':SNOW_PARTS[n-1]}</div><p>${n>=10?'10 days of practice. Your snowman is complete!':'Day '+n+' of 10. Come back tomorrow for the next piece!'}</p><button class="y" id="lvok">Cool! →</button></div>`;
@@ -2000,7 +2002,7 @@ function snowCheck(){if(!ME||!winterNow()||V.screen!=='team'||!PREVIEW)return;if
 
 /* ===================== ❄️ CLASS SNOWBALL FIGHT (classes in the same grade, every week) ===================== */
 const FIGHT_TO='2027-01-31';
-function fightOn(){const d=dubaiDay();return PREVIEW&&d>=WINTER_FROM&&d<=FIGHT_TO}
+function fightOn(){const d=dubaiDay();return SNOW_ON&&d>=WINTER_FROM&&d<=FIGHT_TO}
 let SNQ=0,SNSEND=false,SB_F={d:null,busy:false,at:0,code:null};
 function snowHit(team,ok){if(!ok||!ME||team!==ME.team||!fightOn())return;SNQ++;snowFly();clearTimeout(snowHit.t);snowHit.t=setTimeout(snowSend,1500)}
 async function snowSend(){if(SNSEND||!SNQ||!ME)return;SNSEND=true;try{while(SNQ>0){const n=Math.min(5,SNQ);SNQ-=n;const r=await xRun('sb_snow_hit',{p_code:ME.code,p_n:n});if(!r){SNQ+=n;break}}}finally{SNSEND=false}SB_F.at=0}
