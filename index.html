@@ -1535,11 +1535,11 @@ function champSplash(){if(wkOnly())return;if(CHAMP_DONE||document.getElementById
   <p class="chsub">Practise every day. It could be <b>YOU!</b> 🐝</p>
   <button class="chenter" id="chenter">🏆 Enter the Spelling Bee</button></div>`;
  const WIN=winterNow();
- if(WIN){o.classList.add('winter');const nm=ME&&ME.first_name?', '+esc(ME.first_name):'',dl=winterDays();o.setAttribute('aria-label','Happy winter break! Keep practising!');
-  o.querySelector('.chmsg').innerHTML=`❄️ Happy Winter Break${nm}! ❄️<br><span>Keep those spellings sparkling!</span>`;
-  o.querySelector('.chsub').innerHTML=`Snow way you’re stopping now! 😄 A few words a day keeps your brain bee-utifully sharp. The <b>${esc(champWho(sc))}</b> could be <b>YOU!</b> 🐝`;
-  if(dl>0&&isAjac(sc))o.querySelector('.chsub').insertAdjacentHTML('afterend',`<div class="wcount">⏳ Semi-finals in <b>${dl}</b> days. Let’s get ready!</div>`);
-  o.querySelector('#chenter').textContent='❄️ Let’s go, snow champion!';
+ if(WIN){o.classList.add('winter');const nm=ME&&ME.first_name?', '+esc(ME.first_name):'',dl=winterDays();o.setAttribute('aria-label','Happy New Year 2027! Keep practising!');
+  o.querySelector('.chmsg').innerHTML=`🎉 Happy New Year 2027${nm}!<br><span>${dl>0&&isAjac(sc)?'The semi-finals are nearly here!':'New year, new words to master!'}</span>`;
+  o.querySelector('.chsub').innerHTML=`${dl>0&&isAjac(sc)?'Practise more every day to earn your place in the semi-finals. Already in? Keep practising to stay sharp!':'Start the year strong and practise a few words every day.'} The <b>${esc(champWho(sc))}</b> could be <b>YOU!</b> 🐝`;
+  if(dl>0&&isAjac(sc))o.querySelector('.chsub').insertAdjacentHTML('afterend',`<div class="wcount">⏳ Only <b>${dl}</b> days left until the semi-finals!</div>`);
+  o.querySelector('#chenter').textContent='🎉 Let’s start practising!';
   o.insertAdjacentHTML('beforeend',`<svg class="snowdrift" viewBox="0 0 1200 90" preserveAspectRatio="none"><path d="M0 50 Q150 10 300 45 T600 40 T900 48 T1200 35 V90 H0Z" fill="#EAF5FF"/><path d="M0 70 Q200 40 400 66 T800 60 T1200 62 V90 H0Z" fill="#FFFFFF"/></svg>`)}
  document.body.appendChild(o);const sky=o.querySelector('.chsky');if(WIN)snowFall(sky,70);
  /* browsers (Safari on Mac and iPhone above all) only allow sound after a tap, so the fireworks start when Enter is tapped:
