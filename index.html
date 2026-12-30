@@ -617,7 +617,7 @@ const DATES=[
  ['23 Nov – 4 Dec','Launch & sign-up','Find out about the Spelling Bee in assembly and sign up with your class teacher.'],
  ['Dec – Jan','Practice time','Practise your word list at home and at school — use this website every day!'],
  ['Dec – Jan','Reach the semi-final','Secure 85% of your words on this website and you’re in the semi-final!'],
- ['14–15 Jan','Online semi-finals','Thursday 14 and Friday 15 January: spell your words on this website. The best scores go to the Grand Final.'],
+ ['14–15 Jan','Online semi-finals','Thursday 14 and Friday 15 January: spell your words on this website. Spell 85% of them right and you’re in the Grand Final!'],
  ['22 Jan','Grand Final 🏆','Spellers meet on stage with families watching. Champions are crowned!'],
  ['Week of 25 Jan','Celebration','Certificates for everyone who took part and trophies for our champions.']];
 const RULES=['The pronouncer says your word, uses it in a sentence, then says it again.','You can ask to hear the word again, its meaning, or the sentence.','Say the word, spell it letter by letter, then say the word again.','You have up to 1 minute to finish spelling — watch the timer on the big screen.','Once you say a letter you can’t change it — so take your time!','If you miss a word, you are out at the end of that round. Well done for trying!','The last speller standing spells one more word to become champion.'];
@@ -1134,7 +1134,7 @@ function semiRulesList(g){const secs=+g<=1?90:60;return [
  ['🔊','Listening','You can hear each word <b>up to 3 times</b>, and ask for the <b>sentence</b> and the <b>meaning</b> once each.'],
  ['🙋','Do it on your own','No help from anyone, no books and no other apps or tabs. <b>Stay on the semi-final page</b> until you finish. Your teacher can see if you leave it.'],
  ['🎧','Be ready','Find a quiet place, turn the sound up or use headphones, charge your device and make sure the internet is working.'],
- ['🏆','Results','The best scores go to the <b>Grand Final on 22 January</b>. If scores are the same, the quicker time wins. Your teacher will tell you the results.']]}
+ ['🏆','Results',isAjac(curSchool())?'Spell <b>85% or more</b> of the words right and you go to the <b>Grand Final on 22 January</b>. Your teacher will tell you the results.':'The best scores go to the <b>Grand Final on 22 January</b>. If scores are the same, the quicker time wins. Your teacher will tell you the results.']]}
 function semiRulesShow(then,g){g=g??(ME?ME.grade:3);if(document.getElementById('semirules'))return;const L=semiRulesList(g);
  const o=document.createElement('div');o.id='semirules';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Semi-final rules');
  o.style.cssText='position:fixed;inset:0;z-index:9980;background:rgba(31,42,68,.55);display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto';
@@ -1364,6 +1364,8 @@ const XSF={online:{e:'💻',t:'Online semi-final',d:'On your semi-final day, you
  out:{e:'🎤',t:'Spelling rounds',d:'You take turns to spell a word out loud. Spell it right and you stay in. A mistake means you’re out. The last spellers standing go to the Grand Final!'},
  written:{e:'📝',t:'Written round, then out loud',d:'First, everyone writes some words. The spellers with the best scores then spell out loud on stage, and the best go to the Grand Final!'},
  points:{e:'⭐',t:'Points rounds',d:'Everyone spells the same number of words out loud. You get a point for each word you spell right. The highest scores go to the Grand Final!'}};
+/* Ajman Academy: everyone who spells 85% of the semi-final words goes to the Grand Final (other schools: the best few scores) */
+function semiPass(n){return Math.ceil(n*0.85-1e-9)}
 function xSemiDays(){const m=XS.semi;if(!m||!m.day)return null;return Math.round((Date.parse(String(m.day).slice(0,10)+'T12:00:00Z')-Date.parse(dubaiDay()+'T12:00:00Z'))/864e5)}
 function xSemiEnd(){const m=XS.semi;return m&&(m.day_end||m.day)?String(m.day_end||m.day).slice(0,10):null}
 function xSemiWhen(){const m=XS.semi,n=xSemiDays();if(n===null)return SEMI_DATES;const s=String(m.day).slice(0,10),e=xSemiEnd(),d=xDay(s)+(e&&e!==s?' – '+xDay(e):'');const td=dubaiDay();return n>1?`${d} · in ${n} days`:n===1?`${d} · starts tomorrow!`:td<=e?`${d} · open now! 🎉`:`${d}`}
@@ -1374,7 +1376,7 @@ function xSemiBanner(){const m=XS.semi;if(!m)return '';const n=xSemiDays(),e=xSe
 function xSemiWords(){const t=V.team;const own=(WORDS[t]||[]).slice().sort((a,b)=>semiDiff(a)-semiDiff(b)),n=own.length;
  const lo=own.slice(0,Math.ceil(n/2)),mid=own.slice(Math.ceil(n/2),Math.ceil(n*0.8)),hi=own.slice(Math.ceil(n*0.8));
  return shuffle(lo).slice(0,4).concat(shuffle(mid).slice(0,4),shuffle(hi).slice(0,4))}
-function xSemiView(){const m=XS.semi;if(!m)return xHead('🏅 Semi-final')+'<div class="panel">Keep practising! Your teacher will tell you about the semi-finals.</div>';const f=XSF[m.format]||XSF.out;
+function xSemiView(){const m=XS.semi;if(!m)return xHead('🏅 Semi-final')+'<div class="panel">Keep practising! Your teacher will tell you about the semi-finals.</div>';let f=XSF[m.format]||XSF.out;const p85=m.online&&isAjac(curSchool());if(p85)f=Object.assign({},f,{d:f.d.replace('The best scores go to the Grand Final.','Spell 85% or more of the words right and you go to the Grand Final!')});
  if(m.online&&m.done)return xHead('🏅 Semi-final')+`<div class="panel semip"><div style="font-size:72px">🎉</div><h2 style="font-size:32px;margin:4px 0">Semi-final done, ${esc(ME.first_name)}!</h2><div class="big" style="font-size:44px;margin:10px 0">${m.score} / ${m.total}</div><p class="f" style="font-size:20px">Well done for taking part! Your teacher will tell you who goes to the Grand Final on 22 January. 🏆</p><div class="row" style="margin-top:16px"><button class="w" data-go="team">Back to my bee</button></div></div>`;
  if(m.online&&m.open)return xHead('🏅 Semi-final')+`<div class="panel semip"><div style="font-size:72px">✏️</div><h2 style="font-size:34px;margin:4px 0">It’s your semi-final, ${esc(ME.first_name)}!</h2>
   <p class="f" style="font-size:21px;margin:8px 0">You will hear <b>${m.n} words</b>. Listen, then type each one.</p>
@@ -1383,7 +1385,7 @@ function xSemiView(){const m=XS.semi;if(!m)return xHead('🏅 Semi-final')+'<div
   <div class="row" style="margin-top:18px"><button class="y" data-x="stest" style="font-size:24px;padding:16px 32px">✏️ ${semiSaved(m)?'Carry on my semi-final':'Start my semi-final'}</button></div></div>`;
  return xHead('🏅 Semi-final')+`<div class="panel semip"><div style="font-size:72px">🏅</div><h2 style="font-size:34px;margin:4px 0">You’re in the semi-final, ${esc(ME.first_name)}!</h2>
   <p class="f" style="font-size:22px;margin:6px 0">📅 ${esc(xSemiWhen())}${m.place?`<br>📍 ${esc(m.place)}`:''}</p>
-  <p class="muted">${m.count} spellers from ${m.grade===0?'KG2':'Grade '+m.grade} · the best ${m.finalists} go to the Grand Final 🏆</p>
+  <p class="muted">${m.count} spellers from ${m.grade===0?'KG2':'Grade '+m.grade}${p85?`<br><b>${m.n?`Spell ${semiPass(m.n)} or more of the ${m.n} words right (85%)`:'Spell 85% or more of the words right'} to reach the Grand Final 🏆</b>`:` · the best ${m.finalists} go to the Grand Final 🏆`}</p>
   <div class="sxrule" style="text-align:left"><div class="sxrt"><span>${f.e}</span><b>How your semi-final works: ${esc(f.t)}</b><button class="w sm" data-say="${esc(f.d)}">🔊</button></div><div class="sxtip">${esc(f.d)}</div></div>
   ${m.notes?`<div class="sxgrown" style="text-align:left">📣 <b>From your teacher:</b> ${esc(m.notes)}</div>`:''}
   <div class="sxrule" style="text-align:left;background:#F0FDF4;border-color:#BBF7D0"><div class="sxrt"><span>🌟</span><b>Top tips on the day</b></div><ol class="sxsteps" style="font-size:17px;margin:4px 0 0">
