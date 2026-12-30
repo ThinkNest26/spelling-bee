@@ -1172,21 +1172,19 @@ function xSemi85Bar(){if(!ME||XS.semi||s85Done()||!isAjac(curSchool()))return ''
   <div style="margin-top:10px"><b>2.</b> Finish every activity once (Look, Cover, Write and Missing letters with <b>all</b> your words): <b>${dn} of ${req.length}</b> done${dn===req.length?' ✅':''}</div>
   <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${req.map(([id,e,nm])=>`<span style="font-size:14px;padding:3px 9px;border-radius:20px;border:1px solid ${d.has(id)?'#86EFAC':'#F1D27A'};background:${d.has(id)?'#DCFCE7':'#fff'};font-weight:700">${d.has(id)?'✅':e} ${esc(nm)}${!d.has(id)&&(id==='lcwca'||id==='missa')?` · ${actDoneN(id)}/${actTarget(id).length}`:''}</span>`).join('')}</div>
   <div class="muted small" style="margin-top:6px">The family challenge and Race a friend are optional.</div></div></div>`}
-/* 💪 "nearly there" message: Ajman Academy children who are close to the semi-final but not in yet. Once a day, until the semi-finals start.
+/* 💪 "nearly there" message: Ajman Academy children who are close to the semi-final but not in yet. Every time they sign in or open the website (once per visit), until the semi-finals start.
    Close = about half of the words they need are secure, or their warm-up words would take them there. The semi-final rule itself is not changed. */
 let NEAR_CODE='';
-function nearKey(){return 'sb-near-'+ME.code}
 function nearInfo(){if(!ME||!isAjac(curSchool())||XS.semi||s85Done())return null;const t=ME.team,n=(WORDS[t]||[]).length,days=winterDays();if(n<10||days<1||dubaiDay()<LAUNCH)return null;
  const need=s85Need(),have=Math.min(semiCount(t),need),warm=warmCount(t),acts=actsLeft(),left=need-have;if(!left&&!acts.length)return null;
  if(!(have>=need*.45||(have>=need*.25&&have+warm>=need)))return null;return {need,have,warm,left,acts,days}}
 async function nearCheck(){if(!ME||NEAR_CODE===ME.code||!db()||!['home','team'].includes(V.screen)||!isAjac(curSchool())||s85Done())return;const code=NEAR_CODE=ME.code;
- try{if(localStorage.getItem(nearKey())===dubaiDay())return}catch(e){}
  try{await secLoad();for(let i=0;i<40&&XS.code!==code;i++){if(!XS.loading)await xLoad();else await new Promise(r=>setTimeout(r,300));if(!ME||ME.code!==code)return}
   if(XS.code!==code)return;await actLoad();await actwLoad()}catch(e){return}
  const go=()=>{if(!ME||ME.code!==code)return;let news=false;try{news=V.screen==='team'&&localStorage.getItem(newsKey())!=='1'}catch(e){}
   if(news||document.querySelector('#champ,#newsx,#s85,#sbbreak,#semirules,#sqwrap,#lvup,#party,.party,.smodal,.vback,.kspov')||!['home','team'].includes(V.screen)){setTimeout(go,1500);return}
   const x=nearInfo();if(x)nearShow(x)};setTimeout(go,700)}
-function nearShow(x){if(document.getElementById('nearup'))return;try{localStorage.setItem(nearKey(),dubaiDay())}catch(e){}
+function nearShow(x){if(document.getElementById('nearup'))return;
  const pc=Math.round(x.have/x.need*100),A=x.acts.length,close=!x.left||pc>=75,per=Math.ceil(x.left/x.days),wd=k=>k===1?'word':'words';
  const line=x.left?`You’ve already secured <b>${x.have}</b> words. ${close?'Just':'Secure'} <b>${x.left} more</b>${A?` and finish <b>${A} ${A===1?'activity':'activities'}</b>`:''} and you’re in the semi-final!`:`All the words you need are secure! Just finish <b>${A} ${A===1?'activity':'activities'}</b> and you’re in the semi-final!`;
  const d=document.createElement('div');d.id='nearup';d.className='party';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','nearT');
