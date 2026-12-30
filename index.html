@@ -234,24 +234,40 @@ button.mv{font-size:28px;padding:10px 34px}
 .wtile:hover{transform:translateY(-3px);background:rgba(255,255,255,.14)}.wtile .we{font-size:34px}.wtile b{font:700 20px Fredoka,Nunito,sans-serif}.wtile span{font-size:14px;color:#CFE6FA}.wtile em{font-style:normal;font-size:13px;font-weight:800;color:#FFD54A}
 .wstat{background:rgba(255,255,255,.12);border-radius:999px;padding:6px 14px;font-weight:800;font-size:18px}
 .wpanel .ans{max-width:480px}.wpanel .fb{max-width:520px;margin:12px auto 0}
-/* ❄️ winter-break opening screen */
-#champ.winter{background:radial-gradient(circle at 50% 30%,#3B6FB6 0%,#1D3F7A 50%,#0C1C42 100%)!important}
-#champ.winter .chrays{opacity:.35}
-#champ.winter .chtro{width:min(170px,34vw,22vh)}
-#champ.winter .chmsg{font-size:clamp(28px,4.6vw,54px);margin:10px 0 6px}
-#champ.winter .chmsg span{display:block;font-size:.62em;margin-top:4px}
-#champ.winter .chsub{font-size:clamp(16px,2.1vw,22px)}
-#champ.winter .chenter{margin-top:16px}
-#champ.winter .chmsg{color:#fff;text-shadow:0 4px 0 #2B5FA8,0 0 28px rgba(165,215,255,.9),0 10px 30px rgba(0,0,0,.45)}
-#champ.winter .chmsg span{color:#FFD54A;text-shadow:0 4px 0 #9A5F0E,0 10px 30px rgba(0,0,0,.45)}
-#champ.winter .chsub{color:#E3F1FF;max-width:760px;margin:0 auto}
-#champ.winter .chtro{filter:drop-shadow(0 0 30px rgba(190,230,255,.9)) drop-shadow(0 14px 20px rgba(0,0,0,.45))}
-#champ.winter .chenter{background:linear-gradient(180deg,#FFFFFF,#CFE9FF);color:#1D3F7A;border-color:#fff;box-shadow:0 7px 0 #5B8FCB,0 0 36px rgba(190,230,255,.85)}
-#champ .wcount{display:inline-block;margin-top:14px;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 18px;color:#fff;font-weight:800;font-size:clamp(15px,2vw,19px);animation:chrise .9s ease-out 1.2s both}
+/* 🎉 New Year opening screen: midnight sky, gold confetti, skyline and the explorers around the trophy */
+#champ.newyear{background:radial-gradient(ellipse 90% 60% at 50% 104%,#F2A65A 0%,rgba(214,92,122,.75) 34%,rgba(214,92,122,0) 72%),linear-gradient(180deg,#120B33 0%,#2B1460 48%,#5A2272 100%)!important}
+#champ.newyear .chrays{opacity:.55;top:26%}
+#champ.newyear .nyrow{display:flex;align-items:flex-end;justify-content:center;height:min(35vh,22.5vw,330px);position:relative;z-index:2;margin-top:4vh;animation:chrise .8s ease-out both}
+#champ.newyear .nyrow::after{content:'';position:absolute;left:4%;right:4%;bottom:-9px;height:22px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,213,74,.6),rgba(255,213,74,0) 70%);z-index:-1}
+#champ.newyear .nyrow img{height:100%;width:auto;margin:0 -1.1vh;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4));animation:nybob 2.6s ease-in-out infinite}
+#champ.newyear .nyrow img:nth-of-type(even){animation-delay:-1.3s}
+#champ.newyear .nyrow .s1{height:92%}#champ.newyear .nyrow .s2{height:74%}#champ.newyear .nyrow .s3{height:84%}
+#champ.newyear .chtro{width:auto;height:64%;margin:0 .6vh;flex:none;animation:chpop 1s cubic-bezier(.2,1.6,.4,1)}
+#champ.newyear .chtro svg{height:100%;width:auto}
+@keyframes nybob{50%{transform:translateY(-6px)}}
+#champ.newyear .chmsg{font-size:clamp(27px,4.6vw,54px);margin:14px 0 6px;color:#fff;text-shadow:0 4px 0 #7A2E86,0 0 28px rgba(255,190,120,.7),0 10px 30px rgba(0,0,0,.45)}
+#champ.newyear .chmsg span{display:block;font-size:.62em;margin-top:4px;color:#FFD54A;text-shadow:0 3px 0 #9A5F0E,0 10px 30px rgba(0,0,0,.45)}
+#champ.newyear .chsub{font-size:clamp(16px,2.1vw,22px);color:#FFF3E2;max-width:760px;margin:0 auto;text-shadow:0 2px 6px rgba(20,8,50,.7)}
+#champ.newyear .chenter{margin-top:16px}
 .snowf{position:absolute;top:-40px;color:#fff;pointer-events:none;user-select:none;text-shadow:0 0 8px rgba(200,235,255,.9);animation:snowfall linear infinite}
 @keyframes snowfall{0%{transform:translate(0,-40px) rotate(0)}50%{transform:translate(var(--sx),50vh) rotate(180deg)}100%{transform:translate(0,105vh) rotate(360deg)}}
-.snowdrift{position:absolute;left:0;right:0;bottom:-2px;width:100%;height:70px;pointer-events:none;z-index:1}
 @media (prefers-reduced-motion:reduce){.snowf{animation-duration:30s!important}}
+.nyj{position:relative;height:100%;margin:0 -1.1vh;z-index:3;animation:nybob 2.6s ease-in-out infinite}
+#champ.newyear .nyj img{margin:0;animation:none;display:block}
+.nyn{position:absolute;font:700 clamp(34px,min(11vh,7.5vw),92px)/1 Fredoka,Nunito,sans-serif;margin:0;transform:translate(-50%,-100%);-webkit-text-stroke:.12em #fff;paint-order:stroke fill;filter:drop-shadow(0 4px 5px rgba(20,8,50,.55))}
+.nyn b{display:block;font-weight:700;animation:nyweigh .9s ease-in-out infinite alternate}
+.nyn.n6{left:4%;top:7%;color:#8E6BD8}.nyn.n7{left:96%;top:9%;color:#F5A400}.nyn.n7 b{animation-delay:-.9s}
+@keyframes nyweigh{from{transform:translateY(-16%)}to{transform:translateY(14%)}}
+.nyd{position:relative;display:inline-block;font-weight:inherit}.nyd i{font-style:normal;display:inline-block}.nyd .o{position:absolute;left:0;top:0;color:#CDB6FF}
+.nystar{position:absolute;border-radius:50%;background:#FFF6D6;animation:nytw 3s ease-in-out infinite}
+@keyframes nytw{50%{opacity:.2}}
+.nyconf{position:absolute;top:-30px;border-radius:2px;animation:nyfall linear infinite}
+@keyframes nyfall{0%{transform:translate(0,-30px) rotate(0) rotateX(0)}50%{transform:translate(var(--sx),52vh) rotate(200deg) rotateX(360deg)}100%{transform:translate(0,106vh) rotate(400deg) rotateX(720deg)}}
+.nysky{position:absolute;left:0;bottom:-2px;width:100%;height:clamp(80px,17vh,150px);pointer-events:none;z-index:1}
+@media (max-width:620px){#champ.newyear .nyrow{height:min(24vh,31vw,190px)}#champ.newyear .nyrow .wide{display:none}}
+@media (max-height:480px){#champ.newyear .nyrow{height:28vh}#champ.newyear .chmsg{font-size:24px;margin:6px 0 2px}#champ.newyear .chsub{font-size:14px}#champ.newyear .chenter{font-size:18px;padding:8px 24px;margin-top:8px}#champ.newyear .wcount{margin-top:6px;padding:3px 14px}}
+@media (prefers-reduced-motion:reduce){.nyconf{animation-duration:30s!important}.nystar,#champ.newyear .nyrow,#champ.newyear .nyrow img{animation:none}}
+#champ .wcount{display:block;width:fit-content;margin:14px auto 0;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 18px;color:#fff;font-weight:800;font-size:clamp(15px,2vw,19px);animation:chrise .9s ease-out 1.2s both}
 
 @keyframes pin{from{opacity:0}}@keyframes pout{to{opacity:0}}
 .party .cf{position:absolute;top:-30px;width:12px;height:16px;border-radius:3px;font-style:normal;font-size:26px;line-height:1;animation:cfall 2s linear forwards}
@@ -259,7 +275,7 @@ button.mv{font-size:28px;padding:10px 34px}
 @keyframes cfall{to{transform:translateY(112vh) rotate(540deg)}}
 .brk{}.chrays{position:absolute;left:50%;top:38%;width:1400px;height:1400px;margin:-700px 0 0 -700px;background:repeating-conic-gradient(rgba(255,213,74,.13) 0 10deg,transparent 10deg 20deg);animation:chspin 40s linear infinite;pointer-events:none}
 @keyframes chspin{to{transform:rotate(360deg)}}
-#champ .chtro{width:min(300px,62vw);margin:0 auto;filter:drop-shadow(0 0 30px rgba(255,213,74,.75)) drop-shadow(0 14px 20px rgba(0,0,0,.45));animation:chpop 1s cubic-bezier(.2,1.6,.4,1),chfloat 3s ease-in-out 1s infinite}
+#champ .chtro{width:min(300px,62vw,34vh);margin:0 auto;filter:drop-shadow(0 0 30px rgba(255,213,74,.75)) drop-shadow(0 14px 20px rgba(0,0,0,.45));animation:chpop 1s cubic-bezier(.2,1.6,.4,1),chfloat 3s ease-in-out 1s infinite}
 #champ .chtro svg{width:100%;height:auto;display:block}
 @keyframes chpop{from{transform:scale(.2) rotate(-12deg);opacity:0}}@keyframes chfloat{50%{transform:translateY(-12px)}}
 #champ .chmsg{font-family:Fredoka,Nunito,sans-serif;font-weight:700;font-size:clamp(30px,5.6vw,60px);line-height:1.12;margin:18px 0 8px;color:#FFD54A;text-shadow:0 4px 0 #9A5F0E,0 10px 30px rgba(0,0,0,.5);animation:chrise .9s ease-out .4s both}
@@ -1514,14 +1530,35 @@ function isAjac(sc){return !!sc&&/ajman/i.test(sc.name||'')}
 function champWho(sc){if(isAjac(sc))return 'AJAC 2027 Spelling Bee Champion';const n=String((sc&&sc.name)||'').replace(/spelling bee/i,'').trim();return (n?n+' ':'')+'2027 Spelling Bee Champion'}
 function champMsg(sc){const S=sc.settings||{};if(S.champion&&String(S.champion).trim())return String(S.champion).trim();
  if(/ajman/i.test(sc.name||''))return 'Who will be the AJAC 2027 Spelling Bee Champion?';const n=String(sc.name||'').replace(/spelling bee/i,'').trim();return `Who will be the ${n?n+' ':''}2027 Spelling Bee Champion?`}
-/* ❄️ winter break: snow instead of fireworks on the opening screen (until school starts again) */
+/* 🎉 New Year opening screen (until school starts again) */
 const WINTER_FROM='2026-12-15',WINTER_TO='2027-01-04';
 function winterNow(){const d=dubaiDay();return d>=WINTER_FROM&&d<=WINTER_TO}
+/* snow and bells for the snowman pop-up */
 function snowFall(box,n,fast){let h='';const F=['❄','❅','❆','•','❄','•'];
  for(let i=0;i<n;i++){const f=F[i%F.length],dot=f==='•',size=dot?(6+Math.random()*8):(14+Math.random()*26),dur=fast?(3+Math.random()*3):(7+Math.random()*9);
   h+=`<i class="snowf" style="left:${(Math.random()*100).toFixed(1)}vw;font-size:${size.toFixed(0)}px;opacity:${(dot?.6:.55+Math.random()*.45).toFixed(2)};--sx:${(Math.random()*80-40).toFixed(0)}px;animation-duration:${dur.toFixed(1)}s;animation-delay:-${(Math.random()*dur).toFixed(1)}s">${f}</i>`}
  const w=document.createElement('div');w.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden';w.innerHTML=h;box.appendChild(w);return w}
 function sleighBells(){try{[0,.12,.24,.36,.6,.72,.84].forEach((t,i)=>bell(i%2?2637:3136,t,.5,.045));[1046.5,1318.5,1568,2093].forEach((f,i)=>bell(f,1.05+i*.11,1.3,.08))}catch(e){}}
+function nyScene(sky){let h='';const C=['#FFD54A','#FFE9A8','#F5B700','#FFFFFF','#FF9EB0'];
+ for(let i=0;i<60;i++){const z=1+Math.random()*2.4;h+=`<i class="nystar" style="left:${(Math.random()*100).toFixed(1)}%;top:${(Math.random()*62).toFixed(1)}%;width:${z.toFixed(1)}px;height:${z.toFixed(1)}px;animation-delay:-${(Math.random()*3).toFixed(1)}s"></i>`}
+ for(let i=0;i<46;i++){const w=5+Math.random()*6,dur=7+Math.random()*8;h+=`<i class="nyconf" style="left:${(Math.random()*100).toFixed(1)}%;width:${w.toFixed(0)}px;height:${(w*(i%3?1.7:1)).toFixed(0)}px;background:${C[i%C.length]};opacity:${(.55+Math.random()*.4).toFixed(2)};--sx:${(Math.random()*90-45).toFixed(0)}px;animation-duration:${dur.toFixed(1)}s;animation-delay:-${(Math.random()*dur).toFixed(1)}s"></i>`}
+ sky.insertAdjacentHTML('beforeend',h)}
+/* Joya weighs up a 6 and a 7, then throws the 7 at the headline: it knocks the 6 out and 2026 becomes 2027 */
+function nySwap(o){const j=o.querySelector('.nyj'),slot=o.querySelector('.nyd'),seven=slot&&slot.querySelector('.s');
+ if(!j||!seven||!seven.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ j.insertAdjacentHTML('beforeend','<div class="nyn n6" aria-hidden="true"><b>6</b></div><div class="nyn n7" aria-hidden="true"><b>7</b></div>');
+ slot.insertAdjacentHTML('beforeend','<i class="o" aria-hidden="true">6</i>');seven.style.opacity=0;
+ const n6=j.querySelector('.n6'),n7=j.querySelector('.n7'),six=slot.querySelector('.o'),land=()=>{seven.style.opacity=1;n7.remove()};
+ setTimeout(()=>{if(!o.isConnected)return;const a=n7.getBoundingClientRect(),b=slot.getBoundingClientRect(),T='translate(-50%,-100%) ',dx=b.left+b.width/2-a.left-a.width/2,dy=b.top+b.height/2-a.top-a.height/2,k=b.height/a.height,up=Math.min(70,a.top);
+  const fly=n7.animate([{transform:T},{transform:`translate(-50%,-100%) translate(${-dx*.08}px,${a.height*.25}px) rotate(-18deg)`,offset:.22,easing:'ease-out'},{transform:`translate(-50%,-100%) translate(${dx*.5}px,${-up}px) rotate(200deg)`,offset:.6,easing:'ease-in'},{transform:`translate(-50%,-100%) translate(${dx}px,${dy}px) rotate(360deg) scale(${k})`}],{duration:1300,fill:'forwards'});
+  fly.onfinish=()=>{land();
+   six.animate([{transform:'none',opacity:1},{transform:'translate(70px,-60px) rotate(160deg)',opacity:1,offset:.4},{transform:'translate(150px,240px) rotate(520deg)',opacity:0}],{duration:1200,easing:'ease-out',fill:'forwards'}).onfinish=()=>six.remove();
+   seven.animate([{transform:'scale(1.9)'},{transform:'scale(.85)'},{transform:'scale(1.15)'},{transform:'none'}],{duration:600,easing:'ease-out'});
+   n6.animate([{transform:T},{transform:T+'translate(-40px,-50px) rotate(-120deg)',opacity:1,offset:.35},{transform:T+'translate(-130px,360px) rotate(-420deg)',opacity:0}],{duration:1300,easing:'ease-in',fill:'forwards'}).onfinish=()=>n6.remove()}},3400)}
+function nySkyline(){let x=0,i=0,b='',l='';const H=[58,92,70,118,48,84,104,62,130,74,54,98,80,112,60,88],W=[62,44,70,40,84,52,46,76,38,60,80,48,66,42,72,54];
+ while(x<1200){const w=W[i%16],t=150-H[i%16];b+=`<rect x="${x}" y="${t}" width="${w+1}" height="${H[i%16]}"/>`;if(i%4===3)b+=`<path d="M${x+w/2-3} ${t}l3-16 3 16z"/>`;
+  for(let r=t+10;r<142;r+=14)for(let c=x+8;c<x+w-8;c+=12)if((r*7+c*3+i)%5<2)l+=`<rect x="${c}" y="${r}" width="4" height="6"/>`;x+=w;i++}
+ return `<svg class="nysky" viewBox="0 0 1200 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="#1B0E3F">${b}</g><g fill="#FFD27A" opacity=".75">${l}</g></svg>`}
 function winterDays(){try{const a=new Date(dubaiDay()+'T12:00:00'),b=new Date('2027-01-14T12:00:00');return Math.round((b-a)/864e5)}catch(e){return 0}}
 let CHAMP_DONE=false;
 function champSplash(){if(wkOnly())return;if(CHAMP_DONE||document.getElementById('champ'))return;const sc=curSchool();if(!sc)return;CHAMP_DONE=true;
@@ -1535,14 +1572,16 @@ function champSplash(){if(wkOnly())return;if(CHAMP_DONE||document.getElementById
   <p class="chsub">Practise every day. It could be <b>YOU!</b> 🐝</p>
   <button class="chenter" id="chenter">🏆 Enter the Spelling Bee</button></div>`;
  const WIN=winterNow();
- if(WIN){o.classList.add('winter');const nm=ME&&ME.first_name?', '+esc(ME.first_name):'',dl=winterDays();o.setAttribute('aria-label','Happy New Year 2027! Keep practising!');
-  o.querySelector('.chmsg').innerHTML=`🎉 Happy New Year 2027${nm}!<br><span>${dl>0&&isAjac(sc)?'The semi-finals are nearly here!':'New year, new words to master!'}</span>`;
-  o.querySelector('.chsub').innerHTML=`${dl>0&&isAjac(sc)?'Practise more every day to earn your place in the semi-finals. Already in? Keep practising to stay sharp!':'Start the year strong and practise a few words every day.'} The <b>${esc(champWho(sc))}</b> could be <b>YOU!</b> 🐝`;
+ if(WIN){o.classList.add('newyear');const nm=ME&&ME.first_name?', '+esc(ME.first_name):'',dl=winterDays();o.setAttribute('aria-label','Happy New Year 2027! Keep practising!');
+  const im=(n,c)=>`<img src="img/newyear/${n}.webp" class="${c}" alt="" onerror="this.remove()">`,tr=o.querySelector('.chtro'),row=document.createElement('div');row.className='nyrow';tr.replaceWith(row);row.appendChild(tr);
+  tr.insertAdjacentHTML('beforebegin',im('rayan','s1 wide')+im('naya','')+`<div class="nyj">${im('joya','')}</div>`);tr.insertAdjacentHTML('afterend',im('zeno','')+im('skye','s2')+im('zuri','s3 wide'));
+  o.querySelector('.chmsg').innerHTML=`🎉 Happy New Year 202<b class="nyd"><i class="s">7</i></b>${nm}!<br><span>${dl>0&&isAjac(sc)?'The semi-finals are nearly here!':'New year, new words to master!'}</span>`;
+  o.querySelector('.chsub').innerHTML=`${dl>0&&isAjac(sc)?'Practise more every day to earn your place in the semi-finals. Already in? Keep practising to stay sharp!':'Start the year strong and practise a few words every day.'} The <b>${esc(champWho(sc))}</b> could be <b>YOU!</b>&nbsp;🐝`;
   o.querySelector('#chenter').textContent='🎉 Let’s start practising!';
-  o.insertAdjacentHTML('beforeend',`<svg class="snowdrift" viewBox="0 0 1200 90" preserveAspectRatio="none"><path d="M0 50 Q150 10 300 45 T600 40 T900 48 T1200 35 V90 H0Z" fill="#EAF5FF"/><path d="M0 70 Q200 40 400 66 T800 60 T1200 62 V90 H0Z" fill="#FFFFFF"/></svg>`)}
+  o.insertAdjacentHTML('beforeend',nySkyline())}
  /* semi-finals countdown (Ajman Academy only): shows on the New Year screen and the normal one, and stops by itself on 14 January */
  const left=winterDays();if(left>0&&isAjac(sc))o.querySelector('.chsub').insertAdjacentHTML('afterend',`<div class="wcount">⏳ Only <b>${left}</b> ${left===1?'day':'days'} left until the semi-finals!</div>`);
- document.body.appendChild(o);const sky=o.querySelector('.chsky');if(WIN)snowFall(sky,70);
+ document.body.appendChild(o);const sky=o.querySelector('.chsky');if(WIN){nyScene(sky);nySwap(o)}
  /* browsers (Safari on Mac and iPhone above all) only allow sound after a tap, so the fireworks start when Enter is tapped:
     then the sound always plays. The tap also plays a tiny silent clip so iPhones play it even with the silent switch on. */
  const end=()=>{if(!o.isConnected)return;o.classList.add('out');setTimeout(()=>{o.remove();try{say("Hello! Let's practise your spellings!")}catch(x){}},450)};
@@ -1552,9 +1591,8 @@ function champSplash(){if(wkOnly())return;if(CHAMP_DONE||document.getElementById
   try{const el=new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=');el.play().catch(()=>{})}catch(x){}
   try{if(AC&&AC.state!=='running'){try{AC.close()}catch(x){}AC=null;ROOM=null}const a=ac();if(a&&a.resume)a.resume()}catch(x){}
   btn.classList.add('gone');setTimeout(()=>btn.remove(),400);
-  if(WIN){sleighBells();setTimeout(()=>{try{clapSound(true)}catch(x){}},900);const b=snowFall(sky,90,true);setTimeout(()=>b.remove(),6500);setTimeout(end,6500);return}
   try{happySound(true);setTimeout(()=>clapSound(true),250)}catch(x){}
-  confettiWave(sky,60);for(let t=0;t<9200;t+=Math.random()<.5?380:700)fwLaunch(sky,t+100);setTimeout(()=>{if(o.isConnected)confettiWave(sky,45)},5000);setTimeout(end,10000)};
+  confettiWave(sky,60);for(let t=0;t<(WIN?5700:9200);t+=Math.random()<.5?380:700)fwLaunch(sky,t+100);setTimeout(()=>{if(o.isConnected)confettiWave(sky,45)},5000);setTimeout(end,WIN?6500:10000)};
  setTimeout(()=>{try{btn.focus({preventScroll:true})}catch(x){}},900)}
 function curSchool(){if(FOR_SCHOOLS)return null;if(ME&&ME.school)return ME.school;if(SCH&&!SCH.missing)return SCH;return null}
 async function loadPlans(){if(PLANLIST)return;const c=db();if(!c)return;try{const {data}=await c.from('plans').select('*').order('sort');if(Array.isArray(data)&&data.length){PLANLIST=data;if(V.screen==='home'&&!curSchool())render()}}catch(e){}}
