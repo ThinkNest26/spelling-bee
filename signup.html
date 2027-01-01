@@ -58,6 +58,13 @@ const SUPABASE_URL='https://xpbkdnkfufkahaszfycd.supabase.co';
 const SUPABASE_KEY='sb_publishable_QIAV_9tLUBbDCu7FHqaTEw_zYQ0teEG';
 const $=s=>document.querySelector(s);
 let sb=null;try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){}
+/* a teacher without a school: 1 teacher, up to 10 children. The words in the contact line tell the database. */
+const SOLO=new URLSearchParams(location.search).get('plan')==='teacher';
+if(SOLO){document.title='Free trial for teachers – The Big Spelling Bee';const q=s=>document.querySelector(s),lab=(id,t)=>{const i=q('#'+id),w=i.closest('.slug')||i;w.previousElementSibling.textContent=t};
+ q('#formcard h1').textContent='Start your free teacher trial';q('#formcard p.muted').textContent='For one teacher or tutor without a school. Up to 10 children at the same time. No card needed.';
+ lab('name','Name for your page');q('#name').placeholder='e.g. Ms Sara’s spelling class';lab('slug','Your web address');q('#slug').placeholder='ms-sara';q('label[for=email]').textContent='Your email';
+ const c=document.querySelectorAll('.card')[1];c.querySelector('ul').innerHTML=['1 teacher, and up to 10 children at the same time','Ready-made word lists for KG2 to Grade 5, with Kate’s UK voice','Practice activities, games, avatars and streaks for children','Weekly spelling lists and tests','Bee code cards and progress for each child'].map(x=>'<li>'+x+'</li>').join('');
+ c.querySelector('p.small').innerHTML='After 7 days, we’ll email you about your plan. Nothing is lost.<br><br>More than 10 children? <a href="mailto:info@thinknesthub.com?subject=Spelling%20Bee%3A%20teacher%20plan%20for%20more%20than%2010%20children&body=Hello%2C%0A%0AI%20would%20like%20a%20teacher%20plan%20for%20more%20than%2010%20children.%0A%0AMy%20name%3A%0AThe%20email%20I%20sign%20in%20with%3A%0ANumber%20of%20children%3A%0A%0AThank%20you"><b>Contact us</b></a>'}
 let slugTouched=false,slugT=null,slugOK=false;
 const mk=s=>s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').replace(/-(school|primary|academy|the)(?=-|$)/g,'').slice(0,40).replace(/-+$/,'');
 function msg(t,ok){const m=$('#msg');m.textContent=t;m.className='msg show '+(ok?'ok':'bad')}
@@ -69,8 +76,8 @@ $('#name').addEventListener('input',()=>{if(!slugTouched){$('#slug').value=mk($(
 $('#slug').addEventListener('input',()=>{slugTouched=true;clearTimeout(slugT);slugT=setTimeout(checkSlug,400)});
 $('#f').addEventListener('submit',async e=>{e.preventDefault();if(!sb){msg('Can’t connect right now. Please try again later.');return}
  await checkSlug();if(!slugOK){msg('Please choose a different web address for your school.');return}
- const b=$('#go');b.disabled=true;b.textContent='Setting up your school…';
- const school={name:$('#name').value.trim(),slug:$('#slug').value.trim().toLowerCase(),contact:$('#contact').value.trim(),phone:$('#phone').value.trim(),city:$('#city').value.trim()};
+ const b=$('#go');b.disabled=true;b.textContent=SOLO?'Setting up your account…':'Setting up your school…';
+ const school={name:$('#name').value.trim(),slug:$('#slug').value.trim().toLowerCase(),contact:SOLO?$('#contact').value.trim().slice(0,55)+' (Individual teacher)':$('#contact').value.trim(),phone:$('#phone').value.trim(),city:$('#city').value.trim()};
  const email=$('#email').value.trim(),password=$('#pw').value;
  const back=location.href.replace(/signup\.html.*$/,'teacher.html');
  const {data,error}=await sb.auth.signUp({email,password,options:{data:{new_school:school},emailRedirectTo:back}});

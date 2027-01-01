@@ -60,11 +60,14 @@ header{background:#14532D}.hnav{margin-left:0;margin-right:18px}.choice{text-ali
 <footer>Powered by ThinkNest · © 2026 ThinkNest LLC</footer>
 <div class="toast" id="toast"></div>
 <script src="ar-bank.js"></script>
+<script src="prices.js?v=1"></script>
 <script>
 (function(){"use strict";
 const SUPABASE_URL='https://xpbkdnkfufkahaszfycd.supabase.co',SUPABASE_KEY='sb_publishable_QIAV_9tLUBbDCu7FHqaTEw_zYQ0teEG';
 const $=s=>document.querySelector(s);const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let sb=null;try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){}
+/* home plan size: 1, 2, 3 or 4 children. HP = the size this account has now */
+let HP=null,NEWK=1;const KN=n=>['','طفل واحد','طفلان','٣ أطفال','٤ أطفال'][n],PRC=n=>window.TNPRICES?' · AED '+TNPRICES.table.AED[(n===1?'i':'f'+n)+'y']+' سنويًا':'',sizes=(min,sel)=>[1,2,3,4].filter(n=>n>=min).map(n=>`<option value="${n}" ${n===sel?'selected':''}>${KN(n)}${PRC(n)}</option>`).join('');
 let ME=null,FORM=null,ADD=null,RECOVERY=false;
 const GL=g=>(window.AR_GNAME?window.AR_GNAME(g):(+g===0?'الروضة الثانية':'الصف '+g));
 let tT;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tT);tT=setTimeout(()=>t.style.display='none',3500)}
@@ -112,7 +115,7 @@ function newPassView(){$('#app').innerHTML=`<div class="card login"><h1 style="f
  $('#npb').onclick=async()=>{const v=$('#np').value;const m=$('#npm');if(v.length<8){m.textContent='٨ أحرف أو أكثر من فضلك.';m.className='msg show bad';return}const {error}=await sb.auth.updateUser({password:v});if(error){m.textContent='تعذّر الحفظ. جرّب رابط البريد مرة أخرى.';m.className='msg show bad';return}history.replaceState(null,'',location.pathname);start()}}
 
 /* ---------- الصفحة الرئيسية ---------- */
-async function load(){const {data,error}=await sb.rpc('parent_me');if(error||!data||data.error){$('#app').innerHTML='<div class="card">تعذّر تحميل صفحتك. يُرجى تحديث الصفحة.</div>';return false}ME=data;return true}
+async function load(){const {data,error}=await sb.rpc('parent_me');if(error||!data||data.error){$('#app').innerHTML='<div class="card">تعذّر تحميل صفحتك. يُرجى تحديث الصفحة.</div>';return false}ME=data;HP=null;if(ME.home){try{const h=await sb.rpc('parent_home_plan');if(!h.error)HP=h.data}catch(e){}}return true}
 async function start(){if(!sb){$('#app').innerHTML='<div class="card">تعذّر الاتصال. يُرجى التحقق من الإنترنت.</div>';return}
  if(RECOVERY||/type=recovery/.test(location.hash)){RECOVERY=false;newPassView();return}
  const {data:{session}}=await sb.auth.getSession();if(!session){loginView('in');return}
@@ -130,7 +133,7 @@ function trialCard(){const h=ME.home;if(!h)return '';const left=Math.round((Date
  if(h.active&&!trial)return `<div class="card small muted">🏡 حساب البيت مفعّل حتى <b>${fd(h.until)}</b>.</div>`;
  return `<div class="card trial"><h2 style="font-size:22px">🏡 ${h.active?`فترتك التجريبية المجانية: ${left<=0?'اليوم آخر يوم':left===1?'بقي يوم واحد':left===2?'بقي يومان':'بقيت '+left+' أيام'}`:'انتهت فترتك التجريبية المجانية'}</h2>
   <p>${h.active?`حساب البيت مجاني حتى <b>${fd(h.until)}</b>.`:'لا يستطيع طفلك التدرّب في البيت حتى تختار خطة.'} للاستمرار بعد ذلك، اختر خطة وسنرسل إليك فاتورة بالبريد الإلكتروني.</p>
-  ${h.asked?'<p class="f" style="color:var(--ok)">✅ شكرًا لك! سنرسل إليك الفاتورة قريبًا.</p>':`<div class="row"><button data-plan="individual">خطة فردية (طفل واحد)</button><button class="w" data-plan="family">خطة عائلية (حتى ٤ أطفال)</button></div>`}</div>`}
+  ${h.asked?'<p class="f" style="color:var(--ok)">✅ شكرًا لك! سنرسل إليك الفاتورة قريبًا.</p>':`<div class="row"><label for="hsize" style="margin:0;font-weight:800">خطتك</label><select id="hsize" style="max-width:280px">${sizes(Math.max(1,HP?HP.used:1),HP?HP.kids:4)}</select><button data-plan="${HP&&HP.kids===1?'individual':'family'}">اطلب هذه الخطة</button></div>`}</div>`}
 function listCard(k,l){const ws=(l.words||[]).map(x=>x.w),n=ws.length,t=l.test,a=(t&&t.answers)||{};const pct=n?Math.round(l.secure/n*100):0;
  const wrong=ws.filter(w=>a[w]!==undefined&&!sameAr(a[w],w));const past=String(l.test_on).slice(0,10)<today();
  return `<div class="list ${l.mine?'mine':''}"><div class="row"><div><b class="f" style="font-size:19px">${esc(l.title)}</b> <span class="pill ${l.by==='home'?'home':''}">${l.by==='home'?'🏡 كلمات البيت':'🏫 من المدرسة'}</span>
@@ -164,7 +167,8 @@ function render(){const kids=ME.kids||[];
    ${mine.length?mine.map(l=>listCard(k,l)).join(''):(FORM&&FORM.kid===k.id?'':`<p class="small muted">لا توجد كلمات للبيت بعد. ضع كلمات عربية إضافية ليتدرّب عليها ${esc(k.first_name)} بالأنشطة والألعاب نفسها.</p>`)}</div>`}).join('');
  const addCard=`<div class="card"><h2 style="font-size:22px">${kids.length?'أضف طفلًا آخر':'أضف طفلك'}</h2>
   ${ADD==='link'?`<p class="muted">اكتب رمز النحلة الذي يستخدمه طفلك على موقع نحلة الإملاء. تجده على بطاقة الدخول الخاصة بالصف، أو اسأل المعلّم.</p><div class="row"><input id="lcode" dir="ltr" placeholder="مثال: ABC-123" style="max-width:220px;text-transform:uppercase"><button id="ldo">اربط طفلي</button><button class="w" data-add="">إلغاء</button></div>`
-   :ADD==='home'?`<p class="muted">يحصل طفلك على رمز نحلة خاص به ليتدرّب في البيت على كلمات البيت. مجانًا لمدة ٧ أيام.</p><div class="row"><input id="hname" placeholder="الاسم الأول" maxlength="40" style="max-width:220px"><select id="hgrade" style="max-width:180px">${[0,1,2,3,4,5].map(g=>`<option value="${g}">${esc(GL(g))}</option>`).join('')}</select><button id="hdo">أنشئ حساب البيت</button><button class="w" data-add="">إلغاء</button></div>`
+   :ADD==='home'&&HP&&HP.used>=HP.kids?`<p><b>خطتك: ${KN(HP.kids)}.</b> ${HP.kids<4?'لإضافة طفل آخر، اختر خطة أكبر أولًا.':'هذه أكبر خطة عائلية.'}</p><div class="row"><button class="w" data-add="">إغلاق</button></div>`
+   :ADD==='home'?`${ME.home?'':`<label for="nsize">كم عدد الأطفال؟</label><select id="nsize" style="max-width:300px;margin-bottom:10px">${sizes(1,NEWK)}</select>`}<p class="muted">يحصل طفلك على رمز نحلة خاص به ليتدرّب في البيت على كلمات البيت. مجانًا لمدة ٧ أيام.</p><div class="row"><input id="hname" placeholder="الاسم الأول" maxlength="40" style="max-width:220px"><select id="hgrade" style="max-width:180px">${[0,1,2,3,4,5].map(g=>`<option value="${g}">${esc(GL(g))}</option>`).join('')}</select><button id="hdo">أنشئ حساب البيت</button><button class="w" data-add="">إلغاء</button></div>`
    :`<div class="grid2"><button class="choice" data-add="link"><div class="e">🏫</div><div><b>مدرسة طفلي تستخدم نحلة الإملاء</b><span>اربط حساب طفلك في المدرسة برمز النحلة الخاص به.</span></div></button>
      <button class="choice" data-add="home"><div class="e">🏡</div><div><b>مدرسة طفلي لا تستخدمها</b><span>أنشئ حسابًا للبيت لطفلك. مجانًا لمدة ٧ أيام.</span></div></button></div>`}</div>`;
  $('#app').innerHTML=hello+trialCard()+kidCards+addCard;bind()}
@@ -176,9 +180,10 @@ function bind(){
   const {data,error}=await sb.rpc('parent_link',{p_code:c});ld.disabled=false;
   if(error||!data||data.error){toast(data&&data.error==='school'?'مدرسة طفلك لا تستخدم صفحة أولياء الأمور.':data&&data.error==='code'?'هذا الرمز لم ينجح. تحقّق منه وحاول مرة أخرى.':data&&data.error==='many'?'يمكنك ربط ٨ أطفال كحدّ أقصى.':error&&/Too many/.test(error.message||'')?'محاولات كثيرة. يُرجى الانتظار ١٠ دقائق.':'تعذّر الربط. يُرجى المحاولة مرة أخرى.');return}
   ADD=null;await load();render();toast(`تم ربط ${data.name} ✓`)};
+ const ns=$('#nsize');if(ns)ns.onchange=()=>{NEWK=+ns.value};const hz=$('#hsize');if(hz)hz.onchange=async()=>{hz.disabled=true;const {data,error}=await sb.rpc('parent_set_home_size',{p_kids:+hz.value});if(error||!data||!data.ok)toast('تعذّر الحفظ. حاول مرة أخرى.');else toast('تم تغيير خطتك ✓');await load();render()};
  const hd=$('#hdo');if(hd)hd.onclick=async()=>{const n=$('#hname').value.trim(),g=+$('#hgrade').value;if(!n){toast('يُرجى كتابة الاسم الأول لطفلك');return}hd.disabled=true;
-  const {data,error}=await sb.rpc('parent_add_child',{p_first:n,p_grade:g});hd.disabled=false;
-  if(error||!data||data.error){toast(data&&data.error==='four'?'يمكن أن يضمّ حساب البيت ٤ أطفال كحدّ أقصى.':'تعذّر إنشاء الحساب. يُرجى المحاولة مرة أخرى.');return}
+  const {data,error}=await sb.rpc('parent_add_child',{p_first:n,p_grade:g,p_kids:ME.home?null:NEWK});hd.disabled=false;
+  if(error||!data||data.error){toast(data&&data.error==='four'?'خطتك ممتلئة. اختر خطة أكبر أولًا.':'تعذّر إنشاء الحساب. يُرجى المحاولة مرة أخرى.');return}
   ADD=null;await load();render();toast(`تم! رمز النحلة الخاص بـ${n} هو ${data.code}`)};
  document.querySelectorAll('[data-unlink]').forEach(b=>b.onclick=async()=>{if(!confirm(`هل تريد إلغاء ربط ${b.dataset.name}؟ ستُحذف كلمات البيت التي وضعتها له. حسابه في المدرسة لا يتغيّر.`))return;
   const {data,error}=await sb.rpc('parent_unlink',{p_student:b.dataset.unlink});if(error||!data||data.error){toast('تعذّر إلغاء الربط');return}await load();render();toast('تم إلغاء الربط')});

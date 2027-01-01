@@ -53,11 +53,14 @@ footer{text-align:center;color:var(--ink2);font-size:13px;padding:10px 0 30px}
 <main id="app"><div class="card muted">Loading…</div></main>
 <footer>Powered by ThinkNest · © 2026 ThinkNest LLC</footer>
 <div class="toast" id="toast"></div>
+<script src="prices.js?v=1"></script>
 <script>
 (function(){"use strict";
 const SUPABASE_URL='https://xpbkdnkfufkahaszfycd.supabase.co',SUPABASE_KEY='sb_publishable_QIAV_9tLUBbDCu7FHqaTEw_zYQ0teEG';
 const $=s=>document.querySelector(s);const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let sb=null;try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){}
+/* home plan size: 1, 2, 3 or 4 children. HP = the size this account has now */
+let HP=null,NEWK=1;const KN=n=>n===1?'1 child':n+' children',PRC=n=>window.TNPRICES?' · AED '+TNPRICES.table.AED[(n===1?'i':'f'+n)+'y']+' a year':'',sizes=(min,sel)=>[1,2,3,4].filter(n=>n>=min).map(n=>`<option value="${n}" ${n===sel?'selected':''}>${KN(n)}${PRC(n)}</option>`).join('');
 let ME=null,FORM=null,ADD=null,RECOVERY=false;
 const GL=g=>+g===0?'KG2':'Grade '+g;
 let tT;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tT);tT=setTimeout(()=>t.style.display='none',3000)}
@@ -107,7 +110,7 @@ function newPassView(){$('#app').innerHTML=`<div class="card login"><h1 style="f
  $('#npb').onclick=async()=>{const v=$('#np').value;const m=$('#npm');if(v.length<8){m.textContent='8 characters or more, please.';m.className='msg show bad';return}const {error}=await sb.auth.updateUser({password:v});if(error){m.textContent='Couldn’t save. Please try the email link again.';m.className='msg show bad';return}history.replaceState(null,'',location.pathname);start()}}
 
 /* ---------- main page ---------- */
-async function load(){const {data,error}=await sb.rpc('parent_me');if(error||!data||data.error){$('#app').innerHTML='<div class="card">Couldn’t load your page. Please refresh.</div>';return false}ME=data;SPELL=null;if(ME.home){try{const r=await sb.rpc('parent_spell');if(!r.error)SPELL=r.data||'uk'}catch(e){}}return true}
+async function load(){const {data,error}=await sb.rpc('parent_me');if(error||!data||data.error){$('#app').innerHTML='<div class="card">Couldn’t load your page. Please refresh.</div>';return false}ME=data;HP=null;if(ME.home){try{const h=await sb.rpc('parent_home_plan');if(!h.error)HP=h.data}catch(e){}}SPELL=null;if(ME.home){try{const r=await sb.rpc('parent_spell');if(!r.error)SPELL=r.data||'uk'}catch(e){}}return true}
 let SPELL=null;
 function spellCard(){if(!ME.home||!SPELL)return '';
  return `<div class="card"><h2 style="font-size:20px">🔤 Spelling for home practice</h2><p class="muted small" style="margin-top:4px">Choose British or American spelling for your home account. Words, the voice and marking all follow this choice, and your children keep their progress if you change it.</p>
@@ -130,7 +133,7 @@ function trialCard(){const h=ME.home;if(!h)return '';const left=Math.round((Date
  if(h.active&&!trial)return `<div class="card small muted">🏡 Home account: active until <b>${fd(h.until)}</b>.</div>`;
  return `<div class="card trial"><h2 style="font-size:22px">🏡 ${h.active?`Your free trial: ${left<=0?'last day today':left+' day'+(left===1?'':'s')+' left'}`:'Your free trial has ended'}</h2>
   <p>${h.active?`Your home account is free until <b>${fd(h.until)}</b>.`:'Your child can’t practise at home until you choose a plan.'} To keep going after that, choose a plan and we’ll email you an invoice.</p>
-  ${h.asked?'<p class="f" style="color:var(--ok)">✅ Thank you! We’ll email your invoice soon.</p>':`<div class="row"><button data-plan="individual">Individual plan (1 child)</button><button class="w" data-plan="family">Family plan (up to 4 children)</button></div>`}</div>`}
+  ${h.asked?'<p class="f" style="color:var(--ok)">✅ Thank you! We’ll email your invoice soon.</p>':`<div class="row"><label for="hsize" style="margin:0;font-weight:800">Your plan is for</label><select id="hsize" style="max-width:280px">${sizes(Math.max(1,HP?HP.used:1),HP?HP.kids:4)}</select><button data-plan="${HP&&HP.kids===1?'individual':'family'}">Ask for this plan</button></div>`}</div>`}
 function listCard(k,l){const ws=(l.words||[]).map(x=>x.w),n=ws.length,t=l.test,a=(t&&t.answers)||{};const pct=n?Math.round(l.secure/n*100):0;
  const wrong=ws.filter(w=>a[w]!==undefined&&String(a[w]).trim().toLowerCase()!==w.toLowerCase());
  return `<div class="list ${l.mine?'mine':''}"><div class="row"><div><b class="f" style="font-size:19px">${esc(l.title)}</b> <span class="pill ${l.by==='home'?'home':''}">${l.by==='home'?'🏡 Home words':'🏫 From school'}</span>
@@ -159,7 +162,8 @@ function render(){const kids=ME.kids||[];
    ${mine.length?mine.map(l=>listCard(k,l)).join(''):(FORM&&FORM.kid===k.id?'':`<p class="small muted">No home words yet. Set some extra words for ${esc(k.first_name)} to practise with the same games.</p>`)}</div>`}).join('');
  const addCard=`<div class="card"><h2 style="font-size:22px">${kids.length?'Add another child':'Add your child'}</h2>
   ${ADD==='link'?`<p class="muted">Type the bee code your child uses on the Spelling Bee website. You can find it on their class login card, or ask their teacher.</p><div class="row"><input id="lcode" placeholder="e.g. ABC-123" style="max-width:220px;text-transform:uppercase"><button id="ldo">Link my child</button><button class="w" data-add="">Cancel</button></div>`
-   :ADD==='home'?`<p class="muted">Your child gets their own bee code to practise at home with home spelling words. It’s free for 7 days.</p><div class="row"><input id="hname" placeholder="First name" maxlength="40" style="max-width:220px"><select id="hgrade" style="max-width:160px">${[0,1,2,3,4,5].map(g=>`<option value="${g}">${GL(g)}</option>`).join('')}</select><button id="hdo">Make a home account</button><button class="w" data-add="">Cancel</button></div>`
+   :ADD==='home'&&HP&&HP.used>=HP.kids?`<p><b>Your plan is for ${KN(HP.kids)}.</b> ${HP.kids<4?'To add another child, choose a bigger plan at the top of this page first.':'This is the biggest family plan.'}</p><div class="row"><button class="w" data-add="">Close</button></div>`
+   :ADD==='home'?`${ME.home?'':`<label for="nsize">How many children is your plan for?</label><select id="nsize" style="max-width:300px;margin-bottom:10px">${sizes(1,NEWK)}</select>`}<p class="muted">Your child gets their own bee code to practise at home with home spelling words. It’s free for 7 days.</p><div class="row"><input id="hname" placeholder="First name" maxlength="40" style="max-width:220px"><select id="hgrade" style="max-width:160px">${[0,1,2,3,4,5].map(g=>`<option value="${g}">${GL(g)}</option>`).join('')}</select><button id="hdo">Make a home account</button><button class="w" data-add="">Cancel</button></div>`
    :`<div class="grid2"><button class="choice" data-add="link"><div class="e">🏫</div><div><b>My child’s school uses the Spelling Bee</b><span>Link to your child’s school account with their bee code.</span></div></button>
      <button class="choice" data-add="home"><div class="e">🏡</div><div><b>My child’s school doesn’t use it</b><span>Make a home account for your child. Free for 7 days.</span></div></button></div>`}</div>`;
  $('#app').innerHTML=hello+trialCard()+spellCard()+kidCards+addCard;bind()}
@@ -172,9 +176,10 @@ function bind(){
   const {data,error}=await sb.rpc('parent_link',{p_code:c});ld.disabled=false;
   if(error||!data||data.error){toast(data&&data.error==='school'?'Your child’s school doesn’t use the Parents’ page.':data&&data.error==='code'?'That code didn’t work. Check it and try again.':data&&data.error==='many'?'You can link up to 8 children.':error&&/Too many/.test(error.message||'')?'Too many tries. Please wait 10 minutes.':'Couldn’t link. Please try again.');return}
   ADD=null;await load();render();toast(`${data.name} is linked ✓`)};
+ const ns=$('#nsize');if(ns)ns.onchange=()=>{NEWK=+ns.value};const hz=$('#hsize');if(hz)hz.onchange=async()=>{hz.disabled=true;const {data,error}=await sb.rpc('parent_set_home_size',{p_kids:+hz.value});if(error||!data||!data.ok)toast('Couldn’t save. Please try again.');else toast('Your plan is changed ✓');await load();render()};
  const hd=$('#hdo');if(hd)hd.onclick=async()=>{const n=$('#hname').value.trim(),g=+$('#hgrade').value;if(!n){toast('Please type your child’s first name');return}hd.disabled=true;
-  const {data,error}=await sb.rpc('parent_add_child',{p_first:n,p_grade:g});hd.disabled=false;
-  if(error||!data||data.error){toast(data&&data.error==='four'?'A home account can have up to 4 children.':'Couldn’t make the account. Please try again.');return}
+  const {data,error}=await sb.rpc('parent_add_child',{p_first:n,p_grade:g,p_kids:ME.home?null:NEWK});hd.disabled=false;
+  if(error||!data||data.error){toast(data&&data.error==='four'?'Your plan is full. Choose a bigger plan first.':'Couldn’t make the account. Please try again.');return}
   ADD=null;await load();render();toast(`Done! ${n}’s bee code is ${data.code}`)};
  document.querySelectorAll('[data-unlink]').forEach(b=>b.onclick=async()=>{if(!confirm(`Unlink ${b.dataset.name}? Home words you set for ${b.dataset.name} will be deleted. Their school account doesn’t change.`))return;
   const {data,error}=await sb.rpc('parent_unlink',{p_student:b.dataset.unlink});if(error||!data||data.error){toast('Couldn’t unlink');return}await load();render();toast('Unlinked')});
