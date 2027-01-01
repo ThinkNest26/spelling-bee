@@ -1,6 +1,7 @@
 /* Spelling Bee family prices. THIS IS THE ONLY PLACE TO CHANGE A PRICE.
    All prices are in UAE dirhams (AED). i = one child; f2, f3, f4 = a family with 2, 3 or 4 children.
    m = every month, q = every 3 months, y = every year.
+   t = a teacher or tutor without a school: 1 teacher, up to 10 children.
    Other currencies are worked out from AED with the rates below and are a guide only. */
 (function(){
 'use strict';
@@ -8,7 +9,8 @@ const AED={
   i:{m:19,q:49,y:149},
   f2:{m:23,q:59,y:179},
   f3:{m:27,q:69,y:209},
-  f4:{m:31,q:79,y:239}};
+  f4:{m:31,q:79,y:239},
+  t:{m:59,q:149,y:449}};
 /* how much 1 AED is worth. USD and the Gulf currencies are steady; check EGP and GBP from time to time (set 1 January 2027). */
 const CUR={
  AED:{name:'UAE dirham',rate:1},USD:{name:'US dollar',sym:'$',rate:.2723},QAR:{name:'Qatari riyal',rate:.9911},SAR:{name:'Saudi riyal',rate:1.0211},

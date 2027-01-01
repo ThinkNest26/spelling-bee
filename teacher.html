@@ -174,7 +174,7 @@ function renderLogin(msg,mode){mode=mode||'in';setTimeout(kidsLink,0);
  <button class="y" style="margin-top:14px;width:100%;font-size:16px;padding:12px" ${READY?'':'disabled'}>${up?'Create password':'Sign in'}</button></form>
  <div class="msg ${msg&&msg.ok?'ok':'bad'} ${msg?'show':''}" id="lmsg">${esc(msg&&msg.t||msg||'')}</div>
  <div style="margin-top:14px;text-align:center;font-size:14px">${up?'<a href="#" id="toin">Already have a password? Sign in</a>':'<a href="#" id="toup">First time? Create your password</a> · <a href="#" id="forgot">Forgot password?</a>'}</div><a class="tokids toKids" href="./">👧 Student? Go to the students’ page →</a>
- <div style="margin-top:12px;text-align:center;font-size:14px;border-top:1px solid var(--line);padding-top:12px">New school? <a href="signup.html"><b>Start a free 7-day trial →</b></a></div></div>`;
+ <div style="margin-top:12px;text-align:center;font-size:14px;border-top:1px solid var(--line);padding-top:12px">Not in a school? <a href="signup.html?plan=teacher"><b>Free trial for teachers</b></a><br>New school? <a href="./?for=schools#school"><b>Contact us</b></a></div></div>`;
  const ti=$('#toin');if(ti)ti.onclick=e=>{e.preventDefault();renderLogin('', 'in')};
  const tu=$('#toup');if(tu)tu.onclick=e=>{e.preventDefault();renderLogin('', 'up')};
  const fg=$('#forgot');if(fg)fg.onclick=async e=>{e.preventDefault();const em=$('#em').value.trim();if(!em){renderLogin('Type your email first, then click “Forgot password?”');return}
@@ -199,6 +199,7 @@ async function start(){
  if(NEXT_ADMIN){try{const {data:ad}=await sb.rpc('admin_overview');if(ad&&!ad.error){location.href='admin.html';return}}catch(e){}toast&&toast('This email isn’t an admin — opening the teacher page')}
  let {data:t}=await sb.from('teachers').select('email');
  if((!t||!t.length)&&USER.user_metadata&&USER.user_metadata.new_school){const m=USER.user_metadata.new_school;const {data:r}=await sb.rpc('create_school',{p_name:m.name,p_slug:m.slug,p_contact_name:m.contact||'',p_phone:m.phone||'',p_city:m.city||''});
+  if(r&&r.error==='approve'){await sb.auth.signOut();renderLogin('We set up each school together. Please email info@thinknesthub.com with the email you used here. Already in touch with us? We will email you when your school is ready. Then sign in again.');return}
   if(r&&r.ok){({data:t}=await sb.from('teachers').select('email'));TAB='settings'}else if(r&&r.error==='taken'){await sb.rpc('create_school',{p_name:m.name,p_slug:m.slug+'-'+Math.floor(Math.random()*900+100),p_contact_name:m.contact||'',p_phone:m.phone||'',p_city:m.city||''});({data:t}=await sb.from('teachers').select('email'));TAB='settings'}}
  if(!t||!t.length){await sb.auth.signOut();renderLogin('This email isn’t on a school’s teacher list yet. Ask a teacher at your school to add you in ⚙️ School settings → Teachers.');return}
  $('#who').innerHTML=`<span>${esc(USER.email)}</span><button class="sm" id="so">Sign out</button>`;
