@@ -581,6 +581,23 @@ body.easyread .panel,body.easyread .act,body.easyread .sxfam{background:#FFFDF6}
 .sbf-pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.sbf-pick label{display:flex;align-items:center;gap:6px;margin:0;border:3px solid var(--line);border-radius:99px;padding:6px 14px;cursor:pointer;font-size:14px}.sbf-pick label:has(input:checked){border-color:var(--honey);background:var(--honeyL)}
 .sbf-small{font-size:13px;color:var(--ink2)}.sbf-msg{display:none;margin-top:10px;padding:12px 14px;border-radius:14px;font-weight:800}.sbf-msg.ok{display:block;background:#DCFCE7;color:#166534}.sbf-msg.err{display:block;background:#FEE2E2;color:#991B1B}
 .sbhide{display:none!important}@media(max-width:800px){.sbf-wrap{grid-template-columns:1fr}.sbf-row{grid-template-columns:1fr}}
+
+/* shared ThinkNest footer: same layout on every platform, this platform's own colours */
+.tnf{display:block;margin:0;padding:44px 0 0;border:0;background:#1B3A6B;color:#fff;font-family:Nunito,system-ui,sans-serif;font-size:16px;font-weight:600;line-height:1.5;text-align:left}
+.tnf .tnf-w{max-width:1180px;margin:0 auto;padding:0 24px}
+.tnf .tnf-g{display:grid;grid-template-columns:1.35fr 1fr 1.25fr;gap:34px}
+.tnf .tnf-l{display:inline-grid;place-items:center;background:#fff;border-radius:18px;padding:8px 12px}.tnf .tnf-l img{display:block;height:92px;width:auto;max-width:150px;object-fit:contain}
+.tnf p{margin:12px 0 0;color:#fff;font-size:16px;max-width:30ch}
+.tnf h2{margin:0 0 8px;color:#FFD54A;font:600 19px/1.3 Fredoka,Nunito,sans-serif;text-align:left}
+.tnf ul{list-style:none;margin:0;padding:0}.tnf li{margin:0}
+.tnf li a,.tnf li button{display:inline-flex;align-items:center;gap:9px;padding:5px 0;min-height:34px;background:none;border:0;border-radius:4px;box-shadow:none;color:#fff;font:inherit;text-decoration:none;cursor:pointer;text-align:left}
+.tnf li svg{flex:none}.tnf li a:hover,.tnf li button:hover{text-decoration:underline;text-underline-offset:3px;transform:none;color:#fff}
+.tnf .tnf-all,.tnf .tnf-z a{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.tnf a:focus-visible,.tnf button:focus-visible{outline:3px solid #FFD54A;outline-offset:3px}
+.tnf .tnf-z{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;border-top:1px solid #5a719a;margin-top:30px;padding:16px 0 20px;font-size:15px}
+.tnf .tnf-n{margin:0;max-width:none;padding:0 0 20px;font-size:14px}
+@media(max-width:900px){.tnf .tnf-g{grid-template-columns:1fr 1fr}}
+@media(max-width:430px){.tnf .tnf-g{gap:26px 18px}.tnf .tnf-g>div:first-child,.tnf .tnf-g>div:last-child{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -1717,6 +1734,14 @@ function sbFormHTML(){
   <button class="y" type="submit" id="sbsubmit">Subscribe</button>
   <p class="sbf-small">We only use these details to contact you about the Spelling Bee.</p><div id="sbfmsg" class="sbf-msg" role="status"></div>
  </form></div>`}
+function productFooter(){return `<footer class="tnf"><div class="tnf-w">
+<div class="tnf-g">
+<div><span class="tnf-l"><img src="spellingbee-logo.png" alt="The Big Spelling Bee"></span><p>Spell it! Say it! Shine!</p></div>
+<div><h2>Spelling Bee</h2><ul><li><button type="button" data-jump="features">Features</button></li><li><button type="button" data-jump="steps">How it works</button></li><li><button type="button" data-jump="plans">Plans</button></li><li><button type="button" data-jump="faq">Questions</button></li></ul></div>
+<div><h2>Contact us</h2><ul><li><a href="mailto:info@thinknesthub.com"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="m22 7-10 6.5L2 7"/></svg>info@thinknesthub.com</a></li><li><a href="https://www.instagram.com/thinknesthub" target="_blank" rel="noopener"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5.5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.4" cy="6.6" r=".7" fill="currentColor"/></svg>Instagram</a></li></ul></div>
+</div>
+<div class="tnf-z"><span>© 2027 ThinkNest LLC, Shams Free Zone, Sharjah, UAE · Powered by ThinkNest</span><span><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></span></div>
+</div></footer>`}
 function productHome(){const plans=PLANLIST||[{id:'trial',name:'Free trial',price:0,currency:'USD',blurb:'Try everything free for 7 days.',features:['Everything in Premium','7 days free','No payment details needed']},{id:'standard',name:'Standard',price:330,currency:'USD',blurb:'Everything children need to practise.',features:[]},{id:'premium',name:'Premium',price:550,currency:'USD',blurb:'Run the whole competition, start to finish.',features:[]}];
  return `${signBar(false)}<section class="hero phero">${HIVE}<div class="flybee">${BEE}</div><div style="position:relative;max-width:900px;margin:0 auto"><div class="chip">🏫 For primary schools · KG2 – Grade 5</div><h1><small>The Big</small>Spelling Bee</h1>
  <p>Run a brilliant school Spelling Bee — the fun way!</p><p style="font-size:18px;opacity:.9;margin-top:8px;font-family:inherit">Practice children love at home, games, avatars and streaks — plus everything teachers need for class rounds and a Grand Final.</p>
@@ -1734,8 +1759,7 @@ function productHome(){const plans=PLANLIST||[{id:'trial',name:'Free trial',pric
  <section id="subscribe" class="sec2">${sbFormHTML()}</section>
  <section id="faq" class="sec2"><h2 class="h2">Questions 🙋</h2><div class="faq">${FAQ.map(q=>`<details><summary>${esc(q[0])}</summary><p>${esc(q[1])}</p></details>`).join('')}</div>
   <div style="text-align:center;margin-top:24px"><button class="y" style="font-size:20px;padding:14px 26px" data-sbplan="school">🏫 Contact us about your school</button></div></section>
- ${footer()}
- </main>`}
+ </main>${productFooter()}`}
 
 function practiseBox(){
  if(ME){const t=T(ME.team);return `<div class="codecard ${t.id}"><div class="e" style="font-size:64px">${t.e}</div><h3 class="f" style="font-size:32px">Hi ${esc(ME.first_name)}! 👋</h3><div class="gr" style="font-size:18px">You’re a <b>${t.name.replace(/s$/,'')}</b> · ${gradeLabel(ME.grade)}</div>
