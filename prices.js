@@ -7,7 +7,7 @@
 'use strict';
 /* THE SWITCH. false = the site says payments are not open yet. true = 7 days free, then pay by card.
    Only change it on the day real payments open, together with sb_mode and sb_open in the database. */
-const OPEN=false;
+const OPEN=true;
 const AED={
   i:{m:19,q:49,y:149},
   f2:{m:23,q:59,y:179},
