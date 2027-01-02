@@ -5,6 +5,9 @@
    Other currencies are worked out from AED with the rates below and are a guide only. */
 (function(){
 'use strict';
+/* THE SWITCH. false = the site says payments are not open yet. true = 7 days free, then pay by card.
+   Only change it on the day real payments open, together with sb_mode and sb_open in the database. */
+const OPEN=false;
 const AED={
   i:{m:19,q:49,y:149},
   f2:{m:23,q:59,y:179},
@@ -21,5 +24,5 @@ const table={};
 for(const c in CUR){const t=table[c]={name:CUR[c].name};if(CUR[c].sym)t.sym=CUR[c].sym;for(const p in AED)for(const b in AED[p])t[p+b]=round(AED[p][b]*CUR[c].rate,c)}
 const save=(p,b)=>{const n={m:1,q:3,y:12}[b];return Math.round((1-AED[p][b]/(AED[p].m*n))*100)};
 const note=c=>c==='AED'?'Prices in UAE dirhams.':'Prices in '+CUR[c].name+'s are a guide. The final amount is confirmed at checkout.';
-window.TNPRICES={table,save,note};
+window.TNPRICES={table,save,note,open:OPEN};
 })();

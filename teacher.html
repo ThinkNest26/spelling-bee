@@ -47,7 +47,7 @@ td input,td select{padding:5px 7px}
 .msg{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-weight:700}.msg.show{display:block}.msg.bad{background:var(--badL);color:#991B1B}.msg.ok{background:var(--okL);color:#166534}
 .modal{position:fixed;inset:0;background:rgba(20,26,43,.5);display:grid;place-items:center;z-index:50;padding:20px}
 .modal .card{max-width:580px;width:100%;max-height:90vh;overflow:auto}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-weight:800;z-index:60;display:none}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-weight:800;z-index:9500;display:none}
 .tablewrap{overflow-x:auto}
 /* printable code cards */
 .invgrid{display:grid;grid-template-columns:230px minmax(280px,1fr) minmax(300px,1.1fr);gap:14px;align-items:start}
@@ -135,6 +135,8 @@ td svg{border-radius:50%;flex:none}
 <div id="cards"></div>
 <div id="modal"></div>
 <div class="toast" id="toast"></div>
+<script src="prices.js?v=3"></script>
+<script src="pay.js?v=1"></script>
 <script>
 (function(){
 "use strict";
@@ -150,7 +152,7 @@ function teamOf(g){g=+g;return g===0?'buz':g===1?'hon':g<=3?'bum':'cha'}
 function GL(g){return +g===0?'KG2':'Grade '+g}
 const $=s=>document.querySelector(s);
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-let tT;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tT);tT=setTimeout(()=>t.style.display='none',2800)}
+let tT;function toast(m,ms){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tT);tT=setTimeout(()=>t.style.display='none',ms||2800)}
 function fmtCode(c){return c.length===6?c.slice(0,3)+'-'+c.slice(3):c}
 const ALPH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 function newCode(){const a=new Uint32Array(6);crypto.getRandomValues(a);return Array.from(a,x=>ALPH[x%ALPH.length]).join('')}
@@ -164,6 +166,9 @@ async function ALL(mk,max){const N=1000,out=[];max=max||100000;for(let f=0;f<max
 let RECOVERY=false;try{sb&&sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){RECOVERY=true;start()}})}catch(e){}
 // The sign-in ended by itself (expired, or signed out elsewhere). Reload, so nothing still loading can replace the sign-in form.
 const ENDED_KEY='sb_signin_ended';
+/* card payments for teachers without a school (pay.js). Schools never see it. */
+SBPay.init({sb,page:'teacher',toast:(m,ms)=>toast(m,ms),refresh:async()=>{await loadSchool();SDRAFT=null;render()}});
+if(SBPay.returning)try{sessionStorage.setItem('sb-lang','en')}catch(e){}
 try{sb&&sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&USER){USER=null;try{sessionStorage.setItem(ENDED_KEY,'1')}catch(e){}location.reload()}})}catch(e){}
 
 function renderLogin(msg,mode){mode=mode||'in';setTimeout(kidsLink,0);
@@ -224,7 +229,7 @@ async function load(){
  $('#app').innerHTML='<p class="muted">Loading…</p>';
  const [{data:k,error:e1},{data:p,error:e2}]=await Promise.all([ALL(()=>sb.from('students').select('*').order('grade').order('class_name').order('first_name').order('id')),ALL(()=>sb.from('progress').select('*').order('student_id'))]);
  if(e1||e2){$('#app').innerHTML='<div class="card"><b>Couldn’t load the data.</b> Please refresh the page.</div>';return}
- KIDS=k||[];PROG={};(p||[]).forEach(x=>PROG[x.student_id]=x);await Promise.all([loadWords(),loadSchool(),semiCheck(),loadTime()]);setHeader();render();
+ KIDS=k||[];PROG={};(p||[]).forEach(x=>PROG[x.student_id]=x);await Promise.all([loadWords(),loadSchool(),semiCheck(),loadTime()]);setHeader();render();SBPay.back();
 }
 async function loadWords(){
  try{const {data,error}=await sb.rpc('teacher_words');if(!error&&Array.isArray(data)){WROWS=data;for(const t in TEAMS)TEAMS[t][2]=WROWS.filter(w=>w.team===t).length}}catch(e){}
@@ -507,9 +512,10 @@ function kidTimeline(id){const k=KIDS.find(x=>x.id===id);if(!k)return;const toda
 
 /* ---------- school settings, teachers, plan ---------- */
 let SCHOOL=null,PLANS=[],SDRAFT=null,TEACH=[];
-async function loadSchool(){try{const [{data:s},{data:p},{data:t}]=await Promise.all([sb.rpc('my_school_info'),sb.from('plans').select('*').order('sort'),sb.from('teachers').select('email')]);SCHOOL=s||null;PLANS=p||[];TEACH=(t||[]).map(x=>x.email).sort();if(SCHOOL&&SCHOOL.slug){try{localStorage.setItem('sb-teacher-slug',SCHOOL.slug)}catch(e){}}kidsLink();try{usTeach()}catch(e){}}catch(e){}}
+async function loadSchool(){try{const [{data:s},{data:p},{data:t}]=await Promise.all([sb.rpc('my_school_info'),sb.from('plans').select('*').order('sort'),sb.from('teachers').select('email')]);SCHOOL=s||null;PLANS=p||[];if(SCHOOL&&SCHOOL.solo)await SBPay.load();TEACH=(t||[]).map(x=>x.email).sort();if(SCHOOL&&SCHOOL.slug){try{localStorage.setItem('sb-teacher-slug',SCHOOL.slug)}catch(e){}}kidsLink();try{usTeach()}catch(e){}}catch(e){}}
 function kidsLink(){let sl=SCHOOL&&SCHOOL.slug;if(!sl){try{sl=localStorage.getItem('sb-teacher-slug')}catch(e){}}const u=sl?'./?s='+encodeURIComponent(sl):'./';document.querySelectorAll('#toKids,.toKids').forEach(a=>a.href=u)}
 function schoolBanner(){if(!SCHOOL)return '';const d=SCHOOL.days_left;
+ if(SCHOOL.solo&&SBPay.on()){const s=SBPay.sub();return s&&s.status!=='past_due'&&!s.ends?'':SBPay.banner()}
  if(!SCHOOL.active)return `<div class="card warn" style="margin-bottom:14px"><b>⏸ Your Spelling Bee plan has ended.</b> Children can’t practise until it’s renewed. <button class="y sm" data-goplan="1">Choose a plan</button></div>`;
  if(SCHOOL.plan==='trial')return `<div class="card" style="margin-bottom:14px;background:#E8F0FF;border-color:#B9CDF5"><b>🎉 Free trial:</b> ${d} day${d===1?'':'s'} left. Everything is unlocked. <button class="y sm" data-goplan="1">See plans</button></div>`;
  if(d<=30)return `<div class="card warn" style="margin-bottom:14px"><b>Your ${esc(SCHOOL.plan_name)} plan ends in ${d} day${d===1?'':'s'}.</b> <button class="y sm" data-goplan="1">Renew</button></div>`;return ''}
@@ -549,7 +555,8 @@ function renderSettings(){if(!SCHOOL){$('#app').innerHTML=tabs()+'<div class="ca
   <div class="card okc" style="margin-top:10px;font-weight:700;font-size:13.5px">How a new teacher signs in: they open <b>${esc(location.origin+location.pathname)}</b>, click <b>“First time? Create your password”</b>, and use the email you added.</div>
  </div>
  <div class="card" id="plancard"><h2 style="font-size:20px">⭐ Plan</h2>
-  <p style="margin:8px 0">Current plan: <b>${esc(SCHOOL.plan_name)}</b> · ${SCHOOL.active?`until <b>${new Date(SCHOOL.plan_until+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</b> (${SCHOOL.days_left} days)`:'<b style="color:#991B1B">ended</b>'}</p>
+  <p style="margin:8px 0">Current plan: <b>${esc(SCHOOL.plan_name)}</b>${SCHOOL.solo&&SBPay.sub()?'':' · '+(SCHOOL.active?`until <b>${new Date(SCHOOL.plan_until+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</b> (${SCHOOL.days_left} days)`:'<b style="color:#991B1B">ended</b>')}</p>
+  ${SCHOOL.solo&&SBPay.sub()?`<div class="row" style="margin:8px 0"><span style="flex:1;min-width:200px">${SBPay.state()}</span><button class="y" data-sbpay="1">My plan</button></div>`:''}
   <p style="margin:8px 0">Children: <b>${KIDS.length}</b>${SCHOOL.max_children?` of <b>${Number(SCHOOL.max_children).toLocaleString()}</b> allowed on your plan`:' · unlimited on your plan'}</p>
   ${reqs.length?`<div class="card okc">✅ You asked for ${reqs.map(r=>esc((PLANS.find(p=>p.id===r.plan)||{}).name||r.plan)).join(', ')} on ${new Date(reqs[0].at).toLocaleDateString('en-GB')}. We’ll email your invoice shortly.</div>`:''}
   ${SCHOOL.solo?`<p>Your plan is for 1 teacher and up to <b>10</b> children at the same time.<br>More than 10 children? <a class="btn" style="font-weight:800" href="mailto:info@thinknesthub.com?subject=Spelling%20Bee%3A%20teacher%20plan%20for%20more%20than%2010%20children&amp;body=Hello%2C%0A%0AI%20would%20like%20a%20teacher%20plan%20for%20more%20than%2010%20children.%0A%0AMy%20name%3A%0AThe%20email%20I%20sign%20in%20with%3A%0ANumber%20of%20children%3A%0A%0AThank%20you">Contact us</a></p>`:''}
