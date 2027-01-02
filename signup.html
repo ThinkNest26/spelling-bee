@@ -86,6 +86,7 @@ $('#f').addEventListener('submit',async e=>{e.preventDefault();if(!sb){msg('Canâ
  const back=location.href.replace(/signup\.html.*$/,'teacher.html');
  const {data,error}=await sb.auth.signUp({email,password,options:{data:{new_school:school},emailRedirectTo:back}});
  if(error){b.disabled=false;b.textContent=GO;msg(/registered|exists/i.test(error.message)?'That email already has an account. Please sign in on the teacher page.':'Couldnâ€™t sign up: '+error.message);return}
+ if(data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length){b.disabled=false;b.textContent=GO;msg('That email already has an account. Please sign in on the teacher page with your password. You can start your free trial there.');return}
  if(data.session){const {data:r}=await sb.rpc('create_school',{p_name:school.name,p_slug:school.slug,p_contact_name:school.contact,p_phone:school.phone,p_city:school.city});
   if(r&&r.ok){location.href='teacher.html';return}
   b.disabled=false;b.textContent=GO;msg(r&&r.error==='taken'?'That web address was just taken. Please choose another.':r&&r.error==='approve'?'We set up each school together. Please email info@thinknesthub.com first.':'Something went wrong. Please try again.');return}
